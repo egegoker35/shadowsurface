@@ -1,22 +1,38 @@
 import './globals.css';
 import { ReactNode } from 'react';
-import { Inter, JetBrains_Mono, Newsreader } from 'next/font/google';
+import localFont from 'next/font/local';
 
 // Typography is part of the product: without an explicit family every visitor gets their
 // browser default (serif on Windows), which is why the site rendered differently per machine.
-// next/font self-hosts these at build time, so there is no runtime request to Google.
+// The woff2 files live in app/fonts and are bundled by next/font/local, so neither the build
+// nor the browser ever talks to a third-party font host (the Google-hosted path failed the
+// container build when the font CDN was unreachable).
 // Three roles: Inter for UI, JetBrains Mono for machine-generated values, Newsreader for
 // display headings so the marketing surface reads like a published report.
-const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
-const serif = Newsreader({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
+const sans = localFont({
+  src: './fonts/inter-var.woff2',
+  weight: '100 900',
+  style: 'normal',
+  variable: '--font-sans',
+  display: 'swap',
+  fallback: ['ui-sans-serif', 'system-ui', 'Segoe UI', 'Helvetica Neue', 'Arial', 'sans-serif'],
+});
+const mono = localFont({
+  src: './fonts/jetbrains-mono-var.woff2',
+  weight: '100 800',
+  style: 'normal',
+  variable: '--font-mono',
+  display: 'swap',
+  fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+});
+const serif = localFont({
+  src: [
+    { path: './fonts/newsreader-var-normal.woff2', weight: '200 800', style: 'normal' },
+    { path: './fonts/newsreader-var-italic.woff2', weight: '200 800', style: 'italic' },
+  ],
   variable: '--font-serif',
   display: 'swap',
-  // Newsreader has no published fallback metrics, so next/font warned on every build.
-  adjustFontFallback: false,
+  fallback: ['Iowan Old Style', 'Georgia', 'serif'],
 });
 
 export const metadata = {
