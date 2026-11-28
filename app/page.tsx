@@ -147,9 +147,9 @@ const LEDGER = [
 
 const SPECS = [
   { v: '407', l: 'TCP ports in the engine' },
-  { v: '2,292', l: 'hostnames in the DNS dictionary' },
-  { v: '456', l: 'CVE records checked against MITRE' },
-  { v: '0', l: 'CVEs reported without a version' },
+  { v: '2,292', l: 'DNS dictionary entries' },
+  { v: '456', l: 'CVE records vs MITRE' },
+  { v: '0', l: 'CVEs without a version' },
 ];
 
 const DELIVERABLES = [
@@ -225,8 +225,12 @@ export default function LandingPage() {
       <Navbar />
 
       {/* ─── HERO ─────────────────────────────────────────────── */}
-      <section className="px-6 pb-16 pt-28 sm:pt-32">
-        <div className="mx-auto grid max-w-[1120px] items-start gap-12 lg:grid-cols-[minmax(0,1fr)_404px] lg:gap-16">
+      <section className="relative overflow-hidden px-6 pb-16 pt-28 sm:pt-32">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-[430px] bg-[linear-gradient(to_right,rgba(23,25,28,0.045)_1px,transparent_1px)] bg-[length:80px_100%] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        />
+        <div className="relative mx-auto grid max-w-[1120px] items-start gap-12 lg:grid-cols-[minmax(0,1fr)_404px] lg:gap-16">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">
               External attack surface management
@@ -284,6 +288,30 @@ export default function LandingPage() {
                 Plans and limits
               </Link>
             </div>
+
+            {/* The scan is passive by design; saying so here answers the first question a
+                security lead asks before pointing us at production. */}
+            <ul className="mt-9 max-w-[30rem] space-y-2.5 border-t border-line pt-6">
+              {[
+                'Nothing to install — the scan starts from the internet side',
+                'Read-only probes: no exploitation, no payloads, no writes',
+                'Every finding keeps the request and response behind it',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-[13.5px] leading-[1.5] text-muted">
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 16 16"
+                    className="mt-[3px] h-3.5 w-3.5 shrink-0 text-brand"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
+                    <path d="M3 8.5 6.2 11.7 13 4.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="w-full">
@@ -301,9 +329,9 @@ export default function LandingPage() {
       <section className="border-y border-line bg-panelAlt">
         <dl className="mx-auto grid max-w-[1120px] grid-cols-2 gap-px bg-line sm:grid-cols-4">
           {SPECS.map((s) => (
-            <div key={s.l} className="bg-panelAlt px-6 py-6">
-              <dt className="font-mono text-[1.5rem] leading-none text-heading">{s.v}</dt>
-              <dd className="mt-2 text-[13px] leading-snug text-muted">{s.l}</dd>
+            <div key={s.l} className="bg-panelAlt px-6 py-7">
+              <dt className="font-serif text-[2rem] leading-none tabular-nums text-heading">{s.v}</dt>
+              <dd className="mt-2.5 text-[11.5px] uppercase leading-snug tracking-[0.07em] text-muted">{s.l}</dd>
             </div>
           ))}
         </dl>
@@ -321,28 +349,21 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-9 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
-            <div>
-              <div className="mb-2.5 flex items-center justify-between text-[12px] text-muted">
-                <span>Workspace</span>
-                <span className="hidden sm:inline">Every row opens its request and response</span>
-              </div>
-              <ProductPanel />
+          <div className="mt-9">
+            <div className="mb-2.5 flex items-center justify-between text-[12px] text-muted">
+              <span>Workspace</span>
+              <span className="hidden sm:inline">Every row opens its request and response</span>
             </div>
-            <div>
-              <div className="mb-2.5 flex items-center justify-between text-[12px] text-muted">
-                <span>Report</span>
-                <span className="hidden sm:inline">PDF</span>
+            <ProductPanel />
+          </div>
+
+          <div className="mt-6 grid gap-px overflow-hidden rounded-[4px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+            {DELIVERABLES.map((d) => (
+              <div key={d.name} className="bg-panel px-5 py-5">
+                <h3 className="text-[13.5px] font-semibold text-heading">{d.name}</h3>
+                <p className="mt-1.5 text-[13px] leading-[1.6] text-muted">{d.body}</p>
               </div>
-              <div className="space-y-4 rounded-[4px] border border-line bg-panel p-5">
-                {DELIVERABLES.map((d) => (
-                  <div key={d.name}>
-                    <h3 className="text-[14px] font-semibold text-heading">{d.name}</h3>
-                    <p className="mt-1 text-[13.5px] leading-[1.6] text-muted">{d.body}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -475,11 +496,24 @@ export default function LandingPage() {
             <div>
               <ul>
                 {LEDGER.map((l) => (
-                  <li key={l.now} className="border-t border-white/10 py-4 last:border-b last:border-white/10">
-                    <p className="text-[13.5px] leading-[1.6] text-[#AEB4AD] line-through decoration-[#C9635A]/70">
-                      {l.was}
-                    </p>
-                    <p className="mt-1.5 text-[14px] leading-[1.6] text-[#E7E9E5]">{l.now}</p>
+                  <li
+                    key={l.now}
+                    className="grid gap-x-8 gap-y-1.5 border-t border-white/10 py-4 last:border-b last:border-white/10 sm:grid-cols-2"
+                  >
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C9635A]">
+                        Was reported
+                      </p>
+                      <p className="mt-1.5 text-[13px] leading-[1.55] text-[#A2A8A1] line-through decoration-[#C9635A]/60">
+                        {l.was}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7FC0A8]">
+                        Now
+                      </p>
+                      <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#E7E9E5]">{l.now}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -526,28 +560,37 @@ export default function LandingPage() {
 
       {/* ─── CTA ──────────────────────────────────────────────── */}
       <section className="px-6 pb-16">
-        <div className="mx-auto flex max-w-[1120px] flex-col justify-between gap-6 rounded-[4px] border border-line bg-brandSoft px-8 py-8 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="font-serif text-[1.6rem] font-normal leading-[1.2] tracking-[-0.015em] text-heading sm:text-[1.8rem]">
-              Run the first scan on your own domain.
-            </h2>
-            <p className="mt-2 text-[14px] text-body">
-              Free plan covers subdomain discovery and the top 10 ports. No card required.
-            </p>
-          </div>
-          <div className="flex shrink-0 gap-3">
-            <Link
-              href="/register"
-              className="rounded-[4px] bg-brand px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-brandLight"
-            >
-              Create account
-            </Link>
-            <Link
-              href="/pricing"
-              className="rounded-[4px] border border-brand/25 bg-panel px-5 py-2.5 text-[14px] font-medium text-heading transition-colors hover:border-brand/50"
-            >
-              See pricing
-            </Link>
+        <div className="relative mx-auto max-w-[1120px] overflow-hidden rounded-[6px] bg-ink px-8 py-10 sm:px-12 sm:py-12">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.045)_1px,transparent_1px)] bg-[length:72px_100%]"
+          />
+          <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <div className="max-w-[32rem]">
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-jadeLight">
+                Start here
+              </p>
+              <h2 className="mt-3 font-serif text-[1.9rem] font-normal leading-[1.15] tracking-[-0.018em] text-cream sm:text-[2.15rem]">
+                Run the first scan on your own domain.
+              </h2>
+              <p className="mt-3 text-[14.5px] leading-[1.6] text-cream/65">
+                Free plan covers subdomain discovery and the top 10 ports. No card required.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Link
+                href="/register"
+                className="rounded-[4px] bg-brand px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-brandLight"
+              >
+                Create account
+              </Link>
+              <Link
+                href="/pricing"
+                className="rounded-[4px] border border-cream/25 px-5 py-2.5 text-[14px] font-medium text-cream transition-colors hover:border-cream/50"
+              >
+                See pricing
+              </Link>
+            </div>
           </div>
         </div>
       </section>

@@ -98,11 +98,20 @@ export default function ReportPreview() {
       </ul>
 
       <div className="flex items-center justify-between gap-3 px-5 py-3">
-        <span className="text-[11.5px] leading-snug text-muted">
-          Each finding links to its request and response.
+        <span className="flex shrink-0 items-center gap-3 text-[11px] text-muted">
+          {[
+            { label: 'High', n: 1, tone: '#9E3B31' },
+            { label: 'Medium', n: 2, tone: '#8A5A12' },
+            { label: 'Low', n: 1, tone: '#15594A' },
+          ].map((s) => (
+            <span key={s.label} className="flex items-center gap-1.5">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: s.tone }} />
+              {s.label} {s.n}
+            </span>
+          ))}
         </span>
-        <span className="shrink-0 rounded bg-[#8A5A12]/8 px-1.5 py-0.5 text-[11px] font-medium text-[#8A5A12]">
-          Medium
+        <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.08em] text-subtle">
+          4 findings
         </span>
       </div>
     </div>
