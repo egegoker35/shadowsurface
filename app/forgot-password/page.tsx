@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
                 <label className="block text-sm text-muted mb-1">Email Address</label>
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" required className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" />
               </div>
-              <button type="submit" disabled={loading} className="w-full py-3 rounded-lg bg-brand hover:brightness-110 text-white font-semibold disabled:opacity-50 transition-colors">
+              <button type="submit" disabled={loading} className="w-full py-3 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold disabled:opacity-50 transition-colors">
                 {loading ? 'Sending...' : 'Send Reset Link'}
               </button>
               <p className="text-center text-sm text-muted">

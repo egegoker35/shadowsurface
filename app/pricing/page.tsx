@@ -104,7 +104,7 @@ const PLAN_ACCENT: Record<string, { bar: string; name: string; check: string; ca
     name: 'text-brandLight',
     check: 'text-brandLight',
     card: 'border-brand/50 ring-1 ring-brand/15 hover:border-brand/70',
-    cta: 'bg-brand text-white hover:brightness-110 shadow-lg shadow-brand/20',
+    cta: 'bg-white hover:bg-[#E4E4E7] text-[#09090B]',
   },
   enterprise: {
     bar: 'bg-warn',
@@ -228,7 +228,7 @@ export default function PricingPage() {
             <span aria-hidden className="h-1.5 w-1.5 bg-brand" />
             <span>Plans and limits</span>
           </div>
-          <h1 className="mb-4 font-serif text-[2.5rem] font-normal leading-[1.08] tracking-[-0.02em] text-heading sm:text-[3.1rem]">
+          <h1 className="mb-4 text-[2.5rem]  leading-[1.08] tracking-[-0.02em]  sm:text-[3.1rem] font-semibold">
             Simple, transparent pricing
           </h1>
           {USDT_ADDRESS_FORMAT_OK ? (
@@ -314,7 +314,7 @@ export default function PricingPage() {
             </button>
             {step === 'form' && (
               <>
-                <h2 className="mb-1 font-serif text-[1.6rem] font-normal leading-tight tracking-[-0.01em] text-heading">{selectedPlan.name} plan</h2>
+                <h2 className="mb-1 text-[1.6rem]  leading-tight tracking-[-0.01em]  font-semibold">{selectedPlan.name} plan</h2>
                 <p className="text-muted text-sm mb-6">{selectedPlan.price} / month</p>
                 {verifyError && <div className="text-danger bg-dangerSoft border border-danger/25 rounded-lg px-3 py-2 text-sm mb-3">{verifyError}</div>}
                 <form onSubmit={submitLead} className="space-y-4">
@@ -330,7 +330,7 @@ export default function PricingPage() {
                     <label className="block text-sm text-muted mb-1">Company</label>
                     <input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" placeholder="Acme Inc" />
                   </div>
-                  <button type="submit" disabled={formSubmitting} className="w-full rounded-[3px] bg-brand py-3 font-semibold text-white transition-colors hover:brightness-110 disabled:opacity-50">
+                  <button type="submit" disabled={formSubmitting} className="w-full rounded-[3px] bg-white py-3 font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:opacity-50">
                     {formSubmitting ? 'Processing...' : USDT_ADDRESS_FORMAT_OK ? 'Continue to Payment' : 'Continue'}
                   </button>
                 </form>
@@ -343,7 +343,7 @@ export default function PricingPage() {
                   <div className="w-12 h-12 bg-brandSoft rounded-full flex items-center justify-center mx-auto mb-3">
                     <svg className="w-6 h-6 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
                   </div>
-                  <h2 className="font-serif text-[1.6rem] font-normal tracking-[-0.01em] text-heading">Complete your payment</h2>
+                  <h2 className="text-[1.6rem]  tracking-[-0.01em]  font-semibold">Complete your payment</h2>
                   <p className="text-muted text-sm">{selectedPlan.name} — {selectedPlan.price}</p>
                 </div>
 
@@ -387,7 +387,7 @@ export default function PricingPage() {
                 {USDT_ADDRESS_FORMAT_OK ? (
                   <button
                     onClick={() => setStep('verify')}
-                    className="mt-4 w-full rounded-[3px] bg-brand py-3 font-semibold text-white transition-colors hover:brightness-110"
+                    className="mt-4 w-full rounded-[3px] bg-white py-3 font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
                   >
                     I Have Paid — Verify Now
                   </button>
@@ -398,7 +398,7 @@ export default function PricingPage() {
                     )}&body=${encodeURIComponent(
                       `Name: ${form.name}\nCompany: ${form.company || '-'}\nEmail: ${form.email}\nPlan: ${selectedPlan.name}\n\nPlease activate this plan.`
                     )}`}
-                    className="mt-4 block w-full rounded-[3px] bg-brand py-3 text-center font-semibold text-white transition-colors hover:brightness-110"
+                    className="mt-4 block w-full rounded-[3px] bg-white py-3 text-center font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
                   >
                     Email to activate this plan
                   </a>
@@ -412,7 +412,7 @@ export default function PricingPage() {
                   <div className="w-12 h-12 bg-brandSoft rounded-full flex items-center justify-center mx-auto mb-3">
                     <svg className="w-6 h-6 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                   </div>
-                  <h2 className="font-serif text-[1.6rem] font-normal tracking-[-0.01em] text-heading">Verify payment</h2>
+                  <h2 className="text-[1.6rem]  tracking-[-0.01em]  font-semibold">Verify payment</h2>
                   <p className="text-muted text-sm">Enter your transaction hash (TxID) from TronScan</p>
                 </div>
                 <form onSubmit={verifyPayment} className="space-y-4">
@@ -421,7 +421,7 @@ export default function PricingPage() {
                     <label className="block text-sm text-muted mb-1">Transaction Hash (TxID) *</label>
                     <input value={txHash} onChange={(e) => setTxHash(e.target.value)} required placeholder="abcd1234..." className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading font-mono text-sm" />
                   </div>
-                  <button type="submit" disabled={verifyLoading} className="w-full py-3 rounded-lg bg-brand hover:brightness-110 text-white font-semibold disabled:opacity-50 transition-colors">
+                  <button type="submit" disabled={verifyLoading} className="w-full py-3 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold disabled:opacity-50 transition-colors">
                     {verifyLoading ? 'Verifying...' : 'Verify & Activate'}
                   </button>
                   <button type="button" onClick={() => setStep('payment')} className="w-full py-2 text-muted text-sm hover:text-heading transition-colors">
@@ -436,7 +436,7 @@ export default function PricingPage() {
                 <div className="w-16 h-16 bg-brandSoft rounded-full flex items-center justify-center mx-auto mb-4">
                   <svg className="w-8 h-8 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                 </div>
-                <h2 className="font-serif text-[1.8rem] font-normal tracking-[-0.01em] text-brandLight">Payment verified</h2>
+                <h2 className="text-[1.8rem] font-normal tracking-[-0.01em] text-brandLight">Payment verified</h2>
                 <p className="text-muted text-sm mt-2">Your {selectedPlan?.name} plan is now active.</p>
                 {tempPassword && (
                   <div className="mt-4 text-left bg-canvas border border-line rounded-xl p-4">
@@ -448,7 +448,7 @@ export default function PricingPage() {
                     <p className="text-[11px] text-subtle mt-2">Sign in with this password and change it in Settings. It is shown only once.</p>
                   </div>
                 )}
-                <a href="/login" className="mt-6 inline-block px-6 py-2.5 rounded-lg bg-brand hover:brightness-110 text-white font-semibold">Go to Dashboard</a>
+                <a href="/login" className="mt-6 inline-block px-6 py-2.5 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold">Go to Dashboard</a>
               </div>
             )}
           </div>

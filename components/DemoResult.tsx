@@ -47,7 +47,7 @@ export default function DemoResult({ result }: { result: any }) {
   ];
 
   return (
-    <div className="mt-6 overflow-hidden rounded-[4px] border border-line bg-panel">
+    <div className="mt-6 overflow-hidden rounded-md border border-line bg-panel">
       <dl className="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-4">
         {metrics.map((m) => (
           <div key={m.label} className="bg-panel px-4 py-3">

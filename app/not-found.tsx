@@ -21,7 +21,7 @@ export default function NotFound() {
       <section className="px-6 pb-20 pt-32">
         <div className="mx-auto max-w-[880px]">
           <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brandLight">404</p>
-          <h1 className="mt-3 font-serif text-[2.3rem] font-normal leading-[1.1] tracking-[-0.02em] text-heading sm:text-[2.9rem]">
+          <h1 className="mt-3 text-[2.3rem]  leading-[1.1] tracking-[-0.02em]  sm:text-[2.9rem] font-semibold">
             This page is not part of the surface.
           </h1>
           <p className="mt-4 max-w-xl text-[16px] leading-[1.7] text-body">

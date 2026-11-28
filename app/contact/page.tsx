@@ -39,7 +39,7 @@ export default function ContactPage() {
             <span>Direct line</span>
           </div>
 
-          <h1 className="mt-5 max-w-3xl font-serif text-[2.3rem] font-normal leading-[1.08] tracking-[-0.02em] text-heading sm:text-[3rem]">
+          <h1 className="mt-5 max-w-3xl text-[2.3rem]  leading-[1.08] tracking-[-0.02em]  sm:text-[3rem] font-semibold">
             Talk to the person who runs the scans.
           </h1>
           <p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-muted">
@@ -91,7 +91,7 @@ export default function ContactPage() {
                   </Link>
                   <Link
                     href="/register"
-                    className="bg-brand px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:brightness-110"
+                    className="bg-white px-4 py-2 text-[12.5px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
                   >
                     Create account
                   </Link>

@@ -55,7 +55,7 @@ export default function ScanReportPage() {
       <div className="no-print mx-auto flex max-w-5xl justify-end px-8 pt-6 md:px-12">
         <button
           onClick={printPDF}
-          className="rounded-[4px] bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110"
+          className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#09090B] transition hover:bg-[#E4E4E7]"
         >
           Download PDF
         </button>
@@ -67,8 +67,8 @@ export default function ScanReportPage() {
           </div>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="font-serif text-[2.1rem] leading-none tracking-[-0.02em] text-heading">{scan.target || orgName || 'ShadowSurface'}</h1>
-              <p className="mt-2 text-sm text-muted">Attack surface intelligence report{orgName ? ` for ${orgName}` : ''}</p>
+              <h1 className="text-[2.1rem] leading-none tracking-[-0.02em] text-heading">{scan.target || orgName || 'ShadowSurface'}</h1>
+              <p className="mt-2 text-sm text-muted">Attack surface intelligence report</p>
               <p className="text-xs text-subtle mt-1">
                 Prepared by {process.env.NEXT_PUBLIC_OPERATOR_NAME || 'ShadowSurface Security'} &bull; Reporting period{' '}
                 {new Date(scan.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })}

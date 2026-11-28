@@ -4,9 +4,9 @@ const PLAN_ORDER = ['free', 'starter', 'professional', 'enterprise'];
 
 const PLAN_TONE: Record<string, string> = {
   free: 'bg-line',
-  starter: 'bg-info',
+  starter: 'bg-lineStrong',
   professional: 'bg-brand',
-  enterprise: 'bg-warn',
+  enterprise: 'bg-brandLight',
 };
 
 function money(n: number) {
@@ -26,27 +26,27 @@ export default function DashboardStats({ data }: { data: any }) {
 
   const cards = [
     { label: 'Revenue', value: money(t.revenue), sub: `${money(t.revenue30d)} in the last 30 days`, tone: 'text-heading' },
-    { label: 'Users', value: (t.users ?? 0).toLocaleString(), sub: `${t.expiredPaid ?? 0} paid plan(s) expired`, tone: 'text-info' },
-    { label: 'Scans', value: (t.scans ?? 0).toLocaleString(), sub: `${t.scans30d ?? 0} in the last 30 days`, tone: 'text-brandLight' },
-    { label: 'Leads', value: (t.leads ?? 0).toLocaleString(), sub: `${t.pendingLeads ?? 0} awaiting review`, tone: 'text-warn' },
-    { label: 'Payments', value: (t.payments ?? 0).toLocaleString(), sub: `${t.payments30d ?? 0} in the last 30 days`, tone: 'text-info' },
-    { label: 'Schedules', value: (t.activeScheduled ?? 0).toLocaleString(), sub: 'Active recurring scans', tone: 'text-warn' },
+    { label: 'Users', value: (t.users ?? 0).toLocaleString(), sub: `${t.expiredPaid ?? 0} paid plan(s) expired`, tone: 'text-heading' },
+    { label: 'Scans', value: (t.scans ?? 0).toLocaleString(), sub: `${t.scans30d ?? 0} in the last 30 days`, tone: 'text-heading' },
+    { label: 'Leads', value: (t.leads ?? 0).toLocaleString(), sub: `${t.pendingLeads ?? 0} awaiting review`, tone: 'text-heading' },
+    { label: 'Payments', value: (t.payments ?? 0).toLocaleString(), sub: `${t.payments30d ?? 0} in the last 30 days`, tone: 'text-heading' },
+    { label: 'Schedules', value: (t.activeScheduled ?? 0).toLocaleString(), sub: 'Active recurring scans', tone: 'text-heading' },
   ];
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {cards.map((c) => (
-          <div key={c.label} className="bg-panel/80 border border-line rounded-2xl p-6 shadow-lg shadow-black/20">
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{c.label}</div>
-            <div className={`text-3xl font-extrabold mt-2.5 tracking-tight ${c.tone}`}>{c.value}</div>
+          <div key={c.label} className="bg-panel/80 border border-line rounded-lg p-6 ">
+            <div className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-subtle">{c.label}</div>
+            <div className={`text-[26px] font-semibold mt-2.5 tracking-tight ${c.tone}`}>{c.value}</div>
             <div className="text-xs text-muted mt-2">{c.sub}</div>
           </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-panel/80 border border-line rounded-2xl p-6">
+        <div className="bg-panel/80 border border-line rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-heading">Organizations by plan</h3>
             <span className="text-[11px] text-muted">{planTotal} total</span>
@@ -73,7 +73,7 @@ export default function DashboardStats({ data }: { data: any }) {
           </ul>
         </div>
 
-        <div className="bg-panel/80 border border-line rounded-2xl p-6">
+        <div className="bg-panel/80 border border-line rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-heading">Scan verdicts, last 30 days</h3>
             <span className="text-[11px] text-muted">completed only</span>
@@ -137,7 +137,7 @@ function SystemChecks({ config }: { config?: any }) {
   if (!rows.length) return null;
 
   return (
-    <div className="bg-panel/80 border border-line rounded-2xl p-6">
+    <div className="bg-panel/80 border border-line rounded-lg p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-bold text-heading">System checks</h3>
         <span className="text-[11px] text-muted">{rows.filter((r) => !r.ok).length} warning(s)</span>

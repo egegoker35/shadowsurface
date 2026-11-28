@@ -68,7 +68,7 @@ export default function BlogPage() {
             <span aria-hidden className="h-px w-5 bg-brand/40" />
             <span>{posts.length} notes</span>
           </div>
-          <h1 className="mt-5 max-w-2xl font-serif text-[2.4rem] font-normal leading-[1.08] tracking-[-0.02em] text-heading sm:text-[3rem]">
+          <h1 className="mt-5 max-w-2xl text-[2.4rem]  leading-[1.08] tracking-[-0.02em]  sm:text-[3rem] font-semibold">
             Field notes on the external surface
           </h1>
           <p className="mt-5 max-w-xl text-[14.5px] leading-[1.75] text-muted">
@@ -90,7 +90,7 @@ export default function BlogPage() {
                   </p>
                 </div>
                 <div>
-                  <h2 className="font-serif text-[1.45rem] font-normal leading-snug tracking-[-0.01em] text-heading">
+                  <h2 className="text-[1.45rem]  leading-snug tracking-[-0.01em]  font-semibold">
                     <Link href={`/blog/${post.slug}`} className="transition-colors group-hover:text-brandLight">
                       {post.title}
                     </Link>

@@ -6,7 +6,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-canvas text-body">
       <Navbar />
       <div className="max-w-3xl mx-auto pt-32 pb-20 px-4">
-        <h1 className="font-serif text-[2.1rem] font-normal leading-[1.12] tracking-[-0.015em] text-heading mb-6">Privacy Policy</h1>
+        <h1 className="text-[2.1rem]  leading-[1.12] tracking-[-0.03em]  mb-6 font-semibold">Privacy Policy</h1>
         <div className="space-y-6 text-body leading-relaxed">
           <p>Last updated: {new Date().toLocaleDateString()}</p>
 

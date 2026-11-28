@@ -35,7 +35,7 @@ export default function PaymentRequests({ leads, onRefresh }: { leads: any[]; on
   };
 
   return (
-    <div className="bg-panel/80 border border-line rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+    <div className="bg-panel/80 border border-line rounded-lg overflow-hidden shadow-xl shadow-black/20">
       <div className="px-7 py-5 border-b border-line flex justify-between items-center">
         <div>
           <h3 className="text-lg font-bold text-heading">Payment Requests</h3>
@@ -59,7 +59,7 @@ export default function PaymentRequests({ leads, onRefresh }: { leads: any[]; on
           <tbody>
             {leads.length === 0 && (
               <tr><td colSpan={5} className="px-7 py-16 text-center text-muted">
-                <div className="text-3xl mb-3 opacity-40">📭</div>
+                <div className="text-[26px] mb-3 opacity-40">📭</div>
                 <p className="text-sm">No payment requests yet</p>
               </td></tr>
             )}
@@ -78,7 +78,7 @@ export default function PaymentRequests({ leads, onRefresh }: { leads: any[]; on
                 <td className="px-7 py-4 text-muted text-xs">{new Date(l.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</td>
                 <td className="px-7 py-4">
                   <div className="flex gap-1.5 justify-end">
-                    <button onClick={() => approve(l)} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sev-low/10 hover:bg-sev-low/20 border border-sev-low/35 text-sev-low text-[11px] font-bold transition-colors">
+                    <button onClick={() => approve(l)} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sev-low/10 hover:bg-brand/25 border border-sev-low/35 text-sev-low text-[11px] font-bold transition-colors">
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
                       Approve
                     </button>

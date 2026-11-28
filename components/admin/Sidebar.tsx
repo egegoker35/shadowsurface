@@ -63,13 +63,13 @@ export default function Sidebar({ active, onChange }: { active: string; onChange
       {/* Brand */}
       <div className="px-7 pt-8 pb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-brand flex items-center justify-center shadow-lg shadow-brand/25">
+          <div className="w-10 h-10 rounded-lg bg-brand flex items-center justify-center">
             <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9.348 14.652a3.75 3.75 0 010-5.304m5.304 0a3.75 3.75 0 010 5.304m-7.425 2.121a6.75 6.75 0 010-9.546m9.546 0a6.75 6.75 0 010 9.546M12 12h.008v.008H12V12z" />
             </svg>
           </div>
           <div>
-            <h1 className="text-lg font-extrabold text-heading tracking-tight leading-none">ShadowSurface</h1>
+            <h1 className="text-lg font-semibold text-heading tracking-tight leading-none">ShadowSurface</h1>
             <p className="text-[10px] text-muted mt-1 uppercase tracking-[0.2em] font-semibold">Admin Console</p>
           </div>
         </div>
@@ -84,14 +84,14 @@ export default function Sidebar({ active, onChange }: { active: string; onChange
             <button
               key={tab.id}
               onClick={() => onChange(tab.id)}
-              className={`w-full relative flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all duration-150 ${
+              className={`w-full relative flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-semibold transition-all duration-150 ${
                 isActive
                   ? 'bg-gradient-to-r from-brand/15 to-transparent text-brandLight'
                   : 'text-muted hover:text-heading hover:bg-panelAlt/60'
               }`}
             >
-              {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-full bg-brand shadow-[0_0_12px_rgba(37,99,235,0.55)]" />}
-              <span className={isActive ? 'text-sev-low' : 'text-muted group-hover:text-body'}>{tab.icon}</span>
+              {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-full bg-brand shadow-[0_0_12px_rgba(99,91,255,0.45)]" />}
+              <span className={isActive ? 'text-brandLight' : 'text-muted group-hover:text-body'}>{tab.icon}</span>
               {tab.label}
             </button>
           );
@@ -100,7 +100,7 @@ export default function Sidebar({ active, onChange }: { active: string; onChange
 
       {/* Footer */}
       <div className="p-4 border-t border-line space-y-1">
-        <a href="/dashboard" className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-muted hover:text-body hover:bg-panelAlt/60 transition-colors">
+        <a href="/dashboard" className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm text-muted hover:text-body hover:bg-panelAlt/60 transition-colors">
           <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
           </svg>

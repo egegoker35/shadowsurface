@@ -21,9 +21,8 @@ const MENU = [
 ];
 
 /**
- * One header for the whole site. The marketing pages and the workspace used to render two
- * different colour schemes from the same component; now that every surface is dark, the
- * `variant` prop is gone and there is a single treatment to keep correct.
+ * One header for the whole site. Marketing and the workspace share it: a 56px bar, one hairline,
+ * no raised chrome until the page scrolls.
  */
 export default function Navbar() {
   const [token, setToken] = useState<string | null>(null);
@@ -35,7 +34,7 @@ export default function Navbar() {
 
   useEffect(() => {
     setToken(localStorage.getItem('ss_token'));
-    const handleScroll = () => setScrolled(window.scrollY > 8);
+    const handleScroll = () => setScrolled(window.scrollY > 4);
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -61,34 +60,34 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-150 ${
         scrolled || mobileOpen
-          ? 'border-b border-line bg-canvas/85 backdrop-blur-md'
+          ? 'border-b border-line bg-canvas/80 backdrop-blur-xl'
           : 'border-b border-transparent'
       }`}
     >
-      <nav className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-6">
+      <nav className="mx-auto flex h-14 max-w-[1140px] items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2.5" aria-label="ShadowSurface home">
-          <span aria-hidden className="grid h-[15px] w-[15px] grid-cols-2 gap-[3px]">
+          <span aria-hidden className="grid h-[15px] w-[15px] grid-cols-2 gap-[2.5px]">
+            <span className="bg-heading" />
             <span className="bg-brand" />
-            <span className="bg-brand/30" />
-            <span className="bg-brand/30" />
-            <span className="bg-brand" />
+            <span className="bg-brand/45" />
+            <span className="bg-heading/70" />
           </span>
-          <span className="text-[14.5px] font-semibold tracking-[-0.01em] text-heading">
-            Shadow<span className="text-subtle">Surface</span>
-          </span>
+          <span className="text-[14px] font-semibold tracking-[-0.015em] text-heading">ShadowSurface</span>
         </Link>
 
-        <div className="hidden items-center gap-7 md:flex">
+        {/* Inside the workspace the marketing sections are noise: the product nav is the
+            Dashboard/Account pair on the right, so the top-level links only appear signed out. */}
+        <div className={`hidden items-center gap-8 md:flex ${token ? 'md:invisible' : ''}`}>
           {LINKS.map((l) => {
             const active = pathname === l.href || pathname?.startsWith(l.href + '/');
             return (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`text-[13.5px] transition-colors ${
-                  active ? 'text-brandLight' : 'text-body hover:text-heading'
+                className={`text-[13px] transition-colors ${
+                  active ? 'text-heading' : 'text-muted hover:text-heading'
                 }`}
               >
                 {l.label}
@@ -97,10 +96,13 @@ export default function Navbar() {
           })}
         </div>
 
-        <div className="hidden items-center gap-5 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
           {token ? (
             <>
-              <Link href="/dashboard" className="text-[13.5px] text-body transition-colors hover:text-heading">
+              <Link
+                href="/dashboard"
+                className="rounded-md px-3 py-1.5 text-[13px] text-muted transition-colors hover:text-heading"
+              >
                 Dashboard
               </Link>
               <div className="relative" ref={menuRef}>
@@ -108,12 +110,12 @@ export default function Navbar() {
                   onClick={() => setMenuOpen((v) => !v)}
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
-                  className="flex items-center gap-2 rounded-[4px] border border-lineStrong px-3 py-1.5 text-[13px] text-body transition-colors hover:border-brandLight/50 hover:text-heading"
+                  className="flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-[13px] text-body transition-colors hover:border-lineStrong hover:text-heading"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">
+                  <span className="flex h-4.5 w-4.5 h-[18px] w-[18px] items-center justify-center rounded-md bg-panelAlt text-[10px] font-semibold text-heading">
                     P
                   </span>
-                  <span>Profile</span>
+                  <span>Account</span>
                   <svg
                     className={`h-3 w-3 text-subtle transition-transform ${menuOpen ? 'rotate-180' : ''}`}
                     fill="none"
@@ -127,7 +129,7 @@ export default function Navbar() {
                 {menuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-56 overflow-hidden rounded-[4px] border border-lineStrong bg-panel py-1 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.75)]"
+                    className="absolute right-0 mt-2 w-56 overflow-hidden rounded-lg border border-line bg-panel py-1 shadow-pop"
                   >
                     {MENU.map((m) => (
                       <Link
@@ -135,7 +137,7 @@ export default function Navbar() {
                         href={m.href}
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="block px-4 py-2 text-[13px] text-body transition-colors hover:bg-panelAlt hover:text-heading"
+                        className="block px-3.5 py-2 text-[13px] text-body transition-colors hover:bg-panelAlt hover:text-heading"
                       >
                         {m.label}
                       </Link>
@@ -145,7 +147,7 @@ export default function Navbar() {
                       href="/privacy"
                       role="menuitem"
                       onClick={() => setMenuOpen(false)}
-                      className="block px-4 py-2 text-[13px] text-muted transition-colors hover:bg-panelAlt hover:text-heading"
+                      className="block px-3.5 py-2 text-[13px] text-muted transition-colors hover:bg-panelAlt hover:text-heading"
                     >
                       Privacy policy
                     </Link>
@@ -153,7 +155,7 @@ export default function Navbar() {
                       href="/terms"
                       role="menuitem"
                       onClick={() => setMenuOpen(false)}
-                      className="block px-4 py-2 text-[13px] text-muted transition-colors hover:bg-panelAlt hover:text-heading"
+                      className="block px-3.5 py-2 text-[13px] text-muted transition-colors hover:bg-panelAlt hover:text-heading"
                     >
                       Terms of service
                     </Link>
@@ -164,7 +166,7 @@ export default function Navbar() {
                         logout();
                       }}
                       role="menuitem"
-                      className="w-full px-4 py-2 text-left text-[13px] text-danger transition-colors hover:bg-panelAlt"
+                      className="w-full px-3.5 py-2 text-left text-[13px] text-danger transition-colors hover:bg-panelAlt"
                     >
                       Log out
                     </button>
@@ -174,12 +176,15 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login" className="text-[13.5px] text-body transition-colors hover:text-heading">
+              <Link
+                href="/login"
+                className="rounded-md px-3 py-1.5 text-[13px] text-muted transition-colors hover:text-heading"
+              >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="rounded-[4px] bg-brand px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:brightness-110 hover:text-white"
+                className="rounded-md bg-white px-3.5 py-2 text-[13px] font-medium text-[#09090B] transition-colors hover:bg-[#E6E6E9]"
               >
                 Start scanning
               </Link>
@@ -214,7 +219,7 @@ export default function Navbar() {
       </nav>
 
       {mobileOpen && (
-        <div className="border-t border-line bg-canvas px-6 pb-6 pt-2 md:hidden">
+        <div className="h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-line bg-canvas px-6 pb-10 pt-2 md:hidden">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="block border-b border-line py-3 text-[15px] text-heading">
               {l.label}
@@ -229,22 +234,22 @@ export default function Navbar() {
               ))}
               <button
                 onClick={logout}
-                className="mt-4 w-full rounded-[4px] border border-lineStrong py-2.5 text-[14px] text-heading"
+                className="mt-4 w-full rounded-md border border-lineStrong py-2.5 text-[14px] text-heading"
               >
                 Log out
               </button>
             </>
           ) : (
-            <div className="mt-4 flex gap-3">
+            <div className="mt-4 flex gap-2">
               <Link
                 href="/login"
-                className="flex-1 rounded-[4px] border border-lineStrong py-2.5 text-center text-[14px] text-heading"
+                className="flex-1 rounded-md border border-lineStrong py-2.5 text-center text-[14px] text-heading"
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="flex-1 rounded-[4px] bg-brand py-2.5 text-center text-[14px] font-semibold text-white"
+                className="flex-1 rounded-md bg-white py-2.5 text-center text-[14px] font-medium text-[#09090B]"
               >
                 Start scanning
               </Link>

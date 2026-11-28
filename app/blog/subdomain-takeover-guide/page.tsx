@@ -14,7 +14,7 @@ export default function BlogPost() {
       <Navbar />
       <article className="pt-32 pb-20 px-4 max-w-3xl mx-auto">
         <p className="text-xs text-subtle mb-2">April 20, 2025</p>
-        <h1 className="font-serif text-[2.1rem] font-normal leading-[1.12] tracking-[-0.015em] text-heading mb-6">How Subdomain Takeovers Happen</h1>
+        <h1 className="text-[2.1rem]  leading-[1.12] tracking-[-0.03em]  mb-6 font-semibold">How Subdomain Takeovers Happen</h1>
         <div className="prose prose-invert prose-slate max-w-none">
           <p className="text-body leading-relaxed mb-4">A subdomain takeover occurs when an attacker gains control of a subdomain because the DNS record points to a resource that no longer exists.</p>
           <h2 className="text-xl font-bold mt-8 mb-3">Common Causes</h2>

@@ -62,7 +62,7 @@ export default function ScheduledScansPage() {
           <select value={cron} onChange={(e) => setCron(e.target.value)} className="px-3 py-2 rounded-lg bg-canvas border border-line text-heading">
             {CRON_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
-          <button type="submit" className="px-4 py-2 rounded-lg bg-brand hover:brightness-110 text-white font-semibold">Create</button>
+          <button type="submit" className="px-4 py-2 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold">Create</button>
         </form>
         {error && <p className="mt-3 text-sm text-sev-critical">{error}</p>}
         <p className="mt-3 text-xs text-muted">The server checks for due schedules every minute. Each run creates a normal scan, counts toward your monthly limit and uses the scan type your plan includes.</p>

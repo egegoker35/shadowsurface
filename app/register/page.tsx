@@ -33,7 +33,7 @@ export default function RegisterPage() {
               <span className="h-1.5 w-1.5 bg-brand" />
               <span>Start</span>
             </div>
-            <h1 className="mt-3 font-serif text-[1.9rem] font-normal leading-tight tracking-[-0.015em] text-heading">
+            <h1 className="mt-3 text-[1.9rem]  leading-tight tracking-[-0.03em]  font-semibold">
               Create account
             </h1>
             <p className="mt-2 text-[12.5px] leading-relaxed text-muted">
@@ -58,7 +58,7 @@ export default function RegisterPage() {
                 <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className="w-full border border-lineStrong bg-canvas px-3 py-2.5 text-sm text-heading focus:border-brand/60 focus:outline-none" />
                 <p className="mt-1.5 text-[11px] text-subtle">At least 8 characters.</p>
               </div>
-              <button type="submit" disabled={loading} className="w-full bg-brand py-2.5 text-sm font-semibold text-white transition-colors hover:brightness-110 disabled:opacity-50">
+              <button type="submit" disabled={loading} className="w-full bg-white py-2.5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:opacity-50">
                 {loading ? 'Creating...' : 'Create account'}
               </button>
             </form>

@@ -99,7 +99,7 @@ export default function DomainsPage() {
                 className="w-full px-3 py-2 rounded-lg bg-canvas border border-line text-heading text-sm focus:outline-none focus:ring-2 focus:ring-sev-low/35"
               />
               <button type="submit" disabled={busy === 'add'}
-                className="w-full py-2.5 rounded-lg bg-brand hover:brightness-110 disabled:opacity-50 text-white font-semibold text-sm transition-colors">
+                className="w-full py-2.5 rounded-lg bg-white hover:bg-[#E4E4E7] disabled:opacity-50 text-[#09090B] font-semibold text-sm transition-colors">
                 {busy === 'add' ? 'Adding...' : 'Add Domain'}
               </button>
             </form>

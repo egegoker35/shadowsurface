@@ -78,10 +78,10 @@ export default function ChangesPage() {
   return (
     <div className="report-doc min-h-screen bg-canvas text-body">
       <div className="no-print mx-auto flex max-w-5xl justify-end gap-2 px-8 pt-6 md:px-12">
-        <button onClick={() => window.history.back()} className="rounded-[4px] border border-lineStrong bg-panel px-4 py-2 text-sm font-semibold text-body transition-colors hover:border-brandLight/60 hover:text-heading">
+        <button onClick={() => window.history.back()} className="rounded-md border border-lineStrong bg-panel px-4 py-2 text-sm font-semibold text-body transition-colors hover:border-brandLight/60 hover:text-heading">
           Back
         </button>
-        <button onClick={() => window.print()} className="rounded-[4px] bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110">
+        <button onClick={() => window.print()} className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#09090B] transition hover:bg-[#E4E4E7]">
           Download PDF
         </button>
       </div>
@@ -89,7 +89,7 @@ export default function ChangesPage() {
       <div className="mx-auto max-w-5xl px-8 pb-12 pt-4 md:px-12">
         <div className="border-b border-lineStrong pb-6 mb-8">
           <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-brandLight">Change report</div>
-          <h1 className="font-serif text-[2rem] leading-none tracking-[-0.02em] text-heading">What changed between two scans</h1>
+          <h1 className="text-[2rem] leading-none tracking-[-0.02em] text-heading">What changed between two scans</h1>
           <p className="text-sm text-muted mt-1">
             {data.current?.target} &bull; what changed between two scans
           </p>

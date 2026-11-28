@@ -28,12 +28,12 @@ export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose:
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-canvas border border-line rounded-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-canvas border border-line rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="p-6 border-b border-line flex justify-between items-start">
           <div>
             <div className="flex items-center gap-3 mb-1">
               <h2 className="text-2xl font-bold">{scan.target}</h2>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${exec.overallRisk === 'CRITICAL' ? 'bg-sev-critical/20 text-sev-critical border border-sev-critical/35' : exec.overallRisk === 'HIGH' ? 'bg-sev-high/20 text-sev-high border border-sev-high/35' : exec.overallRisk === 'MEDIUM' ? 'bg-sev-medium/20 text-sev-medium border border-sev-medium/35' : (exec.overallRisk === 'LOW' || exec.overallRisk === 'INFO') ? 'bg-sev-low/20 text-sev-low border border-sev-low/35' : 'bg-panelAlt text-body border border-lineStrong'}`}>
+              <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${exec.overallRisk === 'CRITICAL' ? 'bg-sev-critical/20 text-sev-critical border border-sev-critical/35' : exec.overallRisk === 'HIGH' ? 'bg-sev-high/20 text-sev-high border border-sev-high/35' : exec.overallRisk === 'MEDIUM' ? 'bg-sev-medium/20 text-sev-medium border border-sev-medium/35' : (exec.overallRisk === 'LOW' || exec.overallRisk === 'INFO') ? 'bg-brand/25 text-sev-low border border-sev-low/35' : 'bg-panelAlt text-body border border-lineStrong'}`}>
                 {exec.overallRisk || 'INCONCLUSIVE'} RISK
               </span>
             </div>
@@ -51,7 +51,7 @@ export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose:
               { label: 'Critical/High', value: stats.highRiskCount || 0, color: 'text-sev-critical' },
               { label: 'Duration', value: `${Math.round(scan.durationSeconds || 0)}s` },
             ].map((s) => (
-              <div key={s.label} className="bg-panel border border-line rounded-xl p-4">
+              <div key={s.label} className="bg-panel border border-line rounded-lg p-4">
                 <div className="text-xs text-muted uppercase tracking-wider">{s.label}</div>
                 <div className={`text-xl font-bold mt-1 ${s.color || 'text-heading'}`}>{s.value}</div>
               </div>
@@ -59,7 +59,7 @@ export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose:
           </div>
 
           {allFindings.length > 0 && (
-            <div className="bg-panel border border-line rounded-xl p-5">
+            <div className="bg-panel border border-line rounded-lg p-5">
               <h3 className="text-sm font-semibold mb-3 text-sev-critical">Findings ({allFindings.length})</h3>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {allFindings.map((f: any, i: number) => (
@@ -77,7 +77,7 @@ export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose:
           )}
 
           {exec.recommendations?.length > 0 && (
-            <div className="bg-panel border border-line rounded-xl p-5">
+            <div className="bg-panel border border-line rounded-lg p-5">
               <h3 className="text-sm font-semibold mb-3 text-sev-low">Recommendations</h3>
               <div className="space-y-2">
                 {exec.recommendations.map((r: string, i: number) => (
@@ -91,7 +91,7 @@ export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose:
           )}
 
           {assets.length > 0 && (
-            <div className="bg-panel border border-line rounded-xl p-5">
+            <div className="bg-panel border border-line rounded-lg p-5">
               <h3 className="text-sm font-semibold mb-3">Assets ({assets.length})</h3>
               <div className="overflow-x-auto max-h-80">
                 <table className="w-full text-xs">
@@ -122,7 +122,7 @@ export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose:
           )}
 
           {cloudAssets.length > 0 && (
-            <div className="bg-panel border border-line rounded-xl p-5">
+            <div className="bg-panel border border-line rounded-lg p-5">
               <h3 className="text-sm font-semibold mb-3 text-warn">Cloud Misconfigurations ({cloudAssets.length})</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">

@@ -26,21 +26,21 @@ export default function RevenuePanel({ revenue }: { revenue: any }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-panel/80 border border-sev-low/35 rounded-2xl p-6">
-          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Lifetime revenue</div>
-          <div className="text-3xl font-extrabold text-sev-low mt-2.5">{money(lifetime.amount)}</div>
+        <div className="bg-panel/80 border border-brand/30 rounded-lg p-6">
+          <div className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-subtle">Lifetime revenue</div>
+          <div className="text-[28px] font-semibold tracking-[-0.02em] text-brandLight mt-2.5">{money(lifetime.amount)}</div>
           <div className="text-xs text-muted mt-2">{lifetime.count} payment(s)</div>
         </div>
-        <div className="bg-panel/80 border border-line rounded-2xl p-6">
-          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Average payment</div>
-          <div className="text-3xl font-extrabold text-heading mt-2.5">
+        <div className="bg-panel/80 border border-line rounded-lg p-6">
+          <div className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-subtle">Average payment</div>
+          <div className="text-[26px] font-semibold text-heading mt-2.5">
             {money(lifetime.count ? lifetime.amount / lifetime.count : 0)}
           </div>
           <div className="text-xs text-muted mt-2">Across all plans</div>
         </div>
-        <div className="bg-panel/80 border border-line rounded-2xl p-6">
-          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Best month</div>
-          <div className="text-3xl font-extrabold text-heading mt-2.5">
+        <div className="bg-panel/80 border border-line rounded-lg p-6">
+          <div className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-subtle">Best month</div>
+          <div className="text-[26px] font-semibold text-heading mt-2.5">
             {months.length ? money(Math.max(...months.map((m) => m.amount))) : money(0)}
           </div>
           <div className="text-xs text-muted mt-2">
@@ -50,7 +50,7 @@ export default function RevenuePanel({ revenue }: { revenue: any }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-panel/80 border border-line rounded-2xl p-6">
+        <div className="bg-panel/80 border border-line rounded-lg p-6">
           <h3 className="text-sm font-bold text-heading mb-4">Monthly revenue</h3>
           {months.length === 0 ? (
             <p className="text-sm text-muted">No payments recorded yet.</p>
@@ -65,7 +65,7 @@ export default function RevenuePanel({ revenue }: { revenue: any }) {
                     </span>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-panelAlt overflow-hidden">
-                    <span className="block h-full bg-sev-low/20" style={{ width: `${(m.amount / peak) * 100}%` }} />
+                    <span className="block h-full bg-brand/25" style={{ width: `${(m.amount / peak) * 100}%` }} />
                   </div>
                 </li>
               ))}
@@ -73,7 +73,7 @@ export default function RevenuePanel({ revenue }: { revenue: any }) {
           )}
         </div>
 
-        <div className="bg-panel/80 border border-line rounded-2xl p-6">
+        <div className="bg-panel/80 border border-line rounded-lg p-6">
           <h3 className="text-sm font-bold text-heading mb-4">Revenue by plan</h3>
           {byPlan.length === 0 ? (
             <p className="text-sm text-muted">No payments recorded yet.</p>

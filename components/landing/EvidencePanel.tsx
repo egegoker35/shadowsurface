@@ -10,10 +10,10 @@ const RESPONSE = [
 
 export default function EvidencePanel() {
   return (
-    <div className="overflow-hidden rounded-[6px] border border-line bg-panel shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_30px_80px_-40px_rgba(0,0,0,0.9)]">
+    <div className="overflow-hidden rounded-xl border border-line bg-panel shadow-frame">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-2.5">
         <span className="flex items-center gap-2.5">
-          <span className="rounded-[3px] border border-sev-medium/35 bg-sev-medium/10 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-sev-medium">
+          <span className="rounded-md border border-sev-medium/30 bg-sev-medium/10 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-sev-medium">
             Medium
           </span>
           <span className="text-[11.5px] text-subtle">confidence: high</span>

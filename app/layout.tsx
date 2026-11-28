@@ -7,8 +7,9 @@ import localFont from 'next/font/local';
 // The woff2 files live in app/fonts and are bundled by next/font/local, so neither the build
 // nor the browser ever talks to a third-party font host (the Google-hosted path failed the
 // container build when the font CDN was unreachable).
-// Three roles: Inter for UI, JetBrains Mono for machine-generated values, Newsreader for
-// display headings so the marketing surface reads like a published report.
+// Two roles only: Inter for every piece of prose and UI, JetBrains Mono for values the machine
+// produced (hostnames, ports, hashes, HTTP). A third display face was tried and dropped — mixed
+// families were the main reason the marketing pages looked assembled rather than designed.
 const sans = localFont({
   src: './fonts/inter-var.woff2',
   weight: '100 900',
@@ -25,16 +26,6 @@ const mono = localFont({
   display: 'swap',
   fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
 });
-const serif = localFont({
-  src: [
-    { path: './fonts/newsreader-var-normal.woff2', weight: '200 800', style: 'normal' },
-    { path: './fonts/newsreader-var-italic.woff2', weight: '200 800', style: 'italic' },
-  ],
-  variable: '--font-serif',
-  display: 'swap',
-  fallback: ['Iowan Old Style', 'Georgia', 'serif'],
-});
-
 export const metadata = {
   title: 'ShadowSurface - Cloud Attack Surface Intelligence Platform',
   description: 'Discover, monitor, and secure your external attack surface with automated subdomain enumeration, port scanning, CVE mapping, and cloud misconfiguration detection.',
@@ -88,7 +79,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${sans.variable} ${mono.variable} ${serif.variable} font-sans bg-canvas text-body antialiased`}>
+      <body className={`${sans.variable} ${mono.variable} font-sans bg-canvas text-body antialiased`}>
         {children}
       </body>
     </html>

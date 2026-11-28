@@ -14,7 +14,7 @@ export default function BlogPost() {
       <Navbar />
       <article className="pt-32 pb-20 px-4 max-w-3xl mx-auto">
         <p className="text-xs text-subtle mb-2">April 25, 2025</p>
-        <h1 className="font-serif text-[2.1rem] font-normal leading-[1.12] tracking-[-0.015em] text-heading mb-6">Top 10 Cloud Misconfigurations in 2025</h1>
+        <h1 className="text-[2.1rem]  leading-[1.12] tracking-[-0.03em]  mb-6 font-semibold">Top 10 Cloud Misconfigurations in 2025</h1>
         <div className="prose prose-invert prose-slate max-w-none">
           <p className="text-body leading-relaxed mb-4">Cloud misconfigurations remain the #1 cause of data breaches. Here are the top 10 mistakes security teams make:</p>
           <ol className="list-decimal list-inside text-body space-y-3 mb-4">

@@ -147,7 +147,7 @@ export default function FeaturesPage() {
           <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-brandLight mb-5">
             Technical reference
           </p>
-          <h1 className="max-w-3xl font-serif text-[2.1rem] font-normal leading-[1.1] tracking-[-0.015em] text-heading sm:text-[2.7rem]">
+          <h1 className="max-w-3xl text-[2.1rem]  leading-[1.1] tracking-[-0.03em]  sm:text-[2.7rem] font-semibold">
             What the scanner checks, and how each result is verified
           </h1>
           <p className="mt-5 text-base text-muted leading-relaxed max-w-2xl">

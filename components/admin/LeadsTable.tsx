@@ -78,7 +78,7 @@ export default function LeadsTable({
   };
 
   return (
-    <div className="bg-panel/80 border border-line rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+    <div className="bg-panel/80 border border-line rounded-lg overflow-hidden shadow-xl shadow-black/20">
       <div className="px-7 py-5 border-b border-line flex justify-between items-center">
         <div>
           <h3 className="text-lg font-bold text-heading">Leads</h3>
@@ -89,7 +89,7 @@ export default function LeadsTable({
         </span>
       </div>
       {tempCred && (
-        <div className="mx-7 mt-5 rounded-xl border border-sev-low/35 bg-sev-low/10 px-4 py-3">
+        <div className="mx-7 mt-5 rounded-lg border border-sev-low/35 bg-sev-low/10 px-4 py-3">
           <div className="text-sm font-semibold text-sev-low">Account created for {tempCred.email}</div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <code className="font-mono text-heading bg-canvas/70 border border-line px-2.5 py-1 rounded text-sm">{tempCred.password}</code>
@@ -104,7 +104,7 @@ export default function LeadsTable({
         </div>
       )}
       {notice && (
-        <div className="mx-7 mt-5 rounded-xl border border-lineStrong bg-panelAlt/60 px-4 py-2.5 text-xs text-body">{notice}</div>
+        <div className="mx-7 mt-5 rounded-lg border border-lineStrong bg-panelAlt/60 px-4 py-2.5 text-xs text-body">{notice}</div>
       )}
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
@@ -150,7 +150,7 @@ export default function LeadsTable({
                     <button
                       onClick={() => approve(l)}
                       disabled={l.status === 'approved'}
-                      className="px-3.5 py-1.5 rounded-lg bg-sev-low/10 hover:bg-sev-low/20 disabled:opacity-40 disabled:cursor-not-allowed border border-sev-low/35 text-sev-low text-[11px] font-bold transition-colors"
+                      className="px-3.5 py-1.5 rounded-lg bg-sev-low/10 hover:bg-brand/25 disabled:opacity-40 disabled:cursor-not-allowed border border-sev-low/35 text-sev-low text-[11px] font-bold transition-colors"
                     >
                       {l.status === 'approved' ? 'Approved' : 'Approve'}
                     </button>

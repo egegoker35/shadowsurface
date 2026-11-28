@@ -123,7 +123,7 @@ export default function DashboardPage() {
             { v: data.scanCount, l: 'Total scans', tone: 'text-heading' },
             { v: data.assetCount, l: 'Assets', tone: 'text-heading' },
             { v: data.cloudCount, l: 'Cloud issues', tone: 'text-heading' },
-            { v: data.highRiskAssets?.length || 0, l: 'High risk', tone: 'text-sev-critical' },
+            { v: data.highRiskAssets?.length || 0, l: 'High risk', tone: 'text-sev-high' },
           ].map((s) => (
             <div key={s.l} className="rounded-xl border border-line bg-panel px-5 py-4">
               <div className={`text-[1.7rem] font-semibold leading-none tabular-nums ${s.tone}`}>{s.v}</div>
@@ -142,7 +142,7 @@ export default function DashboardPage() {
             </div>
             <h3 className="text-lg font-semibold text-heading mb-2">Upgrade to Start Scanning</h3>
             <p className="text-sm text-subtle mb-4 max-w-md mx-auto">Your account is on the Free plan. Upgrade to a paid plan to unlock automated attack surface scanning.</p>
-            <a href="/pricing" className="inline-block rounded-[4px] bg-brand px-6 py-2.5 font-semibold text-white transition hover:brightness-110">View pricing</a>
+            <a href="/pricing" className="inline-block rounded-md bg-white px-6 py-2.5 font-semibold text-[#09090B] transition hover:bg-[#E4E4E7]">View pricing</a>
           </div>
         ) : (
           <form onSubmit={startScan} className="flex flex-col gap-4">
@@ -155,13 +155,13 @@ export default function DashboardPage() {
                   </option>
                 ))}
               </select>
-              <button type="submit" disabled={loading} className="whitespace-nowrap rounded-[4px] bg-brand px-5 py-2.5 font-semibold text-white transition hover:brightness-110 disabled:opacity-50">{loading ? 'Starting...' : 'Start scan'}</button>
+              <button type="submit" disabled={loading} className="whitespace-nowrap rounded-md bg-white px-5 py-2.5 font-semibold text-[#09090B] transition hover:bg-[#E4E4E7] disabled:opacity-50">{loading ? 'Starting...' : 'Start scan'}</button>
             </div>
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
               {canBulk && (
                 <label className="flex w-full cursor-pointer items-center text-xs text-subtle transition-colors hover:text-heading sm:w-auto">
                   <input ref={fileInputRef} type="file" accept=".csv" className="hidden" onChange={handleCsvUpload} />
-                  <span className="flex items-center gap-2 rounded-[4px] border border-line bg-panelAlt px-3 py-1.5 transition-colors hover:border-lineStrong">
+                  <span className="flex items-center gap-2 rounded-md border border-line bg-panelAlt px-3 py-1.5 transition-colors hover:border-lineStrong">
                     <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
                     {csvName || 'Upload CSV'}
                   </span>

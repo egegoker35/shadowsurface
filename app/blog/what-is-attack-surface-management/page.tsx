@@ -14,7 +14,7 @@ export default function BlogPost() {
       <Navbar />
       <article className="pt-32 pb-20 px-4 max-w-3xl mx-auto">
         <p className="text-xs text-subtle mb-2">April 28, 2025</p>
-        <h1 className="font-serif text-[2.1rem] font-normal leading-[1.12] tracking-[-0.015em] text-heading mb-6">What Is Attack Surface Management?</h1>
+        <h1 className="text-[2.1rem]  leading-[1.12] tracking-[-0.03em]  mb-6 font-semibold">What Is Attack Surface Management?</h1>
         <div className="prose prose-invert prose-slate max-w-none">
           <p className="text-body leading-relaxed mb-4">
             Attack Surface Management (ASM) is the continuous discovery, inventory, classification, and monitoring of an organization&rsquo;s externally facing digital assets. These assets include websites, subdomains, IP addresses, cloud storage buckets, APIs, and third-party services.

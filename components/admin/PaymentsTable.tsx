@@ -29,7 +29,7 @@ export default function PaymentsTable({
   onPage: (p: number) => void;
 }) {
   return (
-    <div className="bg-panel/80 border border-line rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+    <div className="bg-panel/80 border border-line rounded-lg overflow-hidden shadow-xl shadow-black/20">
       <div className="px-7 py-5 border-b border-line flex justify-between items-center">
         <div>
           <h3 className="text-lg font-bold text-heading">Payments</h3>

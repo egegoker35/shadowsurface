@@ -102,10 +102,10 @@ export default function AdminPage() {
           <h1 className="text-2xl font-bold text-sev-critical mb-2">Admin access error</h1>
           <p className="text-subtle mb-6 text-sm">{error}</p>
           <div className="flex gap-3 justify-center">
-            <button onClick={fetchData} className="px-6 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white font-semibold transition-colors">
+            <button onClick={fetchData} className="px-6 py-2.5 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold transition-colors">
               Retry
             </button>
-            <button onClick={logout} className="px-6 py-2.5 rounded-xl bg-panelAlt border border-line text-heading font-semibold hover:bg-panelAlt transition-colors">
+            <button onClick={logout} className="px-6 py-2.5 rounded-lg bg-panelAlt border border-line text-heading font-semibold hover:bg-panelAlt transition-colors">
               Back to login
             </button>
           </div>
@@ -122,7 +122,7 @@ export default function AdminPage() {
       <main className="flex-1 overflow-auto">
         {/* On a phone the fixed sidebar squeezed the content to ~130px, so the sections move to a
             sticky horizontal strip and the table gets the full width. */}
-        <div className="sticky top-0 z-30 flex gap-1 overflow-x-auto border-b border-white/10 bg-canvas px-3 py-2 md:hidden">
+        <div className="sticky top-0 z-30 no-scrollbar flex gap-1 overflow-x-auto border-b border-line bg-canvas px-3 py-2 md:hidden">
           {([
             ['dashboard', 'Dashboard'],
             ['scans', 'Scans'],
@@ -135,7 +135,7 @@ export default function AdminPage() {
               key={id}
               onClick={() => setTab(id)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                tab === id ? 'bg-sev-low/15 text-sev-low' : 'text-subtle hover:bg-white/5'
+                tab === id ? 'bg-brand/15 text-brandLight' : 'text-subtle hover:bg-white/5'
               }`}
             >
               {label}
@@ -148,22 +148,22 @@ export default function AdminPage() {
               <div className="flex items-center gap-2 text-[11px] text-muted font-semibold uppercase tracking-wider mb-1.5">
                 <span>Admin</span>
                 <span className="text-muted">/</span>
-                <span className="text-sev-low">{meta.title}</span>
+                <span className="text-brandLight">{meta.title}</span>
               </div>
-              <h1 className="text-3xl font-extrabold tracking-tight">{meta.title}</h1>
+              <h1 className="text-[26px] font-semibold tracking-tight">{meta.title}</h1>
               <p className="text-sm text-muted mt-1">{meta.subtitle}</p>
             </div>
             <div className="flex items-center gap-2.5">
               <button
                 onClick={fetchData}
                 disabled={loading}
-                className="px-4 py-2.5 rounded-xl bg-panelAlt/80 border border-line text-sm font-semibold text-heading hover:bg-panelAlt/80 disabled:opacity-50 transition-colors"
+                className="px-4 py-2.5 rounded-lg bg-panelAlt/80 border border-line text-sm font-semibold text-heading hover:bg-panelAlt/80 disabled:opacity-50 transition-colors"
               >
                 {loading ? 'Refreshing…' : 'Refresh'}
               </button>
               <button
                 onClick={logout}
-                className="px-4 py-2.5 rounded-xl bg-sev-critical/10 border border-sev-critical/35 text-sm font-semibold text-sev-critical hover:bg-sev-critical/20 transition-colors"
+                className="px-4 py-2.5 rounded-lg bg-sev-critical/10 border border-sev-critical/35 text-sm font-semibold text-sev-critical hover:bg-sev-critical/20 transition-colors"
               >
                 Logout
               </button>
@@ -176,7 +176,7 @@ export default function AdminPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={tab === 'scans' ? 'Search target…' : tab === 'payments' ? 'Search email or tx hash…' : 'Search…'}
-                className="w-full sm:w-80 px-3.5 py-2.5 rounded-xl bg-panel border border-line text-sm text-heading placeholder:text-body focus:outline-none focus:border-sev-low/35"
+                className="w-full sm:w-80 px-3.5 py-2.5 rounded-lg bg-panel border border-line text-sm text-heading placeholder:text-body focus:outline-none focus:border-brand/40"
               />
               {tab === 'scans' && (
                 <select
@@ -185,7 +185,7 @@ export default function AdminPage() {
                     setStatus(e.target.value);
                     setPage(1);
                   }}
-                  className="px-3 py-2.5 rounded-xl bg-panel border border-line text-sm text-body focus:outline-none focus:border-sev-low/35"
+                  className="px-3 py-2.5 rounded-lg bg-panel border border-line text-sm text-body focus:outline-none focus:border-brand/40"
                 >
                   <option value="">All statuses</option>
                   <option value="completed">Completed</option>

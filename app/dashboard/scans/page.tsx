@@ -29,9 +29,11 @@ function statusTone(status: string) {
 
 function riskTone(risk: unknown) {
   const r = String(risk ?? '').toLowerCase();
-  if (r === 'critical' || r === 'high') return 'text-sev-critical';
+  if (r === 'critical') return 'text-sev-critical';
+  if (r === 'high') return 'text-sev-high';
   if (r === 'medium') return 'text-sev-medium';
   if (r === 'low') return 'text-sev-low';
+  if (r === 'info') return 'text-sev-info';
   return 'text-muted';
 }
 
@@ -79,7 +81,7 @@ export default function ScansPage() {
         </div>
         <Link
           href="/dashboard"
-          className="rounded-[4px] bg-brand px-4 py-2 text-[13px] font-semibold text-white transition hover:brightness-110"
+          className="rounded-md bg-white px-4 py-2 text-[13px] font-semibold text-[#09090B] transition hover:bg-[#E4E4E7]"
         >
           New scan
         </Link>
@@ -91,7 +93,7 @@ export default function ScansPage() {
             key={f}
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
-            className={`rounded-[4px] border px-3 py-1.5 text-[12.5px] font-medium capitalize transition-colors ${
+            className={`rounded-md border px-3 py-1.5 text-[12.5px] font-medium capitalize transition-colors ${
               filter === f
                 ? 'border-brand bg-brand/12 text-brandLight'
                 : 'border-line bg-panel text-muted hover:border-lineStrong hover:text-body'
@@ -107,7 +109,7 @@ export default function ScansPage() {
         <div className="mt-5 border border-danger/30 bg-dangerSoft px-4 py-3 text-[13px] text-danger">{error}</div>
       )}
 
-      <div className="mt-5 overflow-hidden rounded-[6px] border border-line bg-panel">
+      <div className="mt-5 overflow-hidden rounded-lg border border-line bg-panel">
         {loading ? (
           <p className="px-5 py-10 text-center text-[13px] text-muted">Loading scans…</p>
         ) : visible.length === 0 ? (
@@ -165,7 +167,7 @@ export default function ScansPage() {
                       <Link href={`/dashboard/scans/${s.id}/report`} className="text-brandLight hover:underline">
                         Report
                       </Link>
-                      <span className="mx-1.5 text-lineStrong">·</span>
+                      <span className="mx-1.5 text-subtle">·</span>
                       <Link href={`/dashboard/scans/${s.id}/changes`} className="text-muted hover:text-body">
                         Changes
                       </Link>

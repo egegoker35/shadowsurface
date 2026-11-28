@@ -11,53 +11,60 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Helvetica Neue', 'Arial', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
-        serif: ['var(--font-serif)', 'Iowan Old Style', 'Georgia', 'serif'],
+        // Retained so a stray `font-serif` cannot silently fall back to Times. It resolves to Inter.
+        serif: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
-        // One surface for the whole product: public pages and the workspace share these tokens,
-        // so the marketing site and the app can never drift into two different dark blues.
-        // Deep slate rather than black — #000 glares against white UI chrome on a bright monitor,
-        // and a blue-tinted charcoal keeps severity colours legible.
-        canvas: '#0B1220',
-        panel: '#111C2E',
-        panelAlt: '#16213A',
-        line: '#22304A',
-        lineStrong: '#31415C',
-        heading: '#E8EEF7',
-        body: '#C0CCDC',
-        muted: '#93A2B8',
-        subtle: '#7A8AA1',
-        // `brand` is the fill colour (buttons, active rules, markers). Do not use it for small
-        // text on the canvas: #2563EB lands at 3.6:1 there, so body-size accents use `brandLight`.
-        brand: '#2563EB',
-        brandLight: '#6BA6FF',
-        brandSoft: '#2563EB24',
-        warn: '#E8B45C',
-        warnSoft: '#E8B45C1F',
-        danger: '#F0827A',
-        dangerSoft: '#F0827A1F',
-        info: '#88B0DC',
-        infoSoft: '#88B0DC1F',
-        // Severity ramp. Same hue order as the product, raised in lightness so each step clears
-        // 4.5:1 on `panel`. Findings are the only place saturated colour appears.
+        // Neutral graphite, not blue-tinted slate. A pure neutral ramp lets a single accent and the
+        // severity colours carry all of the meaning; tinted greys made every screenshot look like a
+        // game UI.
+        canvas: '#09090B',
+        panel: '#0E0E11',
+        panelAlt: '#131317',
+        line: '#232329',
+        lineStrong: '#35353D',
+        heading: '#FAFAFA',
+        body: '#B6B6C0',
+        muted: '#8C8C98',
+        subtle: '#7C7C88',
+        // One accent. Fills and active rules use `brand`; small text uses `brandLight`, because
+        // #635BFF is only 3.9:1 on canvas.
+        brand: '#635BFF',
+        brandLight: '#A9A3FF',
+        brandSoft: '#635BFF1A',
+        warn: '#E7B45A',
+        warnSoft: '#E7B45A1A',
+        danger: '#F0756C',
+        dangerSoft: '#F0756C1A',
+        info: '#8FB6E8',
+        infoSoft: '#8FB6E81A',
+        // Severity ramp: the only place saturated colour is allowed to fill a surface.
         sev: {
-          critical: '#FB8A82',
-          high: '#F5AC70',
-          medium: '#E9CE7E',
-          low: '#6FD6B4',
-          info: '#8FB4DA',
+          critical: '#F8756C',
+          high: '#F5A15E',
+          medium: '#E7C55E',
+          low: '#5FD3A6',
+          info: '#8FB6E8',
         },
-        // Short aliases kept for the app shell, which was written against these names.
-        ink: '#0B1220',
-        ink2: '#111C2E',
-        cream: '#E8EEF7',
-        dim: '#A6B2C0',
-        faint: '#7A8AA1',
-        jade: '#2563EB',
-        jadeLight: '#6BA6FF',
-        jadeDeep: '#0E1830',
-        steel: '#7FA6CC',
+        // Aliases the app shell was written against.
+        ink: '#09090B',
+        ink2: '#0E0E11',
+        cream: '#FAFAFA',
+        dim: '#B6B6C0',
+        faint: '#6B6B76',
+        jade: '#635BFF',
+        jadeLight: '#A9A3FF',
+        jadeDeep: '#141419',
+        steel: '#9BB4D4',
         clay: '#D08A5C',
+      },
+      borderRadius: {
+        DEFAULT: '6px',
+        card: '10px',
+      },
+      boxShadow: {
+        frame: '0 1px 0 0 rgba(255,255,255,0.04) inset, 0 24px 70px -30px rgba(0,0,0,0.9)',
+        pop: '0 20px 50px -18px rgba(0,0,0,0.85)',
       },
     },
   },

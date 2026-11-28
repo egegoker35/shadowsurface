@@ -105,7 +105,7 @@ export default function UsersTable({
     });
 
   return (
-    <div className="bg-panel/80 border border-line rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+    <div className="bg-panel/80 border border-line rounded-lg overflow-hidden shadow-xl shadow-black/20">
       <div className="px-7 py-5 border-b border-line flex justify-between items-center">
         <div>
           <h3 className="text-lg font-bold text-heading">Users</h3>
@@ -116,7 +116,7 @@ export default function UsersTable({
         </span>
       </div>
       {tempCred && (
-        <div className="mx-7 mt-5 rounded-xl border border-sev-low/35 bg-sev-low/10 px-4 py-3">
+        <div className="mx-7 mt-5 rounded-lg border border-sev-low/35 bg-sev-low/10 px-4 py-3">
           <div className="text-sm font-semibold text-sev-low">Temporary password for {tempCred.email}</div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <code className="font-mono text-heading bg-canvas/70 border border-line px-2.5 py-1 rounded text-sm">{tempCred.password}</code>
@@ -134,7 +134,7 @@ export default function UsersTable({
         </div>
       )}
       {notice && (
-        <div className="mx-7 mt-5 rounded-xl border border-sev-critical/35 bg-sev-critical/10 px-4 py-2.5 text-xs text-sev-critical">{notice}</div>
+        <div className="mx-7 mt-5 rounded-lg border border-sev-critical/35 bg-sev-critical/10 px-4 py-2.5 text-xs text-sev-critical">{notice}</div>
       )}
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
@@ -207,7 +207,7 @@ export default function UsersTable({
                           title={`Set plan: ${p} (one billing period)`}
                           className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors capitalize ${
                             u.org?.plan === p
-                              ? 'bg-sev-low/20 text-sev-low border-sev-low/35'
+                              ? 'bg-brand/25 text-sev-low border-sev-low/35'
                               : 'bg-panelAlt/80 text-muted border-line hover:bg-panelAlt hover:text-body'
                           }`}
                         >
