@@ -17,7 +17,7 @@ const posts = [
     excerpt: 'A complete guide to understanding your external attack surface and why continuous monitoring matters.',
     tag: 'Primer',
     dot: 'bg-brand',
-    label: 'text-brand',
+    label: 'text-brandLight',
   },
   {
     slug: 'top-cloud-misconfigurations-2025',
@@ -34,8 +34,8 @@ const posts = [
     date: '2025-04-20',
     excerpt: 'Why dangling DNS records are one of the most common attack vectors and how to prevent them.',
     tag: 'DNS',
-    dot: 'bg-[#9C5A32]',
-    label: 'text-[#9C5A32]',
+    dot: 'bg-warn',
+    label: 'text-warn',
   },
   {
     slug: 'cve-priority-matrix',
@@ -64,7 +64,7 @@ export default function BlogPage() {
       <section className="px-6 pb-20 pt-24 sm:pt-28">
         <div className="mx-auto max-w-[900px]">
           <div className="flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-subtle">
-            <span className="text-brand">Writing</span>
+            <span className="text-brandLight">Writing</span>
             <span aria-hidden className="h-px w-5 bg-brand/40" />
             <span>{posts.length} notes</span>
           </div>
@@ -91,14 +91,14 @@ export default function BlogPage() {
                 </div>
                 <div>
                   <h2 className="font-serif text-[1.45rem] font-normal leading-snug tracking-[-0.01em] text-heading">
-                    <Link href={`/blog/${post.slug}`} className="transition-colors group-hover:text-brand">
+                    <Link href={`/blog/${post.slug}`} className="transition-colors group-hover:text-brandLight">
                       {post.title}
                     </Link>
                   </h2>
                   <p className="mt-2 max-w-[36rem] text-[13.5px] leading-[1.75] text-muted">{post.excerpt}</p>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="mt-3 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-subtle transition-colors group-hover:text-brand"
+                    className="mt-3 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-subtle transition-colors group-hover:text-brandLight"
                   >
                     Read note
                     <ReadArrow />

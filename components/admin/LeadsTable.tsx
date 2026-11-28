@@ -3,17 +3,17 @@ import { useState } from 'react';
 import Pagination from './Pagination';
 
 const STATUS_STYLES: Record<string, string> = {
-  new: 'bg-amber-500/10 text-amber-400 border-amber-500/25',
-  pending: 'bg-amber-500/10 text-amber-400 border-amber-500/25',
-  approved: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25',
-  rejected: 'bg-red-500/10 text-red-400 border-red-500/25',
+  new: 'bg-warn/10 text-warn border-warn/35',
+  pending: 'bg-warn/10 text-warn border-warn/35',
+  approved: 'bg-sev-low/10 text-sev-low border-sev-low/35',
+  rejected: 'bg-sev-critical/10 text-sev-critical border-sev-critical/35',
 };
 
 const PLAN_STYLES: Record<string, string> = {
-  free: 'bg-slate-800/80 text-slate-400 border-slate-700',
-  starter: 'bg-sky-500/10 text-sky-400 border-sky-500/25',
-  professional: 'bg-violet-500/10 text-violet-400 border-violet-500/25',
-  enterprise: 'bg-amber-500/10 text-amber-400 border-amber-500/25',
+  free: 'bg-panelAlt/80 text-subtle border-line',
+  starter: 'bg-info/10 text-info border-info/35',
+  professional: 'bg-brand/10 text-brandLight border-brand/40',
+  enterprise: 'bg-warn/10 text-warn border-warn/35',
 };
 
 /**
@@ -78,37 +78,37 @@ export default function LeadsTable({
   };
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
-      <div className="px-7 py-5 border-b border-slate-800 flex justify-between items-center">
+    <div className="bg-panel/80 border border-line rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+      <div className="px-7 py-5 border-b border-line flex justify-between items-center">
         <div>
-          <h3 className="text-lg font-bold text-white">Leads</h3>
-          <p className="text-xs text-slate-500 mt-0.5">Pricing enquiries, newest first</p>
+          <h3 className="text-lg font-bold text-heading">Leads</h3>
+          <p className="text-xs text-muted mt-0.5">Pricing enquiries, newest first</p>
         </div>
-        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/25">
+        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-warn/10 text-warn border border-warn/35">
           {total} total
         </span>
       </div>
       {tempCred && (
-        <div className="mx-7 mt-5 rounded-xl border border-emerald-600/40 bg-emerald-500/10 px-4 py-3">
-          <div className="text-sm font-semibold text-emerald-300">Account created for {tempCred.email}</div>
+        <div className="mx-7 mt-5 rounded-xl border border-sev-low/35 bg-sev-low/10 px-4 py-3">
+          <div className="text-sm font-semibold text-sev-low">Account created for {tempCred.email}</div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <code className="font-mono text-white bg-slate-950/70 border border-slate-700 px-2.5 py-1 rounded text-sm">{tempCred.password}</code>
-            <button onClick={() => navigator.clipboard?.writeText(tempCred.password)} className="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 underline underline-offset-2">
+            <code className="font-mono text-heading bg-canvas/70 border border-line px-2.5 py-1 rounded text-sm">{tempCred.password}</code>
+            <button onClick={() => navigator.clipboard?.writeText(tempCred.password)} className="text-[11px] font-bold text-sev-low hover:text-sev-low underline underline-offset-2">
               Copy
             </button>
-            <button onClick={() => setTempCred(null)} className="text-[11px] text-slate-400 hover:text-slate-200 underline underline-offset-2">
+            <button onClick={() => setTempCred(null)} className="text-[11px] text-subtle hover:text-heading underline underline-offset-2">
               Dismiss
             </button>
           </div>
-          <p className="text-[11px] text-slate-500 mt-1.5">Temporary password, shown once. Send it to the customer with the login page link.</p>
+          <p className="text-[11px] text-muted mt-1.5">Temporary password, shown once. Send it to the customer with the login page link.</p>
         </div>
       )}
       {notice && (
-        <div className="mx-7 mt-5 rounded-xl border border-slate-600/40 bg-slate-800/60 px-4 py-2.5 text-xs text-slate-300">{notice}</div>
+        <div className="mx-7 mt-5 rounded-xl border border-lineStrong bg-panelAlt/60 px-4 py-2.5 text-xs text-body">{notice}</div>
       )}
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
-          <thead className="text-[11px] text-slate-500 uppercase tracking-wider bg-slate-950/60 border-b border-slate-800">
+          <thead className="text-[11px] text-muted uppercase tracking-wider bg-canvas/60 border-b border-line">
             <tr>
               <th className="px-7 py-3.5 font-semibold">Customer</th>
               <th className="px-7 py-3.5 font-semibold">Plan</th>
@@ -120,17 +120,17 @@ export default function LeadsTable({
           <tbody>
             {leads.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-7 py-16 text-center text-slate-500 text-sm">
+                <td colSpan={5} className="px-7 py-16 text-center text-muted text-sm">
                   No leads yet.
                 </td>
               </tr>
             )}
             {leads.map((l: any) => (
-              <tr key={l.id} className="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+              <tr key={l.id} className="border-b border-line hover:bg-panelAlt/30 transition-colors">
                 <td className="px-7 py-4">
-                  <div className="font-semibold text-white">{l.name || l.email}</div>
-                  <div className="text-emerald-400/90 text-xs mt-0.5">{l.email}</div>
-                  {l.message && <div className="text-[11px] text-slate-500 mt-1 max-w-xs truncate">{l.message}</div>}
+                  <div className="font-semibold text-heading">{l.name || l.email}</div>
+                  <div className="text-sev-low text-xs mt-0.5">{l.email}</div>
+                  {l.message && <div className="text-[11px] text-muted mt-1 max-w-xs truncate">{l.message}</div>}
                 </td>
                 <td className="px-7 py-4">
                   <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize border ${PLAN_STYLES[l.plan] || PLAN_STYLES.starter}`}>
@@ -142,7 +142,7 @@ export default function LeadsTable({
                     {(l.status || 'new').toUpperCase()}
                   </span>
                 </td>
-                <td className="px-7 py-4 text-slate-500 text-xs">
+                <td className="px-7 py-4 text-muted text-xs">
                   {new Date(l.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                 </td>
                 <td className="px-7 py-4">
@@ -150,13 +150,13 @@ export default function LeadsTable({
                     <button
                       onClick={() => approve(l)}
                       disabled={l.status === 'approved'}
-                      className="px-3.5 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/20 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-600/30 text-emerald-400 text-[11px] font-bold transition-colors"
+                      className="px-3.5 py-1.5 rounded-lg bg-sev-low/10 hover:bg-sev-low/20 disabled:opacity-40 disabled:cursor-not-allowed border border-sev-low/35 text-sev-low text-[11px] font-bold transition-colors"
                     >
                       {l.status === 'approved' ? 'Approved' : 'Approve'}
                     </button>
                     <button
                       onClick={() => del(l.id)}
-                      className="px-3.5 py-1.5 rounded-lg bg-red-600/10 hover:bg-red-600/20 border border-red-600/30 text-red-400 text-[11px] font-bold transition-colors"
+                      className="px-3.5 py-1.5 rounded-lg bg-sev-critical/10 hover:bg-sev-critical/20 border border-sev-critical/35 text-sev-critical text-[11px] font-bold transition-colors"
                     >
                       Delete
                     </button>

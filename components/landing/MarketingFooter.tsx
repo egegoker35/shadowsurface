@@ -29,9 +29,9 @@ export default function MarketingFooter() {
             Product
           </div>
           <ul className="space-y-2 text-[13.5px]">
-            <li><Link href="/features" className="text-body hover:text-brand">Features</Link></li>
-            <li><Link href="/pricing" className="text-body hover:text-brand">Pricing</Link></li>
-            <li><Link href="/register" className="text-body hover:text-brand">Get started</Link></li>
+            <li><Link href="/features" className="text-body hover:text-brandLight">Features</Link></li>
+            <li><Link href="/pricing" className="text-body hover:text-brandLight">Pricing</Link></li>
+            <li><Link href="/register" className="text-body hover:text-brandLight">Get started</Link></li>
           </ul>
         </div>
         <div>
@@ -39,8 +39,8 @@ export default function MarketingFooter() {
             Company
           </div>
           <ul className="space-y-2 text-[13.5px]">
-            <li><Link href="/blog" className="text-body hover:text-brand">Blog</Link></li>
-            <li><Link href="/contact" className="text-body hover:text-brand">Contact</Link></li>
+            <li><Link href="/blog" className="text-body hover:text-brandLight">Blog</Link></li>
+            <li><Link href="/contact" className="text-body hover:text-brandLight">Contact</Link></li>
           </ul>
         </div>
         <div>
@@ -48,8 +48,8 @@ export default function MarketingFooter() {
             Legal
           </div>
           <ul className="space-y-2 text-[13.5px]">
-            <li><Link href="/privacy" className="text-body hover:text-brand">Privacy</Link></li>
-            <li><Link href="/terms" className="text-body hover:text-brand">Terms</Link></li>
+            <li><Link href="/privacy" className="text-body hover:text-brandLight">Privacy</Link></li>
+            <li><Link href="/terms" className="text-body hover:text-brandLight">Terms</Link></li>
           </ul>
         </div>
       </div>

@@ -51,40 +51,40 @@ export default function ScheduledScansPage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">Scheduled Scans</h1>
       </div>
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+      <div className="bg-panel border border-line rounded-xl p-6 mb-6">
         <h2 className="text-lg font-semibold mb-4">New Scheduled Scan</h2>
         <form onSubmit={create} className="grid grid-cols-1 md:grid-cols-5 gap-3">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" required className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-          <input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="example.com" required className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-          <select value={scanType} onChange={(e) => setScanType(e.target.value)} className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" required className="px-3 py-2 rounded-lg bg-canvas border border-line text-heading" />
+          <input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="example.com" required className="px-3 py-2 rounded-lg bg-canvas border border-line text-heading" />
+          <select value={scanType} onChange={(e) => setScanType(e.target.value)} className="px-3 py-2 rounded-lg bg-canvas border border-line text-heading">
             {SCAN_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
-          <select value={cron} onChange={(e) => setCron(e.target.value)} className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          <select value={cron} onChange={(e) => setCron(e.target.value)} className="px-3 py-2 rounded-lg bg-canvas border border-line text-heading">
             {CRON_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
-          <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Create</button>
+          <button type="submit" className="px-4 py-2 rounded-lg bg-brand hover:brightness-110 text-white font-semibold">Create</button>
         </form>
-        {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
-        <p className="mt-3 text-xs text-slate-500">The server checks for due schedules every minute. Each run creates a normal scan, counts toward your monthly limit and uses the scan type your plan includes.</p>
+        {error && <p className="mt-3 text-sm text-sev-critical">{error}</p>}
+        <p className="mt-3 text-xs text-muted">The server checks for due schedules every minute. Each run creates a normal scan, counts toward your monthly limit and uses the scan type your plan includes.</p>
       </div>
-      {loading ? <p className="text-slate-400">Loading...</p> : items.length === 0 ? <p className="text-slate-400">No scheduled scans.</p> : (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      {loading ? <p className="text-subtle">Loading...</p> : items.length === 0 ? <p className="text-subtle">No scheduled scans.</p> : (
+        <div className="bg-panel border border-line rounded-xl overflow-hidden">
           <table className="w-full text-sm text-left">
-            <thead className="text-xs text-slate-400 uppercase border-b border-slate-800"><tr><th className="px-6 py-3">Name</th><th className="px-6 py-3">Target</th><th className="px-6 py-3">Type</th><th className="px-6 py-3">Frequency</th><th className="px-6 py-3">Next Run</th><th className="px-6 py-3">Last Run</th><th className="px-6 py-3 text-right">Actions</th></tr></thead>
+            <thead className="text-xs text-subtle uppercase border-b border-line"><tr><th className="px-6 py-3">Name</th><th className="px-6 py-3">Target</th><th className="px-6 py-3">Type</th><th className="px-6 py-3">Frequency</th><th className="px-6 py-3">Next Run</th><th className="px-6 py-3">Last Run</th><th className="px-6 py-3 text-right">Actions</th></tr></thead>
             <tbody>
               {items.map((s) => (
-                <tr key={s.id} className="border-b border-slate-800">
+                <tr key={s.id} className="border-b border-line">
                   <td className="px-6 py-3 font-medium">{s.name}</td>
-                  <td className="px-6 py-3 text-emerald-400">{s.target}</td>
+                  <td className="px-6 py-3 text-sev-low">{s.target}</td>
                   <td className="px-6 py-3 capitalize">{s.scanType}</td>
                   <td className="px-6 py-3 capitalize">{s.cron}</td>
-                  <td className="px-6 py-3 text-slate-400">{s.nextRun ? new Date(s.nextRun).toLocaleString() : '-'}</td>
-                  <td className="px-6 py-3 text-slate-400">
+                  <td className="px-6 py-3 text-subtle">{s.nextRun ? new Date(s.nextRun).toLocaleString() : '-'}</td>
+                  <td className="px-6 py-3 text-subtle">
                     {s.lastRun ? (
-                      s.lastScanId ? <a href={`/dashboard/scans/${s.lastScanId}`} className="text-emerald-400 hover:underline">{new Date(s.lastRun).toLocaleString()}</a> : new Date(s.lastRun).toLocaleString()
+                      s.lastScanId ? <a href={`/dashboard/scans/${s.lastScanId}`} className="text-sev-low hover:underline">{new Date(s.lastRun).toLocaleString()}</a> : new Date(s.lastRun).toLocaleString()
                     ) : 'Never'}
                   </td>
-                  <td className="px-6 py-3 text-right"><button onClick={() => del(s.id)} className="text-red-400 text-xs hover:underline">Delete</button></td>
+                  <td className="px-6 py-3 text-right"><button onClick={() => del(s.id)} className="text-sev-critical text-xs hover:underline">Delete</button></td>
                 </tr>
               ))}
             </tbody>

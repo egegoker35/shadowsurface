@@ -5,9 +5,9 @@ import MarketingFooter from '@/components/landing/MarketingFooter';
 // Each group gets one accent, rotated down the page. The hue carries structure only —
 // the section marker and its hairline — so the list stays readable.
 const ACCENTS = [
-  { dot: 'bg-brand', rule: 'bg-brand', note: 'text-brand' },
+  { dot: 'bg-brand', rule: 'bg-brand', note: 'text-brandLight' },
   { dot: 'bg-info', rule: 'bg-info', note: 'text-info' },
-  { dot: 'bg-[#9C5A32]', rule: 'bg-[#9C5A32]', note: 'text-[#8A4E2A]' },
+  { dot: 'bg-warn', rule: 'bg-warn', note: 'text-warn' },
 ] as const;
 
 const GROUPS: { title: string; note: string; rows: { check: string; how: string }[] }[] = [
@@ -144,7 +144,7 @@ export default function FeaturesPage() {
 
       <section className="pt-24 pb-12 px-6">
         <div className="max-w-5xl mx-auto">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-brand mb-5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-brandLight mb-5">
             Technical reference
           </p>
           <h1 className="max-w-3xl font-serif text-[2.1rem] font-normal leading-[1.1] tracking-[-0.015em] text-heading sm:text-[2.7rem]">
@@ -156,7 +156,7 @@ export default function FeaturesPage() {
             DNS dictionary and 407 TCP ports.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <Link href="/register" className="text-brand hover:text-brand font-medium">
+            <Link href="/register" className="text-brandLight hover:text-brandLight font-medium">
               Run a free scan
             </Link>
             <span className="text-subtle">·</span>

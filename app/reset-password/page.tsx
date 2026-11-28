@@ -32,7 +32,7 @@ function ResetForm() {
       </div>
       <h1 className="text-xl font-bold text-danger">Invalid Link</h1>
       <p className="text-muted text-sm mt-1">This password reset link is invalid or expired.</p>
-      <Link href="/forgot-password" className="mt-4 inline-block text-brand hover:text-brand text-sm">Request new link</Link>
+      <Link href="/forgot-password" className="mt-4 inline-block text-brandLight hover:text-brandLight text-sm">Request new link</Link>
     </div>
   );
 
@@ -41,17 +41,17 @@ function ResetForm() {
       {done ? (
         <div className="text-center">
           <div className="w-12 h-12 bg-brandSoft rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+            <svg className="w-6 h-6 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
           </div>
-          <h1 className="text-xl font-bold text-brand">Password Updated!</h1>
+          <h1 className="text-xl font-bold text-brandLight">Password Updated!</h1>
           <p className="text-muted text-sm mt-1">Your password has been successfully reset.</p>
-          <Link href="/login" className="mt-4 inline-block px-5 py-2.5 rounded-lg bg-brand hover:bg-brandLight text-white font-semibold text-sm">Sign In</Link>
+          <Link href="/login" className="mt-4 inline-block px-5 py-2.5 rounded-lg bg-brand hover:brightness-110 text-white font-semibold text-sm">Sign In</Link>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <div className="text-center mb-6">
             <div className="w-12 h-12 bg-brandSoft rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+              <svg className="w-6 h-6 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
             </div>
             <h1 className="text-2xl font-bold">New Password</h1>
             <p className="text-muted text-sm mt-1">Create a strong password for your account.</p>
@@ -65,7 +65,7 @@ function ResetForm() {
             <label className="block text-sm text-muted mb-1">Confirm Password</label>
             <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repeat password" required className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" />
           </div>
-          <button type="submit" disabled={loading} className="w-full py-3 rounded-lg bg-brand hover:bg-brandLight text-white font-semibold disabled:opacity-50 transition-colors">
+          <button type="submit" disabled={loading} className="w-full py-3 rounded-lg bg-brand hover:brightness-110 text-white font-semibold disabled:opacity-50 transition-colors">
             {loading ? 'Updating...' : 'Reset Password'}
           </button>
         </form>

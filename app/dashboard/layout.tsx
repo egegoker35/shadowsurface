@@ -9,6 +9,7 @@ import Navbar from '@/components/Navbar';
 const SECTIONS = [
   { href: '/dashboard', label: 'Overview' },
   { href: '/dashboard/domains', label: 'Domains' },
+  { href: '/dashboard/scans', label: 'Scans' },
   { href: '/dashboard/scheduled-scans', label: 'Scheduled' },
   { href: '/dashboard/integrations', label: 'Integrations' },
   { href: '/dashboard/team', label: 'Team' },
@@ -26,16 +27,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     else setReady(true);
   }, [router]);
 
-  if (!ready) return <div className="min-h-screen bg-ink" />;
+  // A scan report is a document, not a workspace screen: drop the section strip and the page
+  // padding so the report can use the full width and print on its own.
+  const isDocument = !!pathname && /\/scans\/[^/]+\/(report|changes)$/.test(pathname);
+
+  if (!ready) return <div className="min-h-screen bg-canvas" />;
 
   return (
-    // The app shell stays dark; only the public pages use the light canvas.
-    <div className="min-h-screen bg-ink text-cream">
-      <Navbar variant="dark" />
-      <div className="border-b border-cream/10">
+    <div className="min-h-screen bg-canvas pt-16 text-body">
+      <Navbar />
+      {!isDocument && (
+      <div className="border-b border-line">
         <nav
           aria-label="Workspace sections"
-          className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4"
+          className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4"
         >
           {SECTIONS.map((s) => {
             const active = s.href === '/dashboard' ? pathname === s.href : pathname?.startsWith(s.href);
@@ -46,8 +51,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 aria-current={active ? 'page' : undefined}
                 className={`whitespace-nowrap border-b-2 px-3 py-3 text-[13px] transition-colors ${
                   active
-                    ? 'border-jade text-cream'
-                    : 'border-transparent text-dim hover:border-cream/20 hover:text-cream'
+                    ? 'border-brand text-heading'
+                    : 'border-transparent text-muted hover:border-lineStrong hover:text-heading'
                 }`}
               >
                 {s.label}
@@ -56,7 +61,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           })}
         </nav>
       </div>
-      <main className="mx-auto max-w-7xl px-4 pb-12 pt-8">{children}</main>
+      )}
+      <main className={isDocument ? '' : 'mx-auto max-w-7xl px-4 pb-12 pt-8'}>{children}</main>
     </div>
   );
 }

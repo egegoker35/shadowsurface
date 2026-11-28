@@ -173,7 +173,10 @@ const DELIVERABLES = [
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{children}</p>
+    <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-brandLight">
+      <span aria-hidden className="h-1.5 w-1.5 bg-brand" />
+      {children}
+    </p>
   );
 }
 
@@ -225,18 +228,24 @@ export default function LandingPage() {
       <Navbar />
 
       {/* ─── HERO ─────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden px-6 pb-16 pt-28 sm:pt-32">
+      <section className="relative overflow-hidden px-6 pb-20 pt-28 sm:pt-36">
+        <div aria-hidden className="pointer-events-none absolute inset-0 ss-glow" />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-[430px] bg-[linear-gradient(to_right,rgba(23,25,28,0.045)_1px,transparent_1px)] bg-[length:80px_100%] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[620px] ss-grid [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-[-140px] top-16 hidden h-[520px] w-[520px] rounded-full bg-brand/20 blur-[140px] lg:block"
         />
         <div className="relative mx-auto grid max-w-[1120px] items-start gap-12 lg:grid-cols-[minmax(0,1fr)_404px] lg:gap-16">
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">
+            <p className="inline-flex items-center gap-2 rounded-full border border-lineStrong bg-panelAlt/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brandLight">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand" />
               External attack surface management
             </p>
 
-            <h1 className="mt-4 max-w-[19ch] font-serif text-[2.5rem] font-normal leading-[1.08] tracking-[-0.022em] text-heading sm:max-w-[22ch] sm:text-[3.1rem]">
+            <h1 className="mt-5 max-w-[19ch] font-serif text-[2.6rem] font-normal leading-[1.05] tracking-[-0.025em] text-heading sm:max-w-[22ch] sm:text-[3.35rem]">
               Find what you have exposed, before someone else does.
             </h1>
 
@@ -264,7 +273,7 @@ export default function LandingPage() {
                 <button
                   onClick={runDemo}
                   disabled={loading}
-                  className="rounded-[4px] bg-brand px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-brandLight disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-[4px] bg-brand px-5 py-3 text-[14px] font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? 'Scanning…' : 'Run scan'}
                 </button>
@@ -280,7 +289,7 @@ export default function LandingPage() {
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px]">
               <Link
                 href="/register"
-                className="font-medium text-brand underline decoration-brand/25 underline-offset-4 transition-colors hover:decoration-brand"
+                className="font-medium text-brandLight underline decoration-brandLight/30 underline-offset-4 transition-colors hover:decoration-brandLight"
               >
                 Create an account
               </Link>
@@ -315,7 +324,10 @@ export default function LandingPage() {
           </div>
 
           <div className="w-full">
-            <p className="mb-2.5 text-[12px] font-medium text-muted">Sample report</p>
+            <div className="mb-2.5 flex items-center justify-between text-[11px] uppercase tracking-[0.1em] text-subtle">
+              <span>Sample report</span>
+              <span className="font-mono normal-case tracking-normal">run 04</span>
+            </div>
             <ReportPreview />
             <div className="mt-4 flex items-center gap-2 text-[12px] text-subtle">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" />
@@ -330,8 +342,8 @@ export default function LandingPage() {
         <dl className="mx-auto grid max-w-[1120px] grid-cols-2 gap-px bg-line sm:grid-cols-4">
           {SPECS.map((s) => (
             <div key={s.l} className="bg-panelAlt px-6 py-7">
-              <dt className="font-serif text-[2rem] leading-none tabular-nums text-heading">{s.v}</dt>
-              <dd className="mt-2.5 text-[11.5px] uppercase leading-snug tracking-[0.07em] text-muted">{s.l}</dd>
+              <dt className="font-serif text-[2.1rem] leading-none tabular-nums text-heading">{s.v}</dt>
+              <dd className="mt-2.5 font-mono text-[11px] uppercase leading-snug tracking-[0.07em] text-subtle">{s.l}</dd>
             </div>
           ))}
         </dl>
@@ -412,8 +424,10 @@ export default function LandingPage() {
           <ol className="mt-9 grid gap-x-12 gap-y-8 sm:grid-cols-2">
             {METHOD.map((m) => (
               <li key={m.step} className="border-t border-lineStrong pt-5">
-                <div className="flex items-baseline gap-3">
-                  <span className="font-mono text-[12px] text-brand">{m.step}</span>
+                <div className="flex items-center gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border border-brand/40 bg-brand/10 font-mono text-[11px] leading-none text-brandLight">
+                    {m.step}
+                  </span>
                   <h3 className="text-[16px] font-semibold text-heading">{m.name}</h3>
                 </div>
                 <p className="mt-2 text-[14.5px] leading-[1.65] text-body">{m.runs}</p>
@@ -434,7 +448,7 @@ export default function LandingPage() {
             </div>
             <Link
               href="/features"
-              className="shrink-0 text-[14px] font-medium text-brand underline decoration-brand/25 underline-offset-4 hover:decoration-brand"
+              className="shrink-0 text-[14px] font-medium text-brandLight underline decoration-brandLight/30 underline-offset-4 hover:decoration-brandLight"
             >
               Full feature list
             </Link>
@@ -447,10 +461,10 @@ export default function LandingPage() {
                   key={t.id}
                   onClick={() => setTab(t.id)}
                   aria-selected={tab === t.id}
-                  className={`rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors ${
+                  className={`rounded-[4px] px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
                     tab === t.id
                       ? 'bg-brand text-white'
-                      : 'bg-panelAlt text-body hover:bg-line/60'
+                      : 'border border-line bg-panelAlt text-body hover:border-lineStrong hover:text-heading'
                   }`}
                 >
                   {t.label}
@@ -476,18 +490,19 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── RESTRAINT (dark band) ────────────────────────────── */}
-      <section className="bg-[#121A17] px-6 py-16 text-[#E7E9E5] sm:py-20">
+      {/* ─── RESTRAINT (inset band) ───────────────────────────── */}
+      <section className="border-y border-line bg-panelAlt px-6 py-16 sm:py-20">
         <div className="mx-auto max-w-[1120px]">
           <div className="grid gap-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14">
             <div className="lg:sticky lg:top-24 lg:self-start">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#7FC0A8]">
+              <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-brandLight">
+                <span aria-hidden className="h-1.5 w-1.5 bg-brand" />
                 Restraint
               </p>
-              <h2 className="mt-3 font-serif text-[1.9rem] font-normal leading-[1.16] tracking-[-0.015em] text-white sm:text-[2.1rem]">
+              <h2 className="mt-3 font-serif text-[1.9rem] font-normal leading-[1.16] tracking-[-0.015em] text-heading sm:text-[2.1rem]">
                 What we stopped reporting
               </h2>
-              <p className="mt-4 text-[15px] leading-[1.7] text-[#B9BEB8]">
+              <p className="mt-4 text-[15px] leading-[1.7] text-body">
                 A scanner is only useful if its findings survive scrutiny. Each row below is a class of
                 false positive this engine used to produce, and the rule that replaced it.
               </p>
@@ -498,21 +513,21 @@ export default function LandingPage() {
                 {LEDGER.map((l) => (
                   <li
                     key={l.now}
-                    className="grid gap-x-8 gap-y-1.5 border-t border-white/10 py-4 last:border-b last:border-white/10 sm:grid-cols-2"
+                    className="grid gap-x-8 gap-y-1.5 border-t border-line py-4 last:border-b last:border-line sm:grid-cols-2"
                   >
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C9635A]">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-sev-critical">
                         Was reported
                       </p>
-                      <p className="mt-1.5 text-[13px] leading-[1.55] text-[#A2A8A1] line-through decoration-[#C9635A]/60">
+                      <p className="mt-1.5 text-[13px] leading-[1.55] text-subtle line-through decoration-sev-critical/60">
                         {l.was}
                       </p>
                     </div>
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7FC0A8]">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-sev-low">
                         Now
                       </p>
-                      <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#E7E9E5]">{l.now}</p>
+                      <p className="mt-1.5 text-[13.5px] leading-[1.55] text-heading">{l.now}</p>
                     </div>
                   </li>
                 ))}
@@ -523,7 +538,7 @@ export default function LandingPage() {
       </section>
 
       {/* ─── FAQ ──────────────────────────────────────────────── */}
-      <section className="border-t border-line px-6 py-16 sm:py-20">
+      <section className="px-6 py-16 sm:py-20">
         <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14">
           <div>
             <SectionLabel>Questions</SectionLabel>
@@ -531,6 +546,12 @@ export default function LandingPage() {
             <p className="mt-4 text-[14.5px] leading-[1.65] text-muted">
               The answers are the same rules the engine runs on.
             </p>
+            <Link
+              href="/contact"
+              className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-brandLight underline decoration-brandLight/30 underline-offset-4 transition-colors hover:decoration-brandLight"
+            >
+              Ask about a specific finding
+            </Link>
           </div>
           <div className="border-t border-line">
             {FAQS.map((faq, i) => (
@@ -560,33 +581,41 @@ export default function LandingPage() {
 
       {/* ─── CTA ──────────────────────────────────────────────── */}
       <section className="px-6 pb-16">
-        <div className="relative mx-auto max-w-[1120px] overflow-hidden rounded-[6px] bg-ink px-8 py-10 sm:px-12 sm:py-12">
+        <div className="relative mx-auto max-w-[1120px] overflow-hidden rounded-[6px] border border-lineStrong bg-panel px-8 py-10 sm:px-12 sm:py-14">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.045)_1px,transparent_1px)] bg-[length:72px_100%]"
+            className="pointer-events-none absolute inset-0 ss-grid opacity-70 [mask-image:radial-gradient(75%_100%_at_50%_0%,black,transparent)]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 -top-28 h-[340px] w-[340px] rounded-full bg-brand/25 blur-[100px]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-brand to-transparent"
           />
           <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div className="max-w-[32rem]">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-jadeLight">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brandLight">
                 Start here
               </p>
-              <h2 className="mt-3 font-serif text-[1.9rem] font-normal leading-[1.15] tracking-[-0.018em] text-cream sm:text-[2.15rem]">
+              <h2 className="mt-3 font-serif text-[1.9rem] font-normal leading-[1.15] tracking-[-0.018em] text-heading sm:text-[2.2rem]">
                 Run the first scan on your own domain.
               </h2>
-              <p className="mt-3 text-[14.5px] leading-[1.6] text-cream/65">
+              <p className="mt-3 text-[14.5px] leading-[1.6] text-muted">
                 Free plan covers subdomain discovery and the top 10 ports. No card required.
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-3">
               <Link
                 href="/register"
-                className="rounded-[4px] bg-brand px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-brandLight"
+                className="rounded-[4px] bg-brand px-5 py-2.5 text-[14px] font-semibold text-white transition hover:brightness-110"
               >
                 Create account
               </Link>
               <Link
                 href="/pricing"
-                className="rounded-[4px] border border-cream/25 px-5 py-2.5 text-[14px] font-medium text-cream transition-colors hover:border-cream/50"
+                className="rounded-[4px] border border-lineStrong px-5 py-2.5 text-[14px] font-medium text-heading transition-colors hover:border-brandLight/60"
               >
                 See pricing
               </Link>

@@ -3,10 +3,10 @@
 const PLAN_ORDER = ['free', 'starter', 'professional', 'enterprise'];
 
 const PLAN_TONE: Record<string, string> = {
-  free: 'bg-slate-500',
-  starter: 'bg-sky-500',
-  professional: 'bg-violet-500',
-  enterprise: 'bg-amber-500',
+  free: 'bg-line',
+  starter: 'bg-info',
+  professional: 'bg-brand',
+  enterprise: 'bg-warn',
 };
 
 function money(n: number) {
@@ -25,33 +25,33 @@ export default function DashboardStats({ data }: { data: any }) {
   const risk = data?.risk30d || {};
 
   const cards = [
-    { label: 'Revenue', value: money(t.revenue), sub: `${money(t.revenue30d)} in the last 30 days`, tone: 'text-emerald-400' },
-    { label: 'Users', value: (t.users ?? 0).toLocaleString(), sub: `${t.expiredPaid ?? 0} paid plan(s) expired`, tone: 'text-blue-400' },
-    { label: 'Scans', value: (t.scans ?? 0).toLocaleString(), sub: `${t.scans30d ?? 0} in the last 30 days`, tone: 'text-violet-400' },
-    { label: 'Leads', value: (t.leads ?? 0).toLocaleString(), sub: `${t.pendingLeads ?? 0} awaiting review`, tone: 'text-amber-400' },
-    { label: 'Payments', value: (t.payments ?? 0).toLocaleString(), sub: `${t.payments30d ?? 0} in the last 30 days`, tone: 'text-teal-400' },
-    { label: 'Schedules', value: (t.activeScheduled ?? 0).toLocaleString(), sub: 'Active recurring scans', tone: 'text-pink-400' },
+    { label: 'Revenue', value: money(t.revenue), sub: `${money(t.revenue30d)} in the last 30 days`, tone: 'text-sev-low' },
+    { label: 'Users', value: (t.users ?? 0).toLocaleString(), sub: `${t.expiredPaid ?? 0} paid plan(s) expired`, tone: 'text-info' },
+    { label: 'Scans', value: (t.scans ?? 0).toLocaleString(), sub: `${t.scans30d ?? 0} in the last 30 days`, tone: 'text-brandLight' },
+    { label: 'Leads', value: (t.leads ?? 0).toLocaleString(), sub: `${t.pendingLeads ?? 0} awaiting review`, tone: 'text-warn' },
+    { label: 'Payments', value: (t.payments ?? 0).toLocaleString(), sub: `${t.payments30d ?? 0} in the last 30 days`, tone: 'text-info' },
+    { label: 'Schedules', value: (t.activeScheduled ?? 0).toLocaleString(), sub: 'Active recurring scans', tone: 'text-warn' },
   ];
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {cards.map((c) => (
-          <div key={c.label} className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-lg shadow-black/20">
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">{c.label}</div>
+          <div key={c.label} className="bg-panel/80 border border-line rounded-2xl p-6 shadow-lg shadow-black/20">
+            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{c.label}</div>
             <div className={`text-3xl font-extrabold mt-2.5 tracking-tight ${c.tone}`}>{c.value}</div>
-            <div className="text-xs text-slate-500 mt-2">{c.sub}</div>
+            <div className="text-xs text-muted mt-2">{c.sub}</div>
           </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
+        <div className="bg-panel/80 border border-line rounded-2xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-white">Organizations by plan</h3>
-            <span className="text-[11px] text-slate-500">{planTotal} total</span>
+            <h3 className="text-sm font-bold text-heading">Organizations by plan</h3>
+            <span className="text-[11px] text-muted">{planTotal} total</span>
           </div>
-          <div className="flex h-2 w-full overflow-hidden rounded-full bg-slate-800 mb-4">
+          <div className="flex h-2 w-full overflow-hidden rounded-full bg-panelAlt mb-4">
             {PLAN_ORDER.map((plan) => {
               const count = plans.find((p) => p.plan === plan)?.count || 0;
               return count > 0 ? (
@@ -65,30 +65,30 @@ export default function DashboardStats({ data }: { data: any }) {
               return (
                 <li key={plan} className="flex items-center gap-2.5 text-xs">
                   <span className={`h-2 w-2 rounded-full ${PLAN_TONE[plan]}`} />
-                  <span className="text-slate-400 capitalize w-24">{plan}</span>
-                  <span className="text-slate-200 font-semibold">{count}</span>
+                  <span className="text-subtle capitalize w-24">{plan}</span>
+                  <span className="text-heading font-semibold">{count}</span>
                 </li>
               );
             })}
           </ul>
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
+        <div className="bg-panel/80 border border-line rounded-2xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-white">Scan verdicts, last 30 days</h3>
-            <span className="text-[11px] text-slate-500">completed only</span>
+            <h3 className="text-sm font-bold text-heading">Scan verdicts, last 30 days</h3>
+            <span className="text-[11px] text-muted">completed only</span>
           </div>
           <ul className="space-y-2.5">
             {['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INCONCLUSIVE'].map((label) => (
               <li key={label} className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">{label}</span>
-                <span className="font-mono text-slate-200">{risk[label] ?? 0}</span>
+                <span className="text-subtle">{label}</span>
+                <span className="font-mono text-heading">{risk[label] ?? 0}</span>
               </li>
             ))}
             {risk.UNKNOWN ? (
               <li className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">no verdict recorded</span>
-                <span className="font-mono text-slate-500">{risk.UNKNOWN}</span>
+                <span className="text-muted">no verdict recorded</span>
+                <span className="font-mono text-muted">{risk.UNKNOWN}</span>
               </li>
             ) : null}
           </ul>
@@ -137,20 +137,20 @@ function SystemChecks({ config }: { config?: any }) {
   if (!rows.length) return null;
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
+    <div className="bg-panel/80 border border-line rounded-2xl p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-bold text-white">System checks</h3>
-        <span className="text-[11px] text-slate-500">{rows.filter((r) => !r.ok).length} warning(s)</span>
+        <h3 className="text-sm font-bold text-heading">System checks</h3>
+        <span className="text-[11px] text-muted">{rows.filter((r) => !r.ok).length} warning(s)</span>
       </div>
       <ul className="space-y-3">
         {rows.map((row) => (
           <li key={row.label} className="flex items-start gap-3 text-xs">
             <span
-              className={`mt-1 h-2 w-2 shrink-0 rounded-full ${row.ok ? 'bg-emerald-500' : 'bg-amber-500'}`}
+              className={`mt-1 h-2 w-2 shrink-0 rounded-full ${row.ok ? 'bg-sev-low' : 'bg-warn'}`}
             />
             <span className="min-w-0">
-              <span className="text-slate-200 font-semibold">{row.label}</span>
-              <span className={`block mt-0.5 break-words ${row.ok ? 'text-slate-500' : 'text-amber-300'}`}>
+              <span className="text-heading font-semibold">{row.label}</span>
+              <span className={`block mt-0.5 break-words ${row.ok ? 'text-muted' : 'text-warn'}`}>
                 {row.detail}
               </span>
             </span>

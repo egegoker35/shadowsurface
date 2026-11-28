@@ -20,7 +20,7 @@ export default function NotFound() {
       <Navbar />
       <section className="px-6 pb-20 pt-32">
         <div className="mx-auto max-w-[880px]">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">404</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brandLight">404</p>
           <h1 className="mt-3 font-serif text-[2.3rem] font-normal leading-[1.1] tracking-[-0.02em] text-heading sm:text-[2.9rem]">
             This page is not part of the surface.
           </h1>
@@ -47,7 +47,7 @@ export default function NotFound() {
 
           <p className="mt-8 text-[13px] text-muted">
             Signed in?{' '}
-            <Link href="/dashboard" className="font-medium text-brand underline underline-offset-4">
+            <Link href="/dashboard" className="font-medium text-brandLight underline underline-offset-4">
               Go to the workspace
             </Link>
             .

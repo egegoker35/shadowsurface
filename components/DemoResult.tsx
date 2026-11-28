@@ -1,18 +1,18 @@
 'use client';
 
 const SEVERITY: Record<string, string> = {
-  critical: 'text-[#9E3B31] bg-[#9E3B31]/8',
-  high: 'text-[#8A5A12] bg-[#8A5A12]/8',
-  medium: 'text-[#8A5A12] bg-[#8A5A12]/6',
-  low: 'text-[#33587A] bg-[#33587A]/8',
-  info: 'text-muted bg-panelAlt',
+  critical: 'text-sev-critical bg-sev-critical/10 border-sev-critical/30',
+  high: 'text-sev-high bg-sev-high/10 border-sev-high/30',
+  medium: 'text-sev-medium bg-sev-medium/10 border-sev-medium/30',
+  low: 'text-sev-low bg-sev-low/10 border-sev-low/30',
+  info: 'text-muted bg-panelAlt border-line',
 };
 
 function Badge({ severity }: { severity: string }) {
   const tone = SEVERITY[severity] || SEVERITY.info;
   return (
     <span
-      className={`shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.04em] ${tone}`}
+      className={`shrink-0 rounded-[3px] border px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.04em] ${tone}`}
     >
       {severity}
     </span>

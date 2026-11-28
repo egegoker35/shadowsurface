@@ -3,13 +3,14 @@ import { useState } from 'react';
 import Pagination from './Pagination';
 
 const PLAN_STYLES: Record<string, string> = {
-  free: 'bg-slate-800/80 text-slate-400 border-slate-700',
-  starter: 'bg-sky-500/10 text-sky-400 border-sky-500/25',
-  professional: 'bg-violet-500/10 text-violet-400 border-violet-500/25',
-  enterprise: 'bg-amber-500/10 text-amber-400 border-amber-500/25',
+  free: 'bg-panelAlt/80 text-subtle border-line',
+  starter: 'bg-info/10 text-info border-info/35',
+  professional: 'bg-brand/10 text-brandLight border-brand/40',
+  enterprise: 'bg-warn/10 text-warn border-warn/35',
 };
 
-const AVATAR_COLORS = ['bg-emerald-600', 'bg-blue-600', 'bg-violet-600', 'bg-pink-600', 'bg-amber-600', 'bg-cyan-600'];
+// Deep tones only: avatar initials are white, so each chip has to clear 4.5:1.
+const AVATAR_COLORS = ['bg-[#1D4ED8]', 'bg-[#2C5A7C]', 'bg-[#8A5A12]', 'bg-[#0F6B4F]', 'bg-[#6B3F73]', 'bg-[#4A5568]'];
 
 function initials(email: string) {
   const name = (email || '?').split('@')[0].replace(/[^a-zA-Z0-9]/g, ' ').trim().split(/\s+/);
@@ -25,9 +26,9 @@ function avatarColor(email: string) {
 function planState(org: any) {
   if (!org?.planExpiresAt || (org?.plan || 'free') === 'free') return null;
   const days = Math.ceil((new Date(org.planExpiresAt).getTime() - Date.now()) / 86400000);
-  if (days < 0) return { text: `expired ${Math.abs(days)}d ago`, tone: 'text-red-400' };
-  if (days <= 7) return { text: `${days}d left`, tone: 'text-amber-400' };
-  return { text: `${days}d left`, tone: 'text-slate-500' };
+  if (days < 0) return { text: `expired ${Math.abs(days)}d ago`, tone: 'text-sev-critical' };
+  if (days <= 7) return { text: `${days}d left`, tone: 'text-warn' };
+  return { text: `${days}d left`, tone: 'text-muted' };
 }
 
 export default function UsersTable({
@@ -104,40 +105,40 @@ export default function UsersTable({
     });
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
-      <div className="px-7 py-5 border-b border-slate-800 flex justify-between items-center">
+    <div className="bg-panel/80 border border-line rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+      <div className="px-7 py-5 border-b border-line flex justify-between items-center">
         <div>
-          <h3 className="text-lg font-bold text-white">Users</h3>
-          <p className="text-xs text-slate-500 mt-0.5">{total} account(s) match this view</p>
+          <h3 className="text-lg font-bold text-heading">Users</h3>
+          <p className="text-xs text-muted mt-0.5">{total} account(s) match this view</p>
         </div>
-        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800/80 text-slate-300 border border-slate-700">
+        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-panelAlt/80 text-body border border-line">
           {total} total
         </span>
       </div>
       {tempCred && (
-        <div className="mx-7 mt-5 rounded-xl border border-emerald-600/40 bg-emerald-500/10 px-4 py-3">
-          <div className="text-sm font-semibold text-emerald-300">Temporary password for {tempCred.email}</div>
+        <div className="mx-7 mt-5 rounded-xl border border-sev-low/35 bg-sev-low/10 px-4 py-3">
+          <div className="text-sm font-semibold text-sev-low">Temporary password for {tempCred.email}</div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <code className="font-mono text-white bg-slate-950/70 border border-slate-700 px-2.5 py-1 rounded text-sm">{tempCred.password}</code>
+            <code className="font-mono text-heading bg-canvas/70 border border-line px-2.5 py-1 rounded text-sm">{tempCred.password}</code>
             <button
               onClick={() => navigator.clipboard?.writeText(tempCred.password)}
-              className="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 underline underline-offset-2"
+              className="text-[11px] font-bold text-sev-low hover:text-sev-low underline underline-offset-2"
             >
               Copy
             </button>
-            <button onClick={() => setTempCred(null)} className="text-[11px] text-slate-400 hover:text-slate-200 underline underline-offset-2">
+            <button onClick={() => setTempCred(null)} className="text-[11px] text-subtle hover:text-heading underline underline-offset-2">
               Dismiss
             </button>
           </div>
-          <p className="text-[11px] text-slate-500 mt-1.5">Shown once and stored only as a hash. Deliver it over a secure channel.</p>
+          <p className="text-[11px] text-muted mt-1.5">Shown once and stored only as a hash. Deliver it over a secure channel.</p>
         </div>
       )}
       {notice && (
-        <div className="mx-7 mt-5 rounded-xl border border-red-600/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">{notice}</div>
+        <div className="mx-7 mt-5 rounded-xl border border-sev-critical/35 bg-sev-critical/10 px-4 py-2.5 text-xs text-sev-critical">{notice}</div>
       )}
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
-          <thead className="text-[11px] text-slate-500 uppercase tracking-wider bg-slate-950/60 border-b border-slate-800">
+          <thead className="text-[11px] text-muted uppercase tracking-wider bg-canvas/60 border-b border-line">
             <tr>
               <th className="px-7 py-3.5 font-semibold">User</th>
               <th className="px-7 py-3.5 font-semibold">Role</th>
@@ -150,7 +151,7 @@ export default function UsersTable({
           <tbody>
             {users.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-7 py-16 text-center text-slate-500 text-sm">
+                <td colSpan={6} className="px-7 py-16 text-center text-muted text-sm">
                   No accounts match this search.
                 </td>
               </tr>
@@ -158,15 +159,15 @@ export default function UsersTable({
             {users.map((u: any) => {
               const state = planState(u.org);
               return (
-                <tr key={u.id} className="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                <tr key={u.id} className="border-b border-line hover:bg-panelAlt/30 transition-colors">
                   <td className="px-7 py-4">
                     <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-full ${avatarColor(u.email)} flex items-center justify-center text-xs font-bold text-white shrink-0`}>
+                      <div className={`w-9 h-9 rounded-full ${avatarColor(u.email)} flex items-center justify-center text-xs font-bold text-heading shrink-0`}>
                         {initials(u.email)}
                       </div>
                       <div>
-                        <div className="font-semibold text-white">{u.email}</div>
-                        <div className="text-[11px] text-slate-500 font-mono">{u.id.slice(0, 8)}</div>
+                        <div className="font-semibold text-heading">{u.email}</div>
+                        <div className="text-[11px] text-muted font-mono">{u.id.slice(0, 8)}</div>
                       </div>
                     </div>
                   </td>
@@ -174,10 +175,10 @@ export default function UsersTable({
                     <span
                       className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${
                         u.role === 'admin'
-                          ? 'bg-violet-500/10 text-violet-400 border-violet-500/25'
+                          ? 'bg-brand/10 text-brandLight border-brand/40'
                           : u.role === 'client'
-                            ? 'bg-sky-500/10 text-sky-400 border-sky-500/25'
-                            : 'bg-slate-800 text-slate-400 border-slate-700'
+                            ? 'bg-info/10 text-info border-info/35'
+                            : 'bg-panelAlt text-subtle border-line'
                       }`}
                     >
                       {u.role === 'admin' ? 'ADMIN' : u.role === 'client' ? 'READ-ONLY' : 'USER'}
@@ -190,11 +191,11 @@ export default function UsersTable({
                     {state && <div className={`text-[10px] mt-1 ${state.tone}`}>{state.text}</div>}
                   </td>
                   <td className="px-7 py-4">
-                    <span className={`text-xs font-semibold ${u.verified ? 'text-emerald-400' : 'text-slate-500'}`}>
+                    <span className={`text-xs font-semibold ${u.verified ? 'text-sev-low' : 'text-muted'}`}>
                       {u.verified ? 'Verified' : 'Unverified'}
                     </span>
                   </td>
-                  <td className="px-7 py-4 text-slate-500 text-xs">
+                  <td className="px-7 py-4 text-muted text-xs">
                     {new Date(u.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                   </td>
                   <td className="px-7 py-4">
@@ -206,8 +207,8 @@ export default function UsersTable({
                           title={`Set plan: ${p} (one billing period)`}
                           className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors capitalize ${
                             u.org?.plan === p
-                              ? 'bg-emerald-600/20 text-emerald-400 border-emerald-600/30'
-                              : 'bg-slate-800/80 text-slate-500 border-slate-700 hover:bg-slate-700 hover:text-slate-300'
+                              ? 'bg-sev-low/20 text-sev-low border-sev-low/35'
+                              : 'bg-panelAlt/80 text-muted border-line hover:bg-panelAlt hover:text-body'
                           }`}
                         >
                           {p.slice(0, 3)}
@@ -215,7 +216,7 @@ export default function UsersTable({
                       ))}
                       <button
                         onClick={() => resetPassword(u)}
-                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-sky-700/50 text-sky-400 hover:bg-sky-600/20 transition-colors"
+                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-info/35 text-info hover:bg-info/20 transition-colors"
                         title="Issue a temporary password"
                       >
                         Reset PW
@@ -223,7 +224,7 @@ export default function UsersTable({
                       {u.role !== 'admin' && (
                         <button
                           onClick={() => setRole(u.id, u.role === 'client' ? 'user' : 'client')}
-                          className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-orange-700/50 text-orange-400 hover:bg-orange-600/20 transition-colors"
+                          className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-sev-high/35 text-sev-high hover:bg-sev-high/20 transition-colors"
                           title={u.role === 'client' ? 'Allow this account to start scans again' : 'Make read-only: can view reports, cannot start scans'}
                         >
                           {u.role === 'client' ? 'Editor' : 'Read-only'}
@@ -234,8 +235,8 @@ export default function UsersTable({
                           onClick={() => toggleOwnership(u.orgId, !u.org?.requireDomainVerification)}
                           className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
                             u.org?.requireDomainVerification
-                              ? 'border-emerald-700/50 text-emerald-400 bg-emerald-600/10'
-                              : 'border-slate-700 text-slate-500 hover:text-slate-300'
+                              ? 'border-sev-low/35 text-sev-low bg-sev-low/10'
+                              : 'border-line text-muted hover:text-body'
                           }`}
                           title="Only allow scans of domains this organization has verified with a DNS TXT record"
                         >
@@ -244,7 +245,7 @@ export default function UsersTable({
                       )}
                       <button
                         onClick={() => del(u.id)}
-                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-red-700/50 text-red-400 hover:bg-red-600/20 transition-colors"
+                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-sev-critical/35 text-sev-critical hover:bg-sev-critical/20 transition-colors"
                         title="Delete account"
                       >
                         Delete

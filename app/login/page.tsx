@@ -52,18 +52,18 @@ export default function LoginPage() {
                 <label htmlFor="password" className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">Password</label>
                 <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className="w-full border border-lineStrong bg-canvas px-3 py-2.5 text-sm text-heading placeholder:text-subtle focus:border-brand/60 focus:outline-none" />
               </div>
-              <button type="submit" disabled={loading} className="w-full bg-brand py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brandLight disabled:opacity-50">
+              <button type="submit" disabled={loading} className="w-full bg-brand py-2.5 text-sm font-semibold text-white transition-colors hover:brightness-110 disabled:opacity-50">
                 {loading ? 'Signing in...' : 'Sign in'}
               </button>
             </form>
 
             <div className="mt-6 flex items-center justify-between border-t border-line pt-4 text-[12.5px]">
-              <Link href="/forgot-password" className="text-muted transition-colors hover:text-brand">
+              <Link href="/forgot-password" className="text-muted transition-colors hover:text-brandLight">
                 Forgot password?
               </Link>
               <span className="text-subtle">
                 No account?{' '}
-                <Link href="/register" className="text-brand transition-colors hover:text-brand">
+                <Link href="/register" className="text-brandLight transition-colors hover:text-brandLight">
                   Create one
                 </Link>
               </span>

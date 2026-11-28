@@ -34,7 +34,7 @@ export default function ContactPage() {
       <section className="px-6 pb-16 pt-24 sm:pt-28">
         <div className="mx-auto max-w-[1180px]">
           <div className="flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-subtle">
-            <span className="text-brand">Contact</span>
+            <span className="text-brandLight">Contact</span>
             <span aria-hidden className="h-px w-5 bg-brand/40" />
             <span>Direct line</span>
           </div>
@@ -58,7 +58,7 @@ export default function ContactPage() {
                 ))}
               </dl>
 
-              <div className="mt-8 border-l-2 border-[#9C5A32]/40 pl-4">
+              <div className="mt-8 border-l-2 border-warn/40 pl-4">
                 <p className="text-[12.5px] leading-relaxed text-subtle">
                   Only domains you can prove control of are scanned. Verification is a TXT record
                   published on the domain itself, and it is re-checked before scheduled scans run.
@@ -71,7 +71,7 @@ export default function ContactPage() {
                 <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-subtle">Email</p>
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="mt-2 block break-all font-mono text-[15px] text-brand underline decoration-brand/30 underline-offset-4 transition-colors hover:text-brand"
+                  className="mt-2 block break-all font-mono text-[15px] text-brandLight underline decoration-brand/30 underline-offset-4 transition-colors hover:text-brandLight"
                 >
                   {EMAIL}
                 </a>
@@ -91,7 +91,7 @@ export default function ContactPage() {
                   </Link>
                   <Link
                     href="/register"
-                    className="bg-brand px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-brandLight"
+                    className="bg-brand px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:brightness-110"
                   >
                     Create account
                   </Link>

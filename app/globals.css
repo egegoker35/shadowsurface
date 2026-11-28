@@ -3,17 +3,19 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #fbfaf7;
-  --heading: #17191c;
-  --body: #3e4045;
+  --canvas: #0b1220;
+  --heading: #e8eef7;
+  --body: #c0ccdc;
+  --line: #22304a;
+  color-scheme: dark;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-/* Public pages are read, not skimmed: 16px body text at a generous line height is easier on
-   the eyes than 13px on a dark canvas. The app shell overrides this with its own surface. */
+/* The whole product sits on one blue-tinted charcoal. Bright enough to read for long stretches,
+   dark enough that severity colours and the azure accent carry the hierarchy. */
 body {
   background: var(--canvas);
   color: var(--body);
@@ -34,19 +36,102 @@ p {
 }
 
 ::selection {
-  background: rgba(21, 89, 74, 0.14);
+  background: rgba(107, 166, 255, 0.3);
   color: var(--heading);
 }
 
 :focus-visible {
-  outline: 2px solid rgba(21, 89, 74, 0.5);
+  outline: 2px solid rgba(107, 166, 255, 0.65);
   outline-offset: 2px;
 }
 
-/* Both the full report and the change report are handed to customers as PDF. Anything
-   marked no-print (navigation, buttons) must not appear on the printed page. */
+/* A one-pixel grid, used behind the hero and the closing call to action. It reads as graph paper
+   rather than decoration, which is the point: this is a measurement product. */
+.ss-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 178, 220, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 178, 220, 0.075) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.ss-glow {
+  background:
+    radial-gradient(60% 55% at 78% 12%, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0) 62%),
+    radial-gradient(45% 45% at 12% 0%, rgba(107, 166, 255, 0.12) 0%, rgba(107, 166, 255, 0) 70%);
+}
+
+/* A horizontally scrolling tab strip should not show a scrollbar track under the labels. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Report documents are generated markup with many raw headings; colour them once here instead of
+   repeating `text-heading` on every one. */
+.report-doc h1,
+.report-doc h2,
+.report-doc h3,
+.report-doc h4 {
+  color: #e8eef7;
+}
+
+/* Thin, quiet scrollbars. The default light scrollbar on a dark panel is the single most
+   obvious "unfinished theme" tell in a Chromium screenshot. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #31415c transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: #2a3a55;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #3a4e6f;
+}
+
+/* Both the full report and the change report are handed to customers as PDF. Anything marked
+   no-print (navigation, buttons) must not appear on the printed page. The report is dark on
+   screen and ink-on-paper when printed, which is what a customer expects from a PDF. */
 @media print {
   .no-print { display: none !important; }
-  body { background: #ffffff !important; }
+  html, body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
   section, table { break-inside: avoid; }
+
+  .report-doc { background: #ffffff !important; color: #111827 !important; }
+  .report-doc .bg-panel,
+  .report-doc .bg-panelAlt,
+  .report-doc .bg-canvas { background: #ffffff !important; }
+  .report-doc .bg-panelAlt { background: #f6f8fb !important; }
+  .report-doc .text-heading,
+  .report-doc .text-body,
+  .report-doc .text-muted,
+  .report-doc .text-subtle { color: #1f2937 !important; }
+  .report-doc .text-subtle { color: #4b5563 !important; }
+  .report-doc h1, .report-doc h2, .report-doc h3, .report-doc h4 { color: #111827 !important; }
+  .report-doc .border-line,
+  .report-doc .border-lineStrong { border-color: #d6dde6 !important; }
+  .report-doc .divide-line > * + * { border-color: #d6dde6 !important; }
+  /* Severity text is tuned for a dark panel; on paper it needs the ink-weight version instead. */
+  .report-doc .text-sev-critical,
+  .report-doc .text-danger { color: #a4271c !important; }
+  .report-doc .text-sev-high { color: #a04a0c !important; }
+  .report-doc .text-sev-medium,
+  .report-doc .text-warn { color: #7a5c07 !important; }
+  .report-doc .text-sev-low { color: #0d6047 !important; }
+  .report-doc .text-info { color: #1c4a86 !important; }
+  .report-doc .text-brandLight { color: #1d4ed8 !important; }
 }

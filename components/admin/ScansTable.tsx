@@ -4,25 +4,25 @@ import ScanDetailModal from './ScanDetailModal';
 import Pagination from './Pagination';
 
 const STATUS_STYLES: Record<string, string> = {
-  completed: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25',
-  running: 'bg-sky-500/10 text-sky-400 border-sky-500/25',
-  pending: 'bg-amber-500/10 text-amber-400 border-amber-500/25',
-  failed: 'bg-red-500/10 text-red-400 border-red-500/25',
+  completed: 'bg-sev-low/10 text-sev-low border-sev-low/35',
+  running: 'bg-info/10 text-info border-info/35',
+  pending: 'bg-warn/10 text-warn border-warn/35',
+  failed: 'bg-sev-critical/10 text-sev-critical border-sev-critical/35',
 };
 
 const RISK_STYLES: Record<string, string> = {
-  CRITICAL: 'bg-red-500/10 text-red-400 border-red-500/25',
-  HIGH: 'bg-orange-500/10 text-orange-400 border-orange-500/25',
-  MEDIUM: 'bg-amber-500/10 text-amber-400 border-amber-500/25',
-  LOW: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25',
-  INCONCLUSIVE: 'bg-slate-500/10 text-slate-400 border-slate-500/25',
+  CRITICAL: 'bg-sev-critical/10 text-sev-critical border-sev-critical/35',
+  HIGH: 'bg-sev-high/10 text-sev-high border-sev-high/35',
+  MEDIUM: 'bg-warn/10 text-warn border-warn/35',
+  LOW: 'bg-sev-low/10 text-sev-low border-sev-low/35',
+  INCONCLUSIVE: 'bg-line/10 text-subtle border-lineStrong',
 };
 
 const PLAN_STYLES: Record<string, string> = {
-  free: 'bg-slate-800/80 text-slate-400 border-slate-700',
-  starter: 'bg-sky-500/10 text-sky-400 border-sky-500/25',
-  professional: 'bg-violet-500/10 text-violet-400 border-violet-500/25',
-  enterprise: 'bg-amber-500/10 text-amber-400 border-amber-500/25',
+  free: 'bg-panelAlt/80 text-subtle border-line',
+  starter: 'bg-info/10 text-info border-info/35',
+  professional: 'bg-brand/10 text-brandLight border-brand/40',
+  enterprise: 'bg-warn/10 text-warn border-warn/35',
 };
 
 export default function ScansTable({
@@ -73,21 +73,21 @@ export default function ScansTable({
   };
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
-      <div className="px-7 py-5 border-b border-slate-800 flex justify-between items-center">
+    <div className="bg-panel/80 border border-line rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+      <div className="px-7 py-5 border-b border-line flex justify-between items-center">
         <div>
-          <h3 className="text-lg font-bold text-white">{compact ? 'Recent scans' : 'Scans'}</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h3 className="text-lg font-bold text-heading">{compact ? 'Recent scans' : 'Scans'}</h3>
+          <p className="text-xs text-muted mt-0.5">
             {compact ? 'Newest first' : `${total} scan(s) match this view`}
           </p>
         </div>
-        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800/80 text-slate-300 border border-slate-700">
+        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-panelAlt/80 text-body border border-line">
           {total} total
         </span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
-          <thead className="text-[11px] text-slate-500 uppercase tracking-wider bg-slate-950/60 border-b border-slate-800">
+          <thead className="text-[11px] text-muted uppercase tracking-wider bg-canvas/60 border-b border-line">
             <tr>
               <th className="px-7 py-3.5 font-semibold">Target</th>
               <th className="px-7 py-3.5 font-semibold">User</th>
@@ -101,7 +101,7 @@ export default function ScansTable({
           <tbody>
             {scans.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-7 py-16 text-center text-slate-500 text-sm">
+                <td colSpan={7} className="px-7 py-16 text-center text-muted text-sm">
                   No scans match this view.
                 </td>
               </tr>
@@ -109,17 +109,17 @@ export default function ScansTable({
             {scans.map((s: any) => {
               const risk = s.executiveSummary?.overallRisk;
               return (
-                <tr key={s.id} className="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                <tr key={s.id} className="border-b border-line hover:bg-panelAlt/30 transition-colors">
                   <td className="px-7 py-4">
-                    <button onClick={() => openScan(s)} className="font-semibold text-white hover:text-emerald-400 transition-colors text-left">
+                    <button onClick={() => openScan(s)} className="font-semibold text-heading hover:text-sev-low transition-colors text-left">
                       {s.target}
                     </button>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
+                    <div className="text-[11px] text-muted mt-0.5">
                       {s.scanType}
                       {s.durationSeconds ? ` · ${Math.round(s.durationSeconds)}s` : ''}
                     </div>
                   </td>
-                  <td className="px-7 py-4 text-slate-400 text-xs">{s.createdBy?.email || '—'}</td>
+                  <td className="px-7 py-4 text-subtle text-xs">{s.createdBy?.email || '—'}</td>
                   <td className="px-7 py-4">
                     <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize border ${PLAN_STYLES[s.org?.plan] || PLAN_STYLES.free}`}>
                       {s.org?.plan || 'free'}
@@ -136,10 +136,10 @@ export default function ScansTable({
                         {risk}
                       </span>
                     ) : (
-                      <span className="text-slate-600 text-xs">—</span>
+                      <span className="text-body text-xs">—</span>
                     )}
                   </td>
-                  <td className="px-7 py-4 text-slate-500 text-xs">
+                  <td className="px-7 py-4 text-muted text-xs">
                     {new Date(s.createdAt).toLocaleString('en-US', {
                       month: 'short',
                       day: 'numeric',
@@ -151,13 +151,13 @@ export default function ScansTable({
                     <div className="flex gap-1.5 justify-end">
                       <button
                         onClick={() => openScan(s)}
-                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-slate-700 text-slate-300 hover:bg-slate-700/60 transition-colors"
+                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-line text-body hover:bg-panelAlt/60 transition-colors"
                       >
                         View
                       </button>
                       <button
                         onClick={() => del(s.id)}
-                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-red-700/50 text-red-400 hover:bg-red-600/20 transition-colors"
+                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-sev-critical/35 text-sev-critical hover:bg-sev-critical/20 transition-colors"
                       >
                         Delete
                       </button>

@@ -14,46 +14,50 @@ const config: Config = {
         serif: ['var(--font-serif)', 'Iowan Old Style', 'Georgia', 'serif'],
       },
       colors: {
-        slate: { 850: '#1e293b', 900: '#0f172a' },
-        emerald: { 450: '#10b981' },
-        // Marketing surface: warm ink rather than blue-black, so the page reads as a printed
-        // document instead of a dashboard. Body copy sits on `dim`, labels on `faint`.
-        ink: '#0B0B0A',
-        ink2: '#131312',
-        paper: '#F2EFE7',
-        cream: '#EDE8DD',
-        dim: '#B5B0A7',
-        faint: '#8C877E',
-        // Accent. A single saturated hue used for structure (rules, active states, primary
-        // actions) keeps the page colourful without turning it into a gradient template.
-        jade: '#57B893',
-        jadeLight: '#8FD9BE',
-        jadeDeep: '#0E2A22',
-        // Secondary accents. Used only for structure — section markers, tier bars, numbered
-        // lists — so the page carries more than one hue without becoming a rainbow.
+        // One surface for the whole product: public pages and the workspace share these tokens,
+        // so the marketing site and the app can never drift into two different dark blues.
+        // Deep slate rather than black — #000 glares against white UI chrome on a bright monitor,
+        // and a blue-tinted charcoal keeps severity colours legible.
+        canvas: '#0B1220',
+        panel: '#111C2E',
+        panelAlt: '#16213A',
+        line: '#22304A',
+        lineStrong: '#31415C',
+        heading: '#E8EEF7',
+        body: '#C0CCDC',
+        muted: '#93A2B8',
+        subtle: '#7A8AA1',
+        // `brand` is the fill colour (buttons, active rules, markers). Do not use it for small
+        // text on the canvas: #2563EB lands at 3.6:1 there, so body-size accents use `brandLight`.
+        brand: '#2563EB',
+        brandLight: '#6BA6FF',
+        brandSoft: '#2563EB24',
+        warn: '#E8B45C',
+        warnSoft: '#E8B45C1F',
+        danger: '#F0827A',
+        dangerSoft: '#F0827A1F',
+        info: '#88B0DC',
+        infoSoft: '#88B0DC1F',
+        // Severity ramp. Same hue order as the product, raised in lightness so each step clears
+        // 4.5:1 on `panel`. Findings are the only place saturated colour appears.
+        sev: {
+          critical: '#FB8A82',
+          high: '#F5AC70',
+          medium: '#E9CE7E',
+          low: '#6FD6B4',
+          info: '#8FB4DA',
+        },
+        // Short aliases kept for the app shell, which was written against these names.
+        ink: '#0B1220',
+        ink2: '#111C2E',
+        cream: '#E8EEF7',
+        dim: '#A6B2C0',
+        faint: '#7A8AA1',
+        jade: '#2563EB',
+        jadeLight: '#6BA6FF',
+        jadeDeep: '#0E1830',
         steel: '#7FA6CC',
         clay: '#D08A5C',
-        // Public pages use a warm paper canvas instead of the near-black app surface. Dark
-        // backgrounds are tiring to read for long stretches, so body copy is near-black on
-        // off-white at 16px, and colour appears only in small structural marks.
-        canvas: '#FBFAF7',
-        panel: '#FFFFFF',
-        panelAlt: '#F4F2EC',
-        line: '#E5E2D9',
-        lineStrong: '#D2CEC2',
-        heading: '#17191C',
-        body: '#3E4045',
-        muted: '#63656A',
-        subtle: '#5F6167',
-        brand: '#15594A',
-        brandLight: '#1E7361',
-        brandSoft: '#EDF4F1',
-        warn: '#8A5A12',
-        warnSoft: '#FBF3E4',
-        danger: '#9E3B31',
-        dangerSoft: '#FBEDEB',
-        info: '#33587A',
-        infoSoft: '#EEF2F6',
       },
     },
   },

@@ -92,20 +92,20 @@ export default function AdminPage() {
   const meta = useMemo(() => TAB_META[tab] || TAB_META.dashboard, [tab]);
 
   if (!token) {
-    return <div className="min-h-screen bg-[#0a0f1e] flex items-center justify-center text-slate-400">Loading…</div>;
+    return <div className="min-h-screen bg-canvas flex items-center justify-center text-subtle">Loading…</div>;
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#0a0f1e] flex items-center justify-center text-white px-6">
+      <div className="min-h-screen bg-canvas flex items-center justify-center text-heading px-6">
         <div className="text-center max-w-md">
-          <h1 className="text-2xl font-bold text-red-400 mb-2">Admin access error</h1>
-          <p className="text-slate-400 mb-6 text-sm">{error}</p>
+          <h1 className="text-2xl font-bold text-sev-critical mb-2">Admin access error</h1>
+          <p className="text-subtle mb-6 text-sm">{error}</p>
           <div className="flex gap-3 justify-center">
-            <button onClick={fetchData} className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-colors">
+            <button onClick={fetchData} className="px-6 py-2.5 rounded-xl bg-brand hover:brightness-110 text-white font-semibold transition-colors">
               Retry
             </button>
-            <button onClick={logout} className="px-6 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-semibold hover:bg-slate-700 transition-colors">
+            <button onClick={logout} className="px-6 py-2.5 rounded-xl bg-panelAlt border border-line text-heading font-semibold hover:bg-panelAlt transition-colors">
               Back to login
             </button>
           </div>
@@ -115,14 +115,14 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0f1e] text-white flex">
+    <div className="min-h-screen bg-canvas text-heading flex">
       <div className="hidden shrink-0 md:block">
         <Sidebar active={tab} onChange={setTab} />
       </div>
       <main className="flex-1 overflow-auto">
         {/* On a phone the fixed sidebar squeezed the content to ~130px, so the sections move to a
             sticky horizontal strip and the table gets the full width. */}
-        <div className="sticky top-0 z-30 flex gap-1 overflow-x-auto border-b border-white/10 bg-[#0a0f1e] px-3 py-2 md:hidden">
+        <div className="sticky top-0 z-30 flex gap-1 overflow-x-auto border-b border-white/10 bg-canvas px-3 py-2 md:hidden">
           {([
             ['dashboard', 'Dashboard'],
             ['scans', 'Scans'],
@@ -135,7 +135,7 @@ export default function AdminPage() {
               key={id}
               onClick={() => setTab(id)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                tab === id ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5'
+                tab === id ? 'bg-sev-low/15 text-sev-low' : 'text-subtle hover:bg-white/5'
               }`}
             >
               {label}
@@ -145,25 +145,25 @@ export default function AdminPage() {
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
           <div className="flex flex-wrap items-start justify-between gap-4 mb-7">
             <div>
-              <div className="flex items-center gap-2 text-[11px] text-slate-500 font-semibold uppercase tracking-wider mb-1.5">
+              <div className="flex items-center gap-2 text-[11px] text-muted font-semibold uppercase tracking-wider mb-1.5">
                 <span>Admin</span>
-                <span className="text-slate-500">/</span>
-                <span className="text-emerald-400">{meta.title}</span>
+                <span className="text-muted">/</span>
+                <span className="text-sev-low">{meta.title}</span>
               </div>
               <h1 className="text-3xl font-extrabold tracking-tight">{meta.title}</h1>
-              <p className="text-sm text-slate-500 mt-1">{meta.subtitle}</p>
+              <p className="text-sm text-muted mt-1">{meta.subtitle}</p>
             </div>
             <div className="flex items-center gap-2.5">
               <button
                 onClick={fetchData}
                 disabled={loading}
-                className="px-4 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-sm font-semibold text-slate-200 hover:bg-slate-700/80 disabled:opacity-50 transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-panelAlt/80 border border-line text-sm font-semibold text-heading hover:bg-panelAlt/80 disabled:opacity-50 transition-colors"
               >
                 {loading ? 'Refreshing…' : 'Refresh'}
               </button>
               <button
                 onClick={logout}
-                className="px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/25 text-sm font-semibold text-red-400 hover:bg-red-500/20 transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-sev-critical/10 border border-sev-critical/35 text-sm font-semibold text-sev-critical hover:bg-sev-critical/20 transition-colors"
               >
                 Logout
               </button>
@@ -176,7 +176,7 @@ export default function AdminPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={tab === 'scans' ? 'Search target…' : tab === 'payments' ? 'Search email or tx hash…' : 'Search…'}
-                className="w-full sm:w-80 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500"
+                className="w-full sm:w-80 px-3.5 py-2.5 rounded-xl bg-panel border border-line text-sm text-heading placeholder:text-body focus:outline-none focus:border-sev-low/35"
               />
               {tab === 'scans' && (
                 <select
@@ -185,7 +185,7 @@ export default function AdminPage() {
                     setStatus(e.target.value);
                     setPage(1);
                   }}
-                  className="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-300 focus:outline-none focus:border-emerald-500"
+                  className="px-3 py-2.5 rounded-xl bg-panel border border-line text-sm text-body focus:outline-none focus:border-sev-low/35"
                 >
                   <option value="">All statuses</option>
                   <option value="completed">Completed</option>
@@ -194,14 +194,14 @@ export default function AdminPage() {
                 </select>
               )}
               {query && (
-                <button onClick={() => setSearch('')} className="text-xs text-slate-500 hover:text-slate-300 underline underline-offset-2">
+                <button onClick={() => setSearch('')} className="text-xs text-muted hover:text-body underline underline-offset-2">
                   clear
                 </button>
               )}
             </div>
           )}
 
-          {loading && !data && <p className="text-sm text-slate-500">Loading data…</p>}
+          {loading && !data && <p className="text-sm text-muted">Loading data…</p>}
 
           {tab === 'dashboard' && data?.totals && (
             <div className="space-y-5">

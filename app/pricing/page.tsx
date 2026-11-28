@@ -96,22 +96,22 @@ const PLAN_ACCENT: Record<string, { bar: string; name: string; check: string; ca
     bar: 'bg-info',
     name: 'text-info',
     check: 'text-info',
-    card: 'border-line hover:border-info/30',
-    cta: 'border border-info/25 bg-infoSoft text-heading hover:bg-info/20',
+    card: 'border-line hover:border-info/40',
+    cta: 'border border-info/40 bg-info/10 text-heading hover:bg-info/15',
   },
   professional: {
     bar: 'bg-brand',
-    name: 'text-brand',
-    check: 'text-brand',
+    name: 'text-brandLight',
+    check: 'text-brandLight',
     card: 'border-brand/50 ring-1 ring-brand/15 hover:border-brand/70',
-    cta: 'bg-brand text-white hover:bg-brandLight shadow-lg shadow-brand/20',
+    cta: 'bg-brand text-white hover:brightness-110 shadow-lg shadow-brand/20',
   },
   enterprise: {
-    bar: 'bg-[#9C5A32]',
-    name: 'text-[#9C5A32]',
-    check: 'text-[#9C5A32]',
-    card: 'border-line hover:border-[#9C5A32]/30',
-    cta: 'border border-[#9C5A32]/25 bg-[#F8EFE7] text-heading hover:bg-[#9C5A32]/20',
+    bar: 'bg-warn',
+    name: 'text-warn',
+    check: 'text-warn',
+    card: 'border-line hover:border-warn/40',
+    cta: 'bg-warn text-[#1A1206] hover:brightness-110',
   },
 };
 
@@ -226,9 +226,7 @@ export default function PricingPage() {
         <div className="max-w-6xl mx-auto text-center">
           <div className="mb-5 flex items-center justify-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-subtle">
             <span aria-hidden className="h-1.5 w-1.5 bg-brand" />
-            <span aria-hidden className="h-1.5 w-1.5 bg-info" />
-            <span aria-hidden className="h-1.5 w-1.5 bg-[#9C5A32]" />
-            <span className="ml-1">Plans and limits</span>
+            <span>Plans and limits</span>
           </div>
           <h1 className="mb-4 font-serif text-[2.5rem] font-normal leading-[1.08] tracking-[-0.02em] text-heading sm:text-[3.1rem]">
             Simple, transparent pricing
@@ -332,7 +330,7 @@ export default function PricingPage() {
                     <label className="block text-sm text-muted mb-1">Company</label>
                     <input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" placeholder="Acme Inc" />
                   </div>
-                  <button type="submit" disabled={formSubmitting} className="w-full rounded-[3px] bg-brand py-3 font-semibold text-white transition-colors hover:bg-brandLight disabled:opacity-50">
+                  <button type="submit" disabled={formSubmitting} className="w-full rounded-[3px] bg-brand py-3 font-semibold text-white transition-colors hover:brightness-110 disabled:opacity-50">
                     {formSubmitting ? 'Processing...' : USDT_ADDRESS_FORMAT_OK ? 'Continue to Payment' : 'Continue'}
                   </button>
                 </form>
@@ -343,7 +341,7 @@ export default function PricingPage() {
               <>
                 <div className="text-center mb-6">
                   <div className="w-12 h-12 bg-brandSoft rounded-full flex items-center justify-center mx-auto mb-3">
-                    <svg className="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                    <svg className="w-6 h-6 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
                   </div>
                   <h2 className="font-serif text-[1.6rem] font-normal tracking-[-0.01em] text-heading">Complete your payment</h2>
                   <p className="text-muted text-sm">{selectedPlan.name} — {selectedPlan.price}</p>
@@ -361,7 +359,7 @@ export default function PricingPage() {
                           <span className="text-muted">Address:</span>
                           <div className="flex items-center gap-2">
                             <span className="text-heading font-mono text-xs">{USDT_TRC20_ADDRESS}</span>
-                            <button onClick={() => copyText(USDT_TRC20_ADDRESS)} className="text-brand text-xs hover:text-brand">Copy</button>
+                            <button onClick={() => copyText(USDT_TRC20_ADDRESS)} className="text-brandLight text-xs hover:text-brandLight">Copy</button>
                           </div>
                         </div>
                         <div className="flex justify-between"><span className="text-muted">Network:</span><span className="text-heading">TRC20 (Tron)</span></div>
@@ -379,7 +377,7 @@ export default function PricingPage() {
 
                   {USDT_ADDRESS_FORMAT_OK && (
                     <div className="bg-brandSoft border border-brand/20 rounded-xl p-4">
-                      <p className="text-brand text-sm text-center">
+                      <p className="text-brandLight text-sm text-center">
                         Enter the transaction hash on the next step to activate instantly. If it does not verify, email the hash to <span className="font-bold">egegoker35@gmail.com</span>.
                       </p>
                     </div>
@@ -389,7 +387,7 @@ export default function PricingPage() {
                 {USDT_ADDRESS_FORMAT_OK ? (
                   <button
                     onClick={() => setStep('verify')}
-                    className="mt-4 w-full rounded-[3px] bg-brand py-3 font-semibold text-white transition-colors hover:bg-brandLight"
+                    className="mt-4 w-full rounded-[3px] bg-brand py-3 font-semibold text-white transition-colors hover:brightness-110"
                   >
                     I Have Paid — Verify Now
                   </button>
@@ -400,7 +398,7 @@ export default function PricingPage() {
                     )}&body=${encodeURIComponent(
                       `Name: ${form.name}\nCompany: ${form.company || '-'}\nEmail: ${form.email}\nPlan: ${selectedPlan.name}\n\nPlease activate this plan.`
                     )}`}
-                    className="mt-4 block w-full rounded-[3px] bg-brand py-3 text-center font-semibold text-white transition-colors hover:bg-brandLight"
+                    className="mt-4 block w-full rounded-[3px] bg-brand py-3 text-center font-semibold text-white transition-colors hover:brightness-110"
                   >
                     Email to activate this plan
                   </a>
@@ -412,7 +410,7 @@ export default function PricingPage() {
               <>
                 <div className="text-center mb-6">
                   <div className="w-12 h-12 bg-brandSoft rounded-full flex items-center justify-center mx-auto mb-3">
-                    <svg className="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <svg className="w-6 h-6 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                   </div>
                   <h2 className="font-serif text-[1.6rem] font-normal tracking-[-0.01em] text-heading">Verify payment</h2>
                   <p className="text-muted text-sm">Enter your transaction hash (TxID) from TronScan</p>
@@ -423,7 +421,7 @@ export default function PricingPage() {
                     <label className="block text-sm text-muted mb-1">Transaction Hash (TxID) *</label>
                     <input value={txHash} onChange={(e) => setTxHash(e.target.value)} required placeholder="abcd1234..." className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading font-mono text-sm" />
                   </div>
-                  <button type="submit" disabled={verifyLoading} className="w-full py-3 rounded-lg bg-brand hover:bg-brandLight text-white font-semibold disabled:opacity-50 transition-colors">
+                  <button type="submit" disabled={verifyLoading} className="w-full py-3 rounded-lg bg-brand hover:brightness-110 text-white font-semibold disabled:opacity-50 transition-colors">
                     {verifyLoading ? 'Verifying...' : 'Verify & Activate'}
                   </button>
                   <button type="button" onClick={() => setStep('payment')} className="w-full py-2 text-muted text-sm hover:text-heading transition-colors">
@@ -436,21 +434,21 @@ export default function PricingPage() {
             {step === 'success' && (
               <div className="text-center py-4">
                 <div className="w-16 h-16 bg-brandSoft rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                  <svg className="w-8 h-8 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                 </div>
-                <h2 className="font-serif text-[1.8rem] font-normal tracking-[-0.01em] text-brand">Payment verified</h2>
+                <h2 className="font-serif text-[1.8rem] font-normal tracking-[-0.01em] text-brandLight">Payment verified</h2>
                 <p className="text-muted text-sm mt-2">Your {selectedPlan?.name} plan is now active.</p>
                 {tempPassword && (
                   <div className="mt-4 text-left bg-canvas border border-line rounded-xl p-4">
                     <p className="text-xs text-muted mb-1">One-time password for {form.email}</p>
                     <div className="flex items-center justify-between gap-3">
-                      <code className="font-mono text-brand text-sm break-all">{tempPassword}</code>
-                      <button onClick={() => copyText(tempPassword)} className="text-brand text-xs shrink-0 hover:text-brand">Copy</button>
+                      <code className="font-mono text-brandLight text-sm break-all">{tempPassword}</code>
+                      <button onClick={() => copyText(tempPassword)} className="text-brandLight text-xs shrink-0 hover:text-brandLight">Copy</button>
                     </div>
                     <p className="text-[11px] text-subtle mt-2">Sign in with this password and change it in Settings. It is shown only once.</p>
                   </div>
                 )}
-                <a href="/login" className="mt-6 inline-block px-6 py-2.5 rounded-lg bg-brand hover:bg-brandLight text-white font-semibold">Go to Dashboard</a>
+                <a href="/login" className="mt-6 inline-block px-6 py-2.5 rounded-lg bg-brand hover:brightness-110 text-white font-semibold">Go to Dashboard</a>
               </div>
             )}
           </div>

@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
         <div className="bg-panel border border-line rounded-2xl p-8 shadow-2xl">
           <div className="text-center mb-6">
             <div className="w-12 h-12 bg-brandSoft rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
+              <svg className="w-6 h-6 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
             </div>
             <h1 className="text-2xl font-bold">Reset Password</h1>
             <p className="text-muted text-sm mt-1">Enter your email and we'll send you a reset link.</p>
@@ -39,11 +39,11 @@ export default function ForgotPasswordPage() {
           {sent ? (
             <div className="text-center">
               <div className="w-12 h-12 bg-brandSoft rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                <svg className="w-6 h-6 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
               </div>
-              <p className="text-brand font-medium">Check your email!</p>
+              <p className="text-brandLight font-medium">Check your email!</p>
               <p className="text-muted text-sm mt-1">If an account exists, we sent a reset link.</p>
-              <Link href="/login" className="mt-4 inline-block text-brand hover:text-brand text-sm">Back to login</Link>
+              <Link href="/login" className="mt-4 inline-block text-brandLight hover:text-brandLight text-sm">Back to login</Link>
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
@@ -52,11 +52,11 @@ export default function ForgotPasswordPage() {
                 <label className="block text-sm text-muted mb-1">Email Address</label>
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" required className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" />
               </div>
-              <button type="submit" disabled={loading} className="w-full py-3 rounded-lg bg-brand hover:bg-brandLight text-white font-semibold disabled:opacity-50 transition-colors">
+              <button type="submit" disabled={loading} className="w-full py-3 rounded-lg bg-brand hover:brightness-110 text-white font-semibold disabled:opacity-50 transition-colors">
                 {loading ? 'Sending...' : 'Send Reset Link'}
               </button>
               <p className="text-center text-sm text-muted">
-                Remember your password? <Link href="/login" className="text-brand hover:text-brand">Sign in</Link>
+                Remember your password? <Link href="/login" className="text-brandLight hover:text-brandLight">Sign in</Link>
               </p>
             </form>
           )}

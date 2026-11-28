@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 
 const SCAN_TYPES = [
   { id: 'subdomain', label: 'Subdomain Only', desc: 'Discover subdomains' },
@@ -91,93 +92,168 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6"><h1 className="text-2xl font-bold">Dashboard</h1><span className="px-3 py-1 rounded-full bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 text-xs font-bold uppercase">{plan} Plan</span></div>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-brandLight">Workspace</p>
+          <h1 className="mt-1 text-[1.6rem] font-semibold leading-none tracking-[-0.015em] text-heading">Dashboard</h1>
+        </div>
+        <span className="rounded-[3px] border border-sev-low/35 bg-sev-low/10 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-sev-low">
+          {plan} plan
+        </span>
+      </div>
       {paymentMsg && (
-        <div className={`mb-6 px-4 py-3 rounded-lg text-sm ${paymentMsg.includes('successful') ? 'bg-emerald-900/20 border border-emerald-800 text-emerald-400' : 'bg-red-900/20 border border-red-800 text-red-400'}`}>
+        <div className={`mb-6 px-4 py-3 rounded-lg text-sm ${paymentMsg.includes('successful') ? 'bg-sev-low/20 border border-sev-low/35 text-sev-low' : 'bg-sev-critical/10 border border-sev-critical/35 text-sev-critical'}`}>
           {paymentMsg}
         </div>
       )}
       {runningScans.length > 0 && (
-        <div className="mb-6 px-4 py-3 rounded-lg bg-amber-900/20 border border-amber-800 text-amber-300 text-sm flex items-center gap-2">
-          <div className="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+        <div className="mb-6 px-4 py-3 rounded-lg bg-warn/20 border border-warn/35 text-warn text-sm flex items-center gap-2">
+          <div className="w-4 h-4 border-2 border-warn/35 border-t-transparent rounded-full animate-spin" />
           {runningScans.length} scan in progress. This may take 1-30 minutes. Auto-refreshing every 3 seconds...
         </div>
       )}
       {failedScans.length > 0 && (
-        <div className="mb-6 px-4 py-3 rounded-lg bg-red-900/20 border border-red-800 text-red-300 text-sm">
+        <div className="mb-6 px-4 py-3 rounded-lg bg-sev-critical/10 border border-sev-critical/35 text-sev-critical text-sm">
           <strong>Failed scans:</strong> {failedScans.map((s: any) => s.target).join(', ')}. Target unreachable or scan timed out after 30 minutes. Try again.
         </div>
       )}
       {data && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5"><div className="text-3xl font-bold text-white">{data.scanCount}</div><div className="text-xs text-slate-400 mt-1">Total Scans</div></div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5"><div className="text-3xl font-bold text-white">{data.assetCount}</div><div className="text-xs text-slate-400 mt-1">Assets</div></div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5"><div className="text-3xl font-bold text-white">{data.cloudCount}</div><div className="text-xs text-slate-400 mt-1">Cloud Issues</div></div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5"><div className="text-3xl font-bold text-red-400">{data.highRiskAssets?.length || 0}</div><div className="text-xs text-slate-400 mt-1">High Risk</div></div>
+          {[
+            { v: data.scanCount, l: 'Total scans', tone: 'text-heading' },
+            { v: data.assetCount, l: 'Assets', tone: 'text-heading' },
+            { v: data.cloudCount, l: 'Cloud issues', tone: 'text-heading' },
+            { v: data.highRiskAssets?.length || 0, l: 'High risk', tone: 'text-sev-critical' },
+          ].map((s) => (
+            <div key={s.l} className="rounded-xl border border-line bg-panel px-5 py-4">
+              <div className={`text-[1.7rem] font-semibold leading-none tabular-nums ${s.tone}`}>{s.v}</div>
+              <div className="mt-2 text-[11px] uppercase tracking-[0.06em] text-subtle">{s.l}</div>
+            </div>
+          ))}
         </div>
       )}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-        <h2 className="text-lg font-semibold mb-4">New Scan</h2>
-        {error && <div className="mb-3 text-red-400 bg-red-900/20 border border-red-800 rounded-lg px-3 py-2 text-sm">{error}</div>}
+      <div className="bg-panel border border-line rounded-xl p-6 mb-8">
+        <h2 className="mb-4 text-[15px] font-semibold text-heading">New scan</h2>
+        {error && <div className="mb-3 text-sev-critical bg-sev-critical/10 border border-sev-critical/35 rounded-lg px-3 py-2 text-sm">{error}</div>}
         {isFree ? (
           <div className="text-center py-8">
-            <div className="w-14 h-14 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-7 h-7 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+            <div className="w-14 h-14 bg-panelAlt rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-7 h-7 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
             </div>
-            <h3 className="text-lg font-semibold text-white mb-2">Upgrade to Start Scanning</h3>
-            <p className="text-sm text-slate-400 mb-4 max-w-md mx-auto">Your account is on the Free plan. Upgrade to a paid plan to unlock automated attack surface scanning.</p>
-            <a href="/pricing" className="inline-block px-6 py-2.5 rounded-lg bg-jade hover:bg-[#6FC7A5] text-ink font-semibold transition-colors">View Pricing</a>
+            <h3 className="text-lg font-semibold text-heading mb-2">Upgrade to Start Scanning</h3>
+            <p className="text-sm text-subtle mb-4 max-w-md mx-auto">Your account is on the Free plan. Upgrade to a paid plan to unlock automated attack surface scanning.</p>
+            <a href="/pricing" className="inline-block rounded-[4px] bg-brand px-6 py-2.5 font-semibold text-white transition hover:brightness-110">View pricing</a>
           </div>
         ) : (
           <form onSubmit={startScan} className="flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row gap-3">
-              <input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="example.com or 192.168.1.1 (comma-separated for bulk)" required className="flex-1 px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-jade/40" />
-              <select value={scanType} onChange={(e) => setScanType(e.target.value)} className="px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-jade/40 text-sm">
+              <input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="example.com or 192.168.1.1 (comma-separated for bulk)" required className="flex-1 px-4 py-2.5 rounded-lg bg-canvas border border-line focus:outline-none focus:ring-2 focus:ring-jade/40" />
+              <select value={scanType} onChange={(e) => setScanType(e.target.value)} className="px-4 py-2.5 rounded-lg bg-canvas border border-line focus:outline-none focus:ring-2 focus:ring-jade/40 text-sm">
                 {SCAN_TYPES.map((t) => (
                   <option key={t.id} value={t.id} disabled={!allowedTypes.includes(t.id)}>
                     {t.label}{!allowedTypes.includes(t.id) ? ' (Upgrade)' : ''}
                   </option>
                 ))}
               </select>
-              <button type="submit" disabled={loading} className="px-5 py-2.5 rounded-lg bg-jade hover:bg-[#6FC7A5] text-ink font-semibold disabled:opacity-50 whitespace-nowrap">{loading ? 'Starting...' : 'Start Scan'}</button>
+              <button type="submit" disabled={loading} className="whitespace-nowrap rounded-[4px] bg-brand px-5 py-2.5 font-semibold text-white transition hover:brightness-110 disabled:opacity-50">{loading ? 'Starting...' : 'Start scan'}</button>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
               {canBulk && (
-                <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer hover:text-slate-200 transition-colors">
+                <label className="flex w-full cursor-pointer items-center text-xs text-subtle transition-colors hover:text-heading sm:w-auto">
                   <input ref={fileInputRef} type="file" accept=".csv" className="hidden" onChange={handleCsvUpload} />
-                  <span className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:bg-slate-700 transition-colors flex items-center gap-2">
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                  <span className="flex items-center gap-2 rounded-[4px] border border-line bg-panelAlt px-3 py-1.5 transition-colors hover:border-lineStrong">
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
                     {csvName || 'Upload CSV'}
                   </span>
-                  <span className="text-slate-400">First column = domains</span>
                 </label>
               )}
-              <p className="text-xs text-slate-400">{SCAN_TYPES.find((t) => t.id === scanType)?.desc}. {plan === 'starter' ? 'Starter: 20 ports, no cloud/bulk.' : plan === 'professional' ? 'Pro: 50 ports, no bulk.' : 'Enterprise: 100 ports, bulk up to 50 domains.'}</p>
             </div>
+            <p className="-mt-1 text-xs text-subtle">
+              {SCAN_TYPES.find((t) => t.id === scanType)?.desc}.
+              {canBulk ? ' First column of the CSV is read as domains.' : ''}{' '}
+              {plan === 'starter'
+                ? 'Starter: 20 ports, no cloud or bulk scans.'
+                : plan === 'professional'
+                  ? 'Professional: 50 ports, no bulk scans.'
+                  : 'Enterprise: 100 ports, bulk up to 50 domains.'}
+            </p>
           </form>
         )}
       </div>
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h2 className="text-lg font-semibold mb-4">Recent Scans</h2>
-        {scans.length === 0 ? <p className="text-slate-400 text-sm">No scans yet.</p> : (
-          <div className="overflow-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="text-xs text-slate-400 uppercase border-b border-slate-800">
-                <tr><th className="py-2">Target</th><th className="py-2">Type</th><th className="py-2">Status</th><th className="py-2">Risk</th><th className="py-2">Date</th><th className="py-2 text-right">Action</th></tr>
+      <div className="rounded-xl border border-line bg-panel p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-[15px] font-semibold text-heading">Recent scans</h2>
+          <Link href="/dashboard/scans" className="text-[12.5px] text-brandLight hover:underline">
+            All scans
+          </Link>
+        </div>
+        {scans.length === 0 ? (
+          <p className="text-sm text-subtle">No scans yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[13px]">
+              <thead className="border-b border-line text-[10px] uppercase tracking-[0.08em] text-subtle">
+                <tr>
+                  <th className="py-2 font-semibold">Target</th>
+                  <th className="py-2 font-semibold">Type</th>
+                  <th className="py-2 font-semibold">Status</th>
+                  <th className="py-2 font-semibold">Risk</th>
+                  <th className="py-2 font-semibold">Started</th>
+                  <th className="py-2 text-right font-semibold">Action</th>
+                </tr>
               </thead>
               <tbody>
                 {scans.map((s: any) => (
-                  <tr key={s.id} className="border-b border-slate-800 hover:bg-slate-800/50">
-                    <td className="py-2 font-medium text-emerald-400 hover:underline cursor-pointer" onClick={() => window.location.href = `/dashboard/scans/${s.id}`}>{s.target}</td>
-                    <td className="py-2 cursor-pointer" onClick={() => window.location.href = `/dashboard/scans/${s.id}`}><span className="px-2 py-0.5 rounded text-xs bg-slate-800 text-slate-300 capitalize">{s.scanType || 'full'}</span></td>
-                    <td className="py-2 cursor-pointer" onClick={() => window.location.href = `/dashboard/scans/${s.id}`}>
-                      <span className={`px-2 py-0.5 rounded text-xs ${s.status === 'completed' ? 'bg-emerald-900 text-emerald-300' : s.status === 'failed' ? 'bg-red-900 text-red-300' : s.status === 'cancelled' ? 'bg-slate-800 text-slate-500' : 'bg-yellow-900 text-yellow-300'}`}>{s.status}</span>
+                  <tr key={s.id} className="border-b border-line/70 last:border-b-0 hover:bg-panelAlt/60">
+                    <td className="max-w-[240px] truncate py-2.5 font-mono text-[12px]">
+                      <Link href={`/dashboard/scans/${s.id}`} className="text-heading hover:text-brandLight">
+                        {s.target}
+                      </Link>
                     </td>
-                    <td className="py-2 cursor-pointer" onClick={() => window.location.href = `/dashboard/scans/${s.id}`}>{(s.executiveSummary as any)?.overallRisk || '-'}</td>
-                    <td className="py-2 text-slate-400 cursor-pointer" onClick={() => window.location.href = `/dashboard/scans/${s.id}`}>{new Date(s.createdAt).toLocaleString()}</td>
-                    <td className="py-2 text-right">
-                      {(s.status === 'running' || s.status === 'pending') && (
-                        <button onClick={async (e) => { e.stopPropagation(); await fetch(`/api/scans/cancel?id=${s.id}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); fetchScans(); }} className="text-xs text-red-400 hover:text-red-300 border border-red-900/50 rounded px-2 py-0.5 hover:bg-red-900/20 transition-colors">Cancel</button>
+                    <td className="py-2.5 capitalize text-muted">{s.scanType || 'full'}</td>
+                    <td className="py-2.5">
+                      <span
+                        className={`inline-block rounded-[3px] border px-1.5 py-0.5 text-[10.5px] font-semibold uppercase leading-tight ${
+                          s.status === 'completed'
+                            ? 'border-sev-low/35 bg-sev-low/10 text-sev-low'
+                            : s.status === 'failed'
+                              ? 'border-sev-critical/35 bg-sev-critical/10 text-sev-critical'
+                              : s.status === 'cancelled'
+                                ? 'border-lineStrong bg-panelAlt text-muted'
+                                : 'border-warn/35 bg-warn/10 text-warn'
+                        }`}
+                      >
+                        {s.status}
+                      </span>
+                    </td>
+                    <td className="py-2.5 text-[12px] font-semibold uppercase text-muted">
+                      {(s.executiveSummary as any)?.overallRisk || '—'}
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 text-[12px] text-subtle">
+                      {new Date(s.createdAt).toLocaleString()}
+                    </td>
+                    <td className="py-2.5 text-right">
+                      {s.status === 'running' || s.status === 'pending' ? (
+                        <button
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            await fetch(`/api/scans/cancel?id=${s.id}`, {
+                              method: 'POST',
+                              headers: { Authorization: `Bearer ${token}` },
+                            });
+                            fetchScans();
+                          }}
+                          className="rounded-[3px] border border-sev-critical/35 px-2 py-0.5 text-[11px] text-sev-critical transition-colors hover:bg-sev-critical/10"
+                        >
+                          Cancel
+                        </button>
+                      ) : (
+                        <Link
+                          href={`/dashboard/scans/${s.id}/report`}
+                          className="text-[12px] text-brandLight hover:underline"
+                        >
+                          Report
+                        </Link>
                       )}
                     </td>
                   </tr>
