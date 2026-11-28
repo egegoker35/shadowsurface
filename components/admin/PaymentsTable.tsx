@@ -35,7 +35,7 @@ export default function PaymentsTable({
           <h3 className="text-lg font-bold text-heading">Payments</h3>
           <p className="text-xs text-muted mt-0.5">Verified USDT (TRC20) transfers</p>
         </div>
-        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-sev-low/10 text-sev-low border border-sev-low/35">
+        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-brand/10 text-brand border border-brand/35">
           {total} total
         </span>
       </div>
@@ -66,7 +66,7 @@ export default function PaymentsTable({
                     {p.plan}
                   </span>
                 </td>
-                <td className="px-7 py-4 font-mono text-sev-low">${Number(p.amount || 0).toLocaleString()}</td>
+                <td className="px-7 py-4 font-mono text-brand">${Number(p.amount || 0).toLocaleString()}</td>
                 <td className="px-7 py-4">
                   <a
                     href={`https://tronscan.org/#/transaction/${p.txHash}`}

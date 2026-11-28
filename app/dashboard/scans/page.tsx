@@ -21,7 +21,7 @@ type Scan = {
 const FILTERS = ['all', 'completed', 'running', 'failed'] as const;
 
 function statusTone(status: string) {
-  if (status === 'completed') return 'border-sev-low/35 bg-sev-low/10 text-sev-low';
+  if (status === 'completed') return 'border-brand/35 bg-brand/10 text-brand';
   if (status === 'running' || status === 'queued') return 'border-brand/40 bg-brand/10 text-brandLight';
   if (status === 'failed') return 'border-sev-critical/35 bg-sev-critical/10 text-sev-critical';
   return 'border-lineStrong bg-panelAlt text-muted';
@@ -81,7 +81,7 @@ export default function ScansPage() {
         </div>
         <Link
           href="/dashboard"
-          className="rounded-md bg-white px-4 py-2 text-[13px] font-semibold text-[#09090B] transition hover:bg-[#E4E4E7]"
+          className="rounded-md bg-brand px-4 py-2 text-[13px] font-semibold text-[#04140C] transition hover:bg-[#3EE0A6]"
         >
           New scan
         </Link>

@@ -52,7 +52,7 @@ export default function LoginPage() {
                 <label htmlFor="password" className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">Password</label>
                 <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className="w-full border border-lineStrong bg-canvas px-3 py-2.5 text-sm text-heading placeholder:text-subtle focus:border-brand/60 focus:outline-none" />
               </div>
-              <button type="submit" disabled={loading} className="w-full bg-white py-2.5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:opacity-50">
+              <button type="submit" disabled={loading} className="w-full bg-brand py-2.5 text-sm font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6] disabled:opacity-50">
                 {loading ? 'Signing in...' : 'Sign in'}
               </button>
             </form>

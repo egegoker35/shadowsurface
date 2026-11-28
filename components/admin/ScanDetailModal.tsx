@@ -14,7 +14,7 @@ const SeverityBadge = ({ severity }: { severity: string }) => {
 const RiskBadge = ({ score }: { score: number }) => {
   if (score >= 70) return <span className="px-2 py-1 rounded-md text-xs font-bold bg-sev-critical/20 text-sev-critical border border-sev-critical/35">{score}</span>;
   if (score >= 40) return <span className="px-2 py-1 rounded-md text-xs font-bold bg-sev-high/20 text-sev-high border border-sev-high/35">{score}</span>;
-  return <span className="px-2 py-1 rounded-md text-xs font-bold bg-sev-low/10 text-sev-low border border-sev-low/35">{score}</span>;
+  return <span className="px-2 py-1 rounded-md text-xs font-bold bg-brand/10 text-brand border border-brand/35">{score}</span>;
 };
 
 export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose: () => void }) {
@@ -33,7 +33,7 @@ export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose:
           <div>
             <div className="flex items-center gap-3 mb-1">
               <h2 className="text-2xl font-bold">{scan.target}</h2>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${exec.overallRisk === 'CRITICAL' ? 'bg-sev-critical/20 text-sev-critical border border-sev-critical/35' : exec.overallRisk === 'HIGH' ? 'bg-sev-high/20 text-sev-high border border-sev-high/35' : exec.overallRisk === 'MEDIUM' ? 'bg-sev-medium/20 text-sev-medium border border-sev-medium/35' : (exec.overallRisk === 'LOW' || exec.overallRisk === 'INFO') ? 'bg-brand/25 text-sev-low border border-sev-low/35' : 'bg-panelAlt text-body border border-lineStrong'}`}>
+              <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${exec.overallRisk === 'CRITICAL' ? 'bg-sev-critical/20 text-sev-critical border border-sev-critical/35' : exec.overallRisk === 'HIGH' ? 'bg-sev-high/20 text-sev-high border border-sev-high/35' : exec.overallRisk === 'MEDIUM' ? 'bg-sev-medium/20 text-sev-medium border border-sev-medium/35' : (exec.overallRisk === 'LOW' || exec.overallRisk === 'INFO') ? 'bg-brand/25 text-brand border border-brand/35' : 'bg-panelAlt text-body border border-lineStrong'}`}>
                 {exec.overallRisk || 'INCONCLUSIVE'} RISK
               </span>
             </div>
@@ -78,11 +78,11 @@ export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose:
 
           {exec.recommendations?.length > 0 && (
             <div className="bg-panel border border-line rounded-lg p-5">
-              <h3 className="text-sm font-semibold mb-3 text-sev-low">Recommendations</h3>
+              <h3 className="text-sm font-semibold mb-3 text-brand">Recommendations</h3>
               <div className="space-y-2">
                 {exec.recommendations.map((r: string, i: number) => (
                   <div key={i} className="flex items-start gap-3 p-2 rounded-lg bg-canvas/50">
-                    <div className="w-5 h-5 rounded-full bg-sev-low/10 text-sev-low flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</div>
+                    <div className="w-5 h-5 rounded-full bg-brand/10 text-brand flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</div>
                     <p className="text-sm text-body">{r}</p>
                   </div>
                 ))}
@@ -140,7 +140,7 @@ export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose:
                         <td className="py-2"><SeverityBadge severity={c.severity} /></td>
                         <td className="py-2 text-subtle">{Array.isArray(c.permissions) ? c.permissions.join(', ') : c.permissions || '-'}</td>
                         <td className="py-2">
-                          {c.url ? <a href={c.url} target="_blank" rel="noreferrer" className="text-sev-low hover:underline truncate max-w-[200px] inline-block">{c.url}</a> : '-'}
+                          {c.url ? <a href={c.url} target="_blank" rel="noreferrer" className="text-brand hover:underline truncate max-w-[200px] inline-block">{c.url}</a> : '-'}
                         </td>
                         <td className="py-2 text-right"><RiskBadge score={c.riskScore || 0} /></td>
                       </tr>

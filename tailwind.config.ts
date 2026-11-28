@@ -11,50 +11,49 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Helvetica Neue', 'Arial', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
-        // Retained so a stray `font-serif` cannot silently fall back to Times. It resolves to Inter.
+        // Kept so a stray `font-serif` cannot silently fall back to Times; it resolves to Inter.
         serif: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
-        // Neutral graphite, not blue-tinted slate. A pure neutral ramp lets a single accent and the
-        // severity colours carry all of the meaning; tinted greys made every screenshot look like a
-        // game UI.
-        canvas: '#09090B',
-        panel: '#0E0E11',
-        panelAlt: '#131317',
-        line: '#232329',
-        lineStrong: '#35353D',
-        heading: '#FAFAFA',
-        body: '#B6B6C0',
-        muted: '#8C8C98',
-        subtle: '#7C7C88',
-        // One accent. Fills and active rules use `brand`; small text uses `brandLight`, because
-        // #635BFF is only 3.9:1 on canvas.
-        brand: '#635BFF',
-        brandLight: '#A9A3FF',
-        brandSoft: '#635BFF1A',
+        // Near-black with a green cast, so the accent sits in the surface instead of on top of it.
+        canvas: '#080A09',
+        panel: '#0D110E',
+        panelAlt: '#121713',
+        line: '#1F2721',
+        lineStrong: '#2E3830',
+        heading: '#F6FAF6',
+        body: '#BAC4BB',
+        muted: '#8D9A8E',
+        subtle: '#7A887C',
+        // The product green. `brand` is a fill (buttons, active rules, meters) and always carries
+        // near-black text; `brandLight` is the same hue lifted for small text on dark surfaces.
+        brand: '#34D399',
+        brandLight: '#6EE7B7',
+        brandSoft: '#34D3991F',
         warn: '#E7B45A',
         warnSoft: '#E7B45A1A',
         danger: '#F0756C',
         dangerSoft: '#F0756C1A',
         info: '#8FB6E8',
         infoSoft: '#8FB6E81A',
-        // Severity ramp: the only place saturated colour is allowed to fill a surface.
+        // Severity ramp. Low is deliberately blue, not green: green belongs to the brand and to
+        // "completed", so a green bar in this ramp would read as a passing grade.
         sev: {
-          critical: '#F8756C',
-          high: '#F5A15E',
-          medium: '#E7C55E',
-          low: '#5FD3A6',
-          info: '#8FB6E8',
+          critical: '#F8726A',
+          high: '#F7A05C',
+          medium: '#E8C85F',
+          low: '#7FB2EC',
+          info: '#93A1B0',
         },
         // Aliases the app shell was written against.
-        ink: '#09090B',
-        ink2: '#0E0E11',
-        cream: '#FAFAFA',
-        dim: '#B6B6C0',
-        faint: '#6B6B76',
-        jade: '#635BFF',
-        jadeLight: '#A9A3FF',
-        jadeDeep: '#141419',
+        ink: '#080A09',
+        ink2: '#0D110E',
+        cream: '#F6FAF6',
+        dim: '#BAC4BB',
+        faint: '#7A887C',
+        jade: '#34D399',
+        jadeLight: '#6EE7B7',
+        jadeDeep: '#0B1A13',
         steel: '#9BB4D4',
         clay: '#D08A5C',
       },
@@ -65,6 +64,7 @@ const config: Config = {
       boxShadow: {
         frame: '0 1px 0 0 rgba(255,255,255,0.04) inset, 0 24px 70px -30px rgba(0,0,0,0.9)',
         pop: '0 20px 50px -18px rgba(0,0,0,0.85)',
+        glow: '0 0 0 1px rgba(52,211,153,0.18), 0 18px 60px -24px rgba(52,211,153,0.35)',
       },
     },
   },

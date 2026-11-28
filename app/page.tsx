@@ -6,7 +6,7 @@ import SchemaOrg from '@/components/SchemaOrg';
 import FAQSchema from '@/components/FAQSchema';
 import DemoResult from '@/components/DemoResult';
 import EvidencePanel from '@/components/landing/EvidencePanel';
-import ScreenshotFrame from '@/components/landing/ScreenshotFrame';
+import SurfaceMap from '@/components/landing/SurfaceMap';
 import MarketingFooter from '@/components/landing/MarketingFooter';
 
 const FAQS = [
@@ -153,8 +153,8 @@ const SPECS = [
 
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.12em] text-subtle">
-      <span aria-hidden className="h-[5px] w-[5px] rounded-[1px] bg-brand" />
+    <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brandLight">
+      <span aria-hidden className="h-[6px] w-[6px] rounded-[1px] bg-brand" />
       {children}
     </p>
   );
@@ -169,9 +169,9 @@ function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 const PRIMARY =
-  'inline-flex h-10 items-center justify-center rounded-md bg-white px-4 text-[13.5px] font-medium text-[#09090B] transition-colors hover:bg-[#E4E4E7]';
+  'inline-flex h-10 items-center justify-center rounded-md bg-brand px-4 text-[13.5px] font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]';
 const SECONDARY =
-  'inline-flex h-10 items-center justify-center rounded-md border border-lineStrong px-4 text-[13.5px] font-medium text-heading transition-colors hover:bg-panelAlt';
+  'inline-flex h-10 items-center justify-center rounded-md border border-lineStrong px-4 text-[13.5px] font-medium text-heading transition-colors hover:border-brand/50 hover:bg-brand/5';
 
 export default function LandingPage() {
   const [target, setTarget] = useState('');
@@ -214,27 +214,29 @@ export default function LandingPage() {
 
       {/* ─── HERO ─────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b border-line">
-        <div aria-hidden className="ss-light pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
-        <div className="relative mx-auto max-w-[1140px] px-6 pb-14 pt-28 sm:pt-36">
-          <div className="mx-auto max-w-[720px] text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-panel/60 px-3 py-1 text-[11.5px] text-muted backdrop-blur">
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brandLight" />
+        <div aria-hidden className="ss-light pointer-events-none absolute inset-x-0 top-0 h-[620px]" />
+        <div className="relative mx-auto grid max-w-[1140px] items-center gap-14 px-6 pb-16 pt-28 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_496px] lg:gap-12 lg:pb-20">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/[0.07] px-3 py-1 text-[11.5px] font-medium text-brandLight">
+              <span aria-hidden className="relative flex h-1.5 w-1.5">
+                <span className="absolute inset-0 animate-ping rounded-full bg-brand/60 motion-reduce:animate-none" />
+                <span className="relative h-1.5 w-1.5 rounded-full bg-brand" />
+              </span>
               External attack surface management
             </p>
 
-            <h1 className="mt-6 text-[40px] font-semibold leading-[1.02] tracking-[-0.04em] text-heading sm:text-[56px] lg:text-[62px]">
-              See your attack surface
-              <br className="hidden sm:block" /> the way an attacker does.
+            <h1 className="mt-6 max-w-[560px] text-balance text-[38px] font-semibold leading-[1.05] tracking-[-0.04em] text-heading sm:text-[46px] lg:text-[50px]">
+              Map your attack surface before someone else does.
             </h1>
 
-            <p className="mx-auto mt-6 max-w-[560px] text-[15.5px] leading-[1.7] text-body sm:text-[17px]">
-              ShadowSurface enumerates your subdomains, fingerprints every open service and maps
-              CVEs to the exact version it found. Every finding keeps the request and response that
-              produced it.
+            <p className="mt-6 max-w-[520px] text-[15.5px] leading-[1.7] text-body sm:text-[16.5px]">
+              ShadowSurface resolves every name under your domain, fingerprints the service behind
+              each one and matches CVEs to the exact version it found. Every finding keeps the
+              request and response that produced it.
             </p>
 
             <form
-              className="mx-auto mt-8 flex max-w-[520px] flex-col gap-2 sm:flex-row"
+              className="mt-8 flex max-w-[500px] flex-col gap-2 sm:flex-row"
               onSubmit={(e) => {
                 e.preventDefault();
                 runDemo();
@@ -250,12 +252,12 @@ export default function LandingPage() {
                 placeholder="yourcompany.com"
                 autoComplete="off"
                 spellCheck={false}
-                className="h-11 flex-1 rounded-md border border-line bg-panel px-3.5 text-left font-mono text-[13.5px] text-heading placeholder:text-subtle focus:border-brandLight/60 focus:outline-none focus:ring-2 focus:ring-brand/20"
+                className="h-11 flex-1 rounded-md border border-line bg-panel px-3.5 text-left font-mono text-[13.5px] text-heading placeholder:text-subtle focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className={`${PRIMARY} h-11 px-5 disabled:cursor-not-allowed disabled:opacity-60`}
+                className="inline-flex h-11 items-center justify-center rounded-md bg-brand px-5 text-[13.5px] font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? 'Scanning…' : 'Run free scan'}
               </button>
@@ -267,13 +269,16 @@ export default function LandingPage() {
             {error && <p className="mt-3 text-[13px] text-danger">{error}</p>}
 
             {result && (
-              <div className="mx-auto mt-6 max-w-[720px] text-left">
+              <div className="mt-6">
                 <DemoResult result={result} />
               </div>
             )}
 
-            <div className="mt-6 flex items-center justify-center gap-6 text-[13px]">
-              <Link href="/register" className="font-medium text-heading underline decoration-lineStrong underline-offset-4 hover:decoration-brandLight">
+            <div className="mt-7 flex flex-wrap items-center gap-6 text-[13px]">
+              <Link
+                href="/register"
+                className="font-medium text-heading underline decoration-brand/40 underline-offset-4 transition-colors hover:decoration-brand"
+              >
                 Create an account
               </Link>
               <Link href="/pricing" className="text-muted transition-colors hover:text-heading">
@@ -282,26 +287,20 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-14">
-            <ScreenshotFrame
-              src="/shots/workspace.png"
-              alt="ShadowSurface workspace: attack surface overview with findings by severity and recent scans"
-              path="app.shadowsurface.app/dashboard"
-              width={1188}
-              height={716}
-            />
-            <p className="mt-3 text-center text-[12px] text-subtle">
-              The workspace after a scan — every row opens the request and response behind it.
+          <div className="lg:pl-2">
+            <SurfaceMap />
+            <p className="mt-3 text-[12px] leading-[1.6] text-subtle">
+              One apex in, the hosts and services underneath it out — with the evidence for each.
             </p>
           </div>
         </div>
       </section>
 
       {/* ─── SPECS ────────────────────────────────────────────────── */}
-      <section className="border-b border-line">
+      <section className="border-b border-line bg-panel/40">
         <dl className="mx-auto grid max-w-[1140px] grid-cols-2 divide-line px-6 sm:grid-cols-4 sm:divide-x">
           {SPECS.map((s) => (
-            <div key={s.l} className="py-8 sm:px-8 sm:first:pl-0 sm:last:pr-0">
+            <div key={s.l} className="py-7 sm:px-8 sm:first:pl-0 sm:last:pr-0">
               <dt className="tnum text-[26px] font-semibold leading-none tracking-[-0.02em] text-heading">{s.v}</dt>
               <dd className="mt-2.5 text-[12px] leading-snug text-muted">{s.l}</dd>
             </div>
@@ -328,7 +327,14 @@ export default function LandingPage() {
                 'Severity derived from the evidence, not the template',
               ].map((l) => (
                 <li key={l} className="flex items-start gap-3 py-3 text-[13.5px] leading-[1.55] text-body">
-                  <svg viewBox="0 0 16 16" aria-hidden className="mt-[3px] h-3.5 w-3.5 shrink-0 text-brandLight" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <svg
+                    viewBox="0 0 16 16"
+                    aria-hidden
+                    className="mt-[3px] h-3.5 w-3.5 shrink-0 text-brand"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                  >
                     <path d="M3 8.5 6.2 11.7 13 4.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                   {l}
@@ -337,66 +343,6 @@ export default function LandingPage() {
             </ul>
           </div>
           <EvidencePanel />
-        </div>
-      </section>
-
-      {/* ─── REPORT ───────────────────────────────────────────────── */}
-      <section className="border-t border-line px-6 py-20 sm:py-28">
-        <div className="mx-auto max-w-[1140px]">
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <div className="max-w-[600px]">
-              <Eyebrow>Report</Eyebrow>
-              <SectionTitle>What you hand to the person who has to fix it.</SectionTitle>
-            </div>
-            <p className="max-w-[330px] text-[13px] leading-[1.65] text-muted">
-              Generated from the same evidence store as the dashboard, and printed to PDF without a
-              separate export pipeline.
-            </p>
-          </div>
-          <div className="mt-10">
-            <ScreenshotFrame
-              src="/shots/report.png"
-              alt="Scan report with overall risk, severity breakdown, asset inventory and findings carrying evidence"
-              path="app.shadowsurface.app/dashboard/scans/report"
-              width={1188}
-              height={716}
-            />
-          </div>
-          <p className="mt-3 text-[12px] text-subtle">
-            Asset inventory, open ports, service versions and findings ordered by what to fix first.
-            <Link href="/features" className="ml-2 inline-flex items-center gap-1 font-medium text-heading underline decoration-lineStrong underline-offset-4 hover:decoration-brandLight">
-              See what a scan covers
-              <span aria-hidden>→</span>
-            </Link>
-          </p>
-        </div>
-      </section>
-
-      {/* Change tracking */}
-      <section className="border-t border-line px-6 py-20 sm:py-28">
-        <div className="mx-auto max-w-[1140px]">
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <div className="max-w-[600px]">
-              <Eyebrow>Change tracking</Eyebrow>
-              <SectionTitle>A fixed issue stays fixed.</SectionTitle>
-            </div>
-            <p className="max-w-[330px] text-[13px] leading-[1.65] text-muted">
-              Each run is diffed against the previous one, so a re-scan answers one question: did
-              anything change?
-            </p>
-          </div>
-          <div className="mt-10">
-            <ScreenshotFrame
-              src="/shots/changes.png"
-              alt="Change report listing new and resolved findings between two scans"
-              path="app.shadowsurface.app/dashboard/scans/changes"
-              width={1188}
-              height={636}
-            />
-          </div>
-          <p className="mt-3 text-[12px] text-subtle">
-            New hosts, newly open ports and new findings listed beside what was closed.
-          </p>
         </div>
       </section>
 
@@ -415,8 +361,10 @@ export default function LandingPage() {
           <ol className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {METHOD.map((m) => (
               <li key={m.step} className="border-t border-lineStrong pt-5">
-                <p className="font-mono text-[11px] tracking-[0.1em] text-subtle">{m.step}</p>
-                <h3 className="mt-3 text-[15px] font-semibold tracking-[-0.01em] text-heading">{m.name}</h3>
+                <span className="flex h-7 w-7 items-center justify-center rounded-md border border-brand/30 bg-brand/10 font-mono text-[11px] leading-none text-brandLight">
+                  {m.step}
+                </span>
+                <h3 className="mt-3.5 text-[15px] font-semibold tracking-[-0.01em] text-heading">{m.name}</h3>
                 <p className="mt-2 text-[13px] leading-[1.6] text-body">{m.runs}</p>
                 <p className="mt-2 text-[12.5px] leading-[1.6] text-subtle">{m.proof}</p>
               </li>
@@ -426,7 +374,7 @@ export default function LandingPage() {
       </section>
 
       {/* ─── RESTRAINT ────────────────────────────────────────────── */}
-      <section className="border-t border-line bg-panel px-6 py-20 sm:py-28">
+      <section className="border-t border-line bg-panel/40 px-6 py-20 sm:py-28">
         <div className="mx-auto max-w-[1140px]">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div className="max-w-[560px]">
@@ -439,16 +387,20 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-10 overflow-hidden rounded-lg border border-line">
+          <div className="mt-10 overflow-hidden rounded-lg border border-line bg-canvas">
             <div className="hidden grid-cols-2 border-b border-line bg-panelAlt sm:grid">
               <p className="px-5 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-subtle">Was reported</p>
-              <p className="border-l border-line px-5 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-subtle">Now</p>
+              <p className="border-l border-line px-5 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-brandLight">
+                Now
+              </p>
             </div>
             <ul className="divide-y divide-line">
               {LEDGER.map((l) => (
-                <li key={l.now} className="grid gap-3 bg-canvas px-5 py-4 sm:grid-cols-2 sm:gap-0 sm:px-0 sm:py-0">
+                <li key={l.now} className="grid gap-3 px-5 py-4 sm:grid-cols-2 sm:gap-0 sm:px-0 sm:py-0">
                   <p className="text-[13px] leading-[1.6] text-subtle sm:px-5 sm:py-4">{l.was}</p>
-                  <p className="text-[13px] leading-[1.6] text-body sm:border-l sm:border-line sm:px-5 sm:py-4">{l.now}</p>
+                  <p className="text-[13px] leading-[1.6] text-body sm:border-l sm:border-line sm:px-5 sm:py-4">
+                    {l.now}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -464,13 +416,20 @@ export default function LandingPage() {
               <Eyebrow>Coverage</Eyebrow>
               <SectionTitle>What gets checked.</SectionTitle>
             </div>
-            <Link href="/features" className="text-[13px] font-medium text-heading underline decoration-lineStrong underline-offset-4 hover:decoration-brandLight">
+            <Link
+              href="/features"
+              className="text-[13px] font-medium text-heading underline decoration-lineStrong underline-offset-4 hover:decoration-brand"
+            >
               Full feature list
             </Link>
           </div>
 
           <div className="mt-10 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
-            <div className="inline-flex w-full flex-wrap gap-1 rounded-lg border border-line bg-panel p-1 lg:flex-col lg:self-start" role="tablist" aria-label="Coverage areas">
+            <div
+              className="inline-flex w-full flex-wrap gap-1 rounded-lg border border-line bg-panel p-1 lg:flex-col lg:self-start"
+              role="tablist"
+              aria-label="Coverage areas"
+            >
               {TABS.map((t) => (
                 <button
                   key={t.id}
@@ -479,7 +438,7 @@ export default function LandingPage() {
                   aria-selected={tab === t.id}
                   className={`rounded-[5px] px-3 py-2 text-left text-[12.5px] font-medium transition-colors ${
                     tab === t.id
-                      ? 'bg-panelAlt text-heading ring-1 ring-lineStrong'
+                      ? 'bg-brand/10 text-brandLight ring-1 ring-brand/30'
                       : 'text-muted hover:text-heading'
                   }`}
                 >
@@ -492,7 +451,10 @@ export default function LandingPage() {
               <p className="text-[14px] text-heading">{activeTab.blurb}</p>
               <dl className="mt-4 border-t border-line">
                 {activeTab.items.map((i) => (
-                  <div key={i.name} className="grid gap-1 border-b border-line py-3.5 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-6">
+                  <div
+                    key={i.name}
+                    className="grid gap-1 border-b border-line py-3.5 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-6"
+                  >
                     <dt className="text-[13.5px] font-medium text-heading">{i.name}</dt>
                     <dd className="text-[13px] leading-[1.6] text-muted">{i.how}</dd>
                   </div>
@@ -512,7 +474,10 @@ export default function LandingPage() {
             <p className="mt-5 text-[13.5px] leading-[1.7] text-muted">
               The answers are the same rules the engine runs on.
             </p>
-            <Link href="/contact" className="mt-5 inline-flex text-[13px] font-medium text-heading underline decoration-lineStrong underline-offset-4 hover:decoration-brandLight">
+            <Link
+              href="/contact"
+              className="mt-5 inline-flex text-[13px] font-medium text-heading underline decoration-lineStrong underline-offset-4 hover:decoration-brand"
+            >
               Ask about a specific finding
             </Link>
           </div>
@@ -542,20 +507,23 @@ export default function LandingPage() {
 
       {/* ─── CTA ──────────────────────────────────────────────────── */}
       <section className="px-6 pb-24">
-        <div className="mx-auto max-w-[1140px] rounded-xl border border-line bg-panel px-8 py-14 text-center sm:px-12">
-          <h2 className="mx-auto max-w-[20ch] text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-heading sm:text-[38px]">
-            Run the first scan on your own domain.
-          </h2>
-          <p className="mx-auto mt-4 max-w-[440px] text-[14px] leading-[1.65] text-muted">
-            Free plan covers subdomain discovery and the top 10 ports. No card, no agent to install.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
-            <Link href="/register" className={PRIMARY}>
-              Create account
-            </Link>
-            <Link href="/pricing" className={SECONDARY}>
-              See pricing
-            </Link>
+        <div className="relative mx-auto max-w-[1140px] overflow-hidden rounded-xl border border-brand/20 bg-panel px-8 py-14 text-center sm:px-12">
+          <div aria-hidden className="ss-light pointer-events-none absolute inset-0 opacity-80" />
+          <div className="relative">
+            <h2 className="mx-auto max-w-[20ch] text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-heading sm:text-[38px]">
+              Run the first scan on your own domain.
+            </h2>
+            <p className="mx-auto mt-4 max-w-[440px] text-[14px] leading-[1.65] text-muted">
+              Free plan covers subdomain discovery and the top 10 ports. No card, no agent to install.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+              <Link href="/register" className={PRIMARY}>
+                Create account
+              </Link>
+              <Link href="/pricing" className={SECONDARY}>
+                See pricing
+              </Link>
+            </div>
           </div>
         </div>
       </section>

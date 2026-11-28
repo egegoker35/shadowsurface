@@ -81,7 +81,7 @@ export default function ChangesPage() {
         <button onClick={() => window.history.back()} className="rounded-md border border-lineStrong bg-panel px-4 py-2 text-sm font-semibold text-body transition-colors hover:border-brandLight/60 hover:text-heading">
           Back
         </button>
-        <button onClick={() => window.print()} className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#09090B] transition hover:bg-[#E4E4E7]">
+        <button onClick={() => window.print()} className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-[#04140C] transition hover:bg-[#3EE0A6]">
           Download PDF
         </button>
       </div>
@@ -119,15 +119,15 @@ export default function ChangesPage() {
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              <Card label="New assets" value={s.newAssets} tone={s.newAssets > 0 ? 'text-sev-high' : 'text-sev-low'} />
-              <Card label="New findings" value={s.newFindings} tone={s.newFindings > 0 ? 'text-sev-critical' : 'text-sev-low'} />
-              <Card label="Resolved findings" value={s.resolvedFindings} tone="text-sev-low" />
-              <Card label="New CVEs" value={s.newCves} tone={s.newCves > 0 ? 'text-sev-high' : 'text-sev-low'} />
+              <Card label="New assets" value={s.newAssets} tone={s.newAssets > 0 ? 'text-sev-high' : 'text-brand'} />
+              <Card label="New findings" value={s.newFindings} tone={s.newFindings > 0 ? 'text-sev-critical' : 'text-brand'} />
+              <Card label="Resolved findings" value={s.resolvedFindings} tone="text-brand" />
+              <Card label="New CVEs" value={s.newCves} tone={s.newCves > 0 ? 'text-sev-high' : 'text-brand'} />
             </div>
 
             <div className="border border-line rounded-xl p-5 mb-8">
               <div className="text-[11px] font-bold uppercase tracking-wider text-muted">Asset risk change</div>
-              <div className={`text-2xl font-extrabold mt-1 ${riskDelta > 0 ? 'text-sev-critical' : riskDelta < 0 ? 'text-sev-low' : 'text-heading'}`}>
+              <div className={`text-2xl font-extrabold mt-1 ${riskDelta > 0 ? 'text-sev-critical' : riskDelta < 0 ? 'text-brand' : 'text-heading'}`}>
                 {riskDelta > 0 ? `+${riskDelta}` : riskDelta} <span className="text-sm font-semibold text-muted">points on average</span>
               </div>
               <p className="text-xs text-muted mt-1">

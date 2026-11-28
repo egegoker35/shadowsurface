@@ -3,7 +3,7 @@
 const STATUS_STYLES: Record<string, string> = {
   new: 'bg-warn/10 text-warn border-warn/35',
   pending: 'bg-warn/10 text-warn border-warn/35',
-  approved: 'bg-sev-low/10 text-sev-low border-sev-low/35',
+  approved: 'bg-brand/10 text-brand border-brand/35',
   rejected: 'bg-sev-critical/10 text-sev-critical border-sev-critical/35',
 };
 
@@ -67,7 +67,7 @@ export default function PaymentRequests({ leads, onRefresh }: { leads: any[]; on
               <tr key={l.id} className="border-b border-line hover:bg-panelAlt/30 transition-colors">
                 <td className="px-7 py-4">
                   <div className="font-semibold text-heading">{l.name || l.email}</div>
-                  <div className="text-sev-low text-xs mt-0.5">{l.email}</div>
+                  <div className="text-brand text-xs mt-0.5">{l.email}</div>
                 </td>
                 <td className="px-7 py-4">
                   <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize border ${PLAN_STYLES[l.plan] || PLAN_STYLES.starter}`}>{l.plan}</span>
@@ -78,7 +78,7 @@ export default function PaymentRequests({ leads, onRefresh }: { leads: any[]; on
                 <td className="px-7 py-4 text-muted text-xs">{new Date(l.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</td>
                 <td className="px-7 py-4">
                   <div className="flex gap-1.5 justify-end">
-                    <button onClick={() => approve(l)} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sev-low/10 hover:bg-brand/25 border border-sev-low/35 text-sev-low text-[11px] font-bold transition-colors">
+                    <button onClick={() => approve(l)} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-brand/10 hover:bg-brand/25 border border-brand/35 text-brand text-[11px] font-bold transition-colors">
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
                       Approve
                     </button>

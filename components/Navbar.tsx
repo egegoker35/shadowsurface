@@ -184,7 +184,7 @@ export default function Navbar() {
               </Link>
               <Link
                 href="/register"
-                className="rounded-md bg-white px-3.5 py-2 text-[13px] font-medium text-[#09090B] transition-colors hover:bg-[#E6E6E9]"
+                className="rounded-md bg-brand px-3.5 py-2 text-[13px] font-medium text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
               >
                 Start scanning
               </Link>
@@ -249,7 +249,7 @@ export default function Navbar() {
               </Link>
               <Link
                 href="/register"
-                className="flex-1 rounded-md bg-white py-2.5 text-center text-[14px] font-medium text-[#09090B]"
+                className="flex-1 rounded-md bg-brand py-2.5 text-center text-[14px] font-medium text-[#04140C]"
               >
                 Start scanning
               </Link>

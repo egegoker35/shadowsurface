@@ -90,7 +90,7 @@ export default function Sidebar({ active, onChange }: { active: string; onChange
                   : 'text-muted hover:text-heading hover:bg-panelAlt/60'
               }`}
             >
-              {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-full bg-brand shadow-[0_0_12px_rgba(99,91,255,0.45)]" />}
+              {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-full bg-brand shadow-[0_0_12px_rgba(52,211,153,0.45)]" />}
               <span className={isActive ? 'text-brandLight' : 'text-muted group-hover:text-body'}>{tab.icon}</span>
               {tab.label}
             </button>

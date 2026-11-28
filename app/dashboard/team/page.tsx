@@ -62,9 +62,9 @@ export default function TeamPage() {
             <form onSubmit={invite} className="space-y-3">
               <div>
                 <label className="block text-xs text-subtle mb-1.5">Email Address</label>
-                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="colleague@company.com" required className="w-full px-3 py-2 rounded-lg bg-canvas border border-line text-heading text-sm focus:outline-none focus:ring-2 focus:ring-sev-low/35" />
+                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="colleague@company.com" required className="w-full px-3 py-2 rounded-lg bg-canvas border border-line text-heading text-sm focus:outline-none focus:ring-2 focus:ring-brand/35" />
               </div>
-              <button type="submit" disabled={sending} className="w-full py-2.5 rounded-lg bg-white hover:bg-[#E4E4E7] disabled:opacity-50 text-[#09090B] font-semibold text-sm transition-colors">
+              <button type="submit" disabled={sending} className="w-full py-2.5 rounded-lg bg-brand hover:bg-[#3EE0A6] disabled:opacity-50 text-[#04140C] font-semibold text-sm transition-colors">
                 {sending ? 'Creating...' : 'Create Invite Link'}
               </button>
             </form>
@@ -95,7 +95,7 @@ export default function TeamPage() {
                         <div className="text-sm font-medium text-heading">{i.email}</div>
                         <div className="flex items-center gap-2 mt-0.5">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${i.role === 'admin' ? 'bg-brandLight/20 text-brandLight border border-brandLight/35' : 'bg-panelAlt text-subtle border border-line'}`}>{i.role}</span>
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${i.accepted ? 'bg-sev-low/10 text-sev-low border border-sev-low/35' : 'bg-warn/20 text-warn border border-warn/35'}`}>{i.accepted ? 'Accepted' : 'Pending'}</span>
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${i.accepted ? 'bg-brand/10 text-brand border border-brand/35' : 'bg-warn/20 text-warn border border-warn/35'}`}>{i.accepted ? 'Accepted' : 'Pending'}</span>
                           <span className="text-[10px] text-muted">Expires {new Date(i.expiresAt).toLocaleDateString()}</span>
                         </div>
                       </div>

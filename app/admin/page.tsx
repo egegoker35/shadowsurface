@@ -102,7 +102,7 @@ export default function AdminPage() {
           <h1 className="text-2xl font-bold text-sev-critical mb-2">Admin access error</h1>
           <p className="text-subtle mb-6 text-sm">{error}</p>
           <div className="flex gap-3 justify-center">
-            <button onClick={fetchData} className="px-6 py-2.5 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold transition-colors">
+            <button onClick={fetchData} className="px-6 py-2.5 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold transition-colors">
               Retry
             </button>
             <button onClick={logout} className="px-6 py-2.5 rounded-lg bg-panelAlt border border-line text-heading font-semibold hover:bg-panelAlt transition-colors">
@@ -135,7 +135,7 @@ export default function AdminPage() {
               key={id}
               onClick={() => setTab(id)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                tab === id ? 'bg-brand/15 text-brandLight' : 'text-subtle hover:bg-white/5'
+                tab === id ? 'bg-brand/15 text-brandLight' : 'text-subtle hover:bg-brand/5'
               }`}
             >
               {label}

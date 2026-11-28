@@ -96,15 +96,15 @@ export default function DomainsPage() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="example.com"
                 required
-                className="w-full px-3 py-2 rounded-lg bg-canvas border border-line text-heading text-sm focus:outline-none focus:ring-2 focus:ring-sev-low/35"
+                className="w-full px-3 py-2 rounded-lg bg-canvas border border-line text-heading text-sm focus:outline-none focus:ring-2 focus:ring-brand/35"
               />
               <button type="submit" disabled={busy === 'add'}
-                className="w-full py-2.5 rounded-lg bg-white hover:bg-[#E4E4E7] disabled:opacity-50 text-[#09090B] font-semibold text-sm transition-colors">
+                className="w-full py-2.5 rounded-lg bg-brand hover:bg-[#3EE0A6] disabled:opacity-50 text-[#04140C] font-semibold text-sm transition-colors">
                 {busy === 'add' ? 'Adding...' : 'Add Domain'}
               </button>
             </form>
             {error && <p className="mt-3 text-xs text-sev-critical leading-relaxed">{error}</p>}
-            {notice && <p className="mt-3 text-xs text-sev-low leading-relaxed">{notice}</p>}
+            {notice && <p className="mt-3 text-xs text-brand leading-relaxed">{notice}</p>}
           </div>
         </div>
 
@@ -125,7 +125,7 @@ export default function DomainsPage() {
                         <span className="text-sm font-medium text-heading">{d.domain}</span>
                         <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase border ${
                           d.verified
-                            ? 'bg-sev-low/10 text-sev-low border-sev-low/35'
+                            ? 'bg-brand/10 text-brand border-brand/35'
                             : 'bg-warn/20 text-warn border-warn/35'
                         }`}>
                           {d.verified ? 'Verified' : 'Pending'}
@@ -134,7 +134,7 @@ export default function DomainsPage() {
                       <div className="flex items-center gap-2">
                         {!d.verified && (
                           <button onClick={() => verify(d.id)} disabled={busy === d.id}
-                            className="px-3 py-1.5 rounded-lg bg-sev-low/10 hover:bg-sev-low/20 border border-sev-low/35 text-xs text-sev-low transition-colors disabled:opacity-50">
+                            className="px-3 py-1.5 rounded-lg bg-brand/10 hover:bg-brand/20 border border-brand/35 text-xs text-brand transition-colors disabled:opacity-50">
                             {busy === d.id ? 'Checking DNS...' : 'Verify'}
                           </button>
                         )}
@@ -153,8 +153,8 @@ export default function DomainsPage() {
                       <div className="flex items-center justify-between gap-3 mt-1.5">
                         <span className="text-subtle">TXT value</span>
                         <span className="flex items-center gap-2 min-w-0">
-                          <code className="text-sev-low font-mono break-all">{d.token}</code>
-                          <button onClick={() => copy(d.token)} className="text-sev-low hover:text-sev-low shrink-0">Copy</button>
+                          <code className="text-brand font-mono break-all">{d.token}</code>
+                          <button onClick={() => copy(d.token)} className="text-brand hover:text-brand shrink-0">Copy</button>
                         </span>
                       </div>
                       {d.verifiedAt && (

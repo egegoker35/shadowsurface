@@ -104,7 +104,7 @@ const PLAN_ACCENT: Record<string, { bar: string; name: string; check: string; ca
     name: 'text-brandLight',
     check: 'text-brandLight',
     card: 'border-brand/50 ring-1 ring-brand/15 hover:border-brand/70',
-    cta: 'bg-white hover:bg-[#E4E4E7] text-[#09090B]',
+    cta: 'bg-brand hover:bg-[#3EE0A6] text-[#04140C]',
   },
   enterprise: {
     bar: 'bg-warn',
@@ -330,7 +330,7 @@ export default function PricingPage() {
                     <label className="block text-sm text-muted mb-1">Company</label>
                     <input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" placeholder="Acme Inc" />
                   </div>
-                  <button type="submit" disabled={formSubmitting} className="w-full rounded-[3px] bg-white py-3 font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:opacity-50">
+                  <button type="submit" disabled={formSubmitting} className="w-full rounded-[3px] bg-brand py-3 font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6] disabled:opacity-50">
                     {formSubmitting ? 'Processing...' : USDT_ADDRESS_FORMAT_OK ? 'Continue to Payment' : 'Continue'}
                   </button>
                 </form>
@@ -387,7 +387,7 @@ export default function PricingPage() {
                 {USDT_ADDRESS_FORMAT_OK ? (
                   <button
                     onClick={() => setStep('verify')}
-                    className="mt-4 w-full rounded-[3px] bg-white py-3 font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
+                    className="mt-4 w-full rounded-[3px] bg-brand py-3 font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
                   >
                     I Have Paid — Verify Now
                   </button>
@@ -398,7 +398,7 @@ export default function PricingPage() {
                     )}&body=${encodeURIComponent(
                       `Name: ${form.name}\nCompany: ${form.company || '-'}\nEmail: ${form.email}\nPlan: ${selectedPlan.name}\n\nPlease activate this plan.`
                     )}`}
-                    className="mt-4 block w-full rounded-[3px] bg-white py-3 text-center font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
+                    className="mt-4 block w-full rounded-[3px] bg-brand py-3 text-center font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
                   >
                     Email to activate this plan
                   </a>
@@ -421,7 +421,7 @@ export default function PricingPage() {
                     <label className="block text-sm text-muted mb-1">Transaction Hash (TxID) *</label>
                     <input value={txHash} onChange={(e) => setTxHash(e.target.value)} required placeholder="abcd1234..." className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading font-mono text-sm" />
                   </div>
-                  <button type="submit" disabled={verifyLoading} className="w-full py-3 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold disabled:opacity-50 transition-colors">
+                  <button type="submit" disabled={verifyLoading} className="w-full py-3 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold disabled:opacity-50 transition-colors">
                     {verifyLoading ? 'Verifying...' : 'Verify & Activate'}
                   </button>
                   <button type="button" onClick={() => setStep('payment')} className="w-full py-2 text-muted text-sm hover:text-heading transition-colors">
@@ -448,7 +448,7 @@ export default function PricingPage() {
                     <p className="text-[11px] text-subtle mt-2">Sign in with this password and change it in Settings. It is shown only once.</p>
                   </div>
                 )}
-                <a href="/login" className="mt-6 inline-block px-6 py-2.5 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold">Go to Dashboard</a>
+                <a href="/login" className="mt-6 inline-block px-6 py-2.5 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold">Go to Dashboard</a>
               </div>
             )}
           </div>

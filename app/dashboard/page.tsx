@@ -102,7 +102,7 @@ export default function DashboardPage() {
         </span>
       </div>
       {paymentMsg && (
-        <div className={`mb-6 px-4 py-3 rounded-lg text-sm ${paymentMsg.includes('successful') ? 'bg-sev-low/20 border border-sev-low/35 text-sev-low' : 'bg-sev-critical/10 border border-sev-critical/35 text-sev-critical'}`}>
+        <div className={`mb-6 px-4 py-3 rounded-lg text-sm ${paymentMsg.includes('successful') ? 'bg-brand/20 border border-brand/35 text-brand' : 'bg-sev-critical/10 border border-sev-critical/35 text-sev-critical'}`}>
           {paymentMsg}
         </div>
       )}
@@ -142,7 +142,7 @@ export default function DashboardPage() {
             </div>
             <h3 className="text-lg font-semibold text-heading mb-2">Upgrade to Start Scanning</h3>
             <p className="text-sm text-subtle mb-4 max-w-md mx-auto">Your account is on the Free plan. Upgrade to a paid plan to unlock automated attack surface scanning.</p>
-            <a href="/pricing" className="inline-block rounded-md bg-white px-6 py-2.5 font-semibold text-[#09090B] transition hover:bg-[#E4E4E7]">View pricing</a>
+            <a href="/pricing" className="inline-block rounded-md bg-brand px-6 py-2.5 font-semibold text-[#04140C] transition hover:bg-[#3EE0A6]">View pricing</a>
           </div>
         ) : (
           <form onSubmit={startScan} className="flex flex-col gap-4">
@@ -155,7 +155,7 @@ export default function DashboardPage() {
                   </option>
                 ))}
               </select>
-              <button type="submit" disabled={loading} className="whitespace-nowrap rounded-md bg-white px-5 py-2.5 font-semibold text-[#09090B] transition hover:bg-[#E4E4E7] disabled:opacity-50">{loading ? 'Starting...' : 'Start scan'}</button>
+              <button type="submit" disabled={loading} className="whitespace-nowrap rounded-md bg-brand px-5 py-2.5 font-semibold text-[#04140C] transition hover:bg-[#3EE0A6] disabled:opacity-50">{loading ? 'Starting...' : 'Start scan'}</button>
             </div>
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
               {canBulk && (
@@ -215,7 +215,7 @@ export default function DashboardPage() {
                       <span
                         className={`inline-block rounded-[3px] border px-1.5 py-0.5 text-[10.5px] font-semibold uppercase leading-tight ${
                           s.status === 'completed'
-                            ? 'border-sev-low/35 bg-sev-low/10 text-sev-low'
+                            ? 'border-brand/35 bg-brand/10 text-brand'
                             : s.status === 'failed'
                               ? 'border-sev-critical/35 bg-sev-critical/10 text-sev-critical'
                               : s.status === 'cancelled'

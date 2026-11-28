@@ -45,7 +45,7 @@ function ResetForm() {
           </div>
           <h1 className="text-xl font-bold text-brandLight">Password Updated!</h1>
           <p className="text-muted text-sm mt-1">Your password has been successfully reset.</p>
-          <Link href="/login" className="mt-4 inline-block px-5 py-2.5 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold text-sm">Sign In</Link>
+          <Link href="/login" className="mt-4 inline-block px-5 py-2.5 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold text-sm">Sign In</Link>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
@@ -65,7 +65,7 @@ function ResetForm() {
             <label className="block text-sm text-muted mb-1">Confirm Password</label>
             <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repeat password" required className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" />
           </div>
-          <button type="submit" disabled={loading} className="w-full py-3 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold disabled:opacity-50 transition-colors">
+          <button type="submit" disabled={loading} className="w-full py-3 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold disabled:opacity-50 transition-colors">
             {loading ? 'Updating...' : 'Reset Password'}
           </button>
         </form>

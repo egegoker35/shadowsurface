@@ -58,7 +58,7 @@ export default function RegisterPage() {
                 <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className="w-full border border-lineStrong bg-canvas px-3 py-2.5 text-sm text-heading focus:border-brand/60 focus:outline-none" />
                 <p className="mt-1.5 text-[11px] text-subtle">At least 8 characters.</p>
               </div>
-              <button type="submit" disabled={loading} className="w-full bg-white py-2.5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:opacity-50">
+              <button type="submit" disabled={loading} className="w-full bg-brand py-2.5 text-sm font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6] disabled:opacity-50">
                 {loading ? 'Creating...' : 'Create account'}
               </button>
             </form>

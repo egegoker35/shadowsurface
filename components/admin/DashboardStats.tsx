@@ -146,7 +146,7 @@ function SystemChecks({ config }: { config?: any }) {
         {rows.map((row) => (
           <li key={row.label} className="flex items-start gap-3 text-xs">
             <span
-              className={`mt-1 h-2 w-2 shrink-0 rounded-full ${row.ok ? 'bg-sev-low' : 'bg-warn'}`}
+              className={`mt-1 h-2 w-2 shrink-0 rounded-full ${row.ok ? 'bg-brand' : 'bg-warn'}`}
             />
             <span className="min-w-0">
               <span className="text-heading font-semibold">{row.label}</span>

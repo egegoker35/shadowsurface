@@ -3,10 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #09090b;
-  --heading: #fafafa;
-  --body: #b6b6c0;
-  --line: #232329;
+  --canvas: #080a09;
+  --heading: #f6faf6;
+  --body: #bac4bb;
+  --line: #1f2721;
   color-scheme: dark;
 }
 
@@ -39,24 +39,46 @@ p {
 }
 
 ::selection {
-  background: rgba(169, 163, 255, 0.28);
+  background: rgba(52, 211, 153, 0.28);
   color: var(--heading);
 }
 
 :focus-visible {
-  outline: 2px solid rgba(169, 163, 255, 0.7);
+  outline: 2px solid rgba(110, 231, 183, 0.7);
   outline-offset: 2px;
 }
 
-/* The only atmospheric layer on the site: a wide, very low-contrast light at the top of the hero.
-   No grid, no glow blobs — at 4% opacity it reads as a lit surface rather than decoration. */
+/* A wide, low green wash at the top of the hero. One atmospheric layer, nothing else. */
 .ss-light {
-  background: radial-gradient(60% 42% at 50% 0%, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 100%);
+  background:
+    radial-gradient(58% 46% at 50% 0%, rgba(52, 211, 153, 0.13) 0%, rgba(52, 211, 153, 0) 100%),
+    radial-gradient(40% 30% at 82% 8%, rgba(110, 231, 183, 0.06) 0%, rgba(110, 231, 183, 0) 100%);
+}
+
+/* Dashed edges on the surface map drift slowly, so the diagram reads as a live graph rather than
+   a picture. Motion is removed entirely for anyone who asks for reduced motion. */
+.ss-flow path {
+  animation: ss-dash 3.2s linear infinite;
+}
+
+@keyframes ss-dash {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-flow path {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 /* A hairline that fades at both ends, used under section headings. */
 .ss-rule {
-  background: linear-gradient(to right, transparent, #35353d 18%, #35353d 82%, transparent);
+  background: linear-gradient(to right, transparent, #2e3830 18%, #2e3830 82%, transparent);
 }
 
 .no-scrollbar {
@@ -72,7 +94,7 @@ p {
 .report-doc h2,
 .report-doc h3,
 .report-doc h4 {
-  color: #fafafa;
+  color: #f6faf6;
 }
 
 /* Numbers in tables and KPI rows should not shift width between renders. */
@@ -82,7 +104,7 @@ p {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #35353d transparent;
+  scrollbar-color: #2e3830 transparent;
 }
 *::-webkit-scrollbar {
   width: 10px;
@@ -92,13 +114,13 @@ p {
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background-color: #2b2b33;
+  background-color: #26302a;
   border: 3px solid transparent;
   border-radius: 999px;
   background-clip: content-box;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #3d3d47;
+  background-color: #354237;
 }
 
 /* Both the full report and the change report are handed to customers as PDF. Anything marked
@@ -165,12 +187,12 @@ p {
     color: #7a5c07 !important;
   }
   .report-doc .text-sev-low {
-    color: #0d6047 !important;
+    color: #1c4a86 !important;
   }
   .report-doc .text-info {
     color: #1c4a86 !important;
   }
   .report-doc .text-brandLight {
-    color: #4338ca !important;
+    color: #067a55 !important;
   }
 }

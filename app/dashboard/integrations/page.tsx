@@ -51,7 +51,7 @@ export default function IntegrationsPage() {
             <input value={whUrl} onChange={(e) => setWhUrl(e.target.value)} placeholder="https://example.com/hooks/shadowsurface" required className="px-3 py-2 rounded-lg bg-canvas border border-line text-heading" />
             <input value={whEvents} onChange={(e) => setWhEvents(e.target.value)} placeholder="scan.completed,scan.failed" className="px-3 py-2 rounded-lg bg-canvas border border-line text-heading" />
             <input value={whSecret} onChange={(e) => setWhSecret(e.target.value)} placeholder="Signing secret (optional)" className="px-3 py-2 rounded-lg bg-canvas border border-line text-heading" />
-            <button type="submit" className="px-4 py-2 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold">Add Webhook</button>
+            <button type="submit" className="px-4 py-2 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold">Add Webhook</button>
           </form>
           {webhooks.map((w) => (
             <div key={w.id} className="flex items-start justify-between gap-3 py-2 border-b border-line">
@@ -85,9 +85,9 @@ export default function IntegrationsPage() {
           <h2 className="text-lg font-semibold mb-4">API Keys</h2>
           <form onSubmit={createApiKey} className="flex gap-3 mb-4">
             <input value={keyName} onChange={(e) => setKeyName(e.target.value)} placeholder="Key name" required className="flex-1 px-3 py-2 rounded-lg bg-canvas border border-line text-heading" />
-            <button type="submit" className="px-4 py-2 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold">Generate</button>
+            <button type="submit" className="px-4 py-2 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold">Generate</button>
           </form>
-          {createdKey && <div className="mb-4 p-3 bg-sev-low/20 border border-sev-low/35 rounded-lg text-sev-low text-sm break-all">Key: <strong>{createdKey}</strong> (Copy now - shown once)</div>}
+          {createdKey && <div className="mb-4 p-3 bg-brand/20 border border-brand/35 rounded-lg text-brand text-sm break-all">Key: <strong>{createdKey}</strong> (Copy now - shown once)</div>}
           {apiKeys.map((k) => (
             <div key={k.id} className="flex items-center justify-between py-2 border-b border-line">
               <div>

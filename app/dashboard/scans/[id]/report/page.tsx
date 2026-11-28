@@ -43,7 +43,7 @@ export default function ScanReportPage() {
 
   const gradeColor = (grade?: string) => {
     if (!grade) return 'bg-panelAlt text-muted';
-    if (['A+','A'].includes(grade)) return 'bg-sev-low/12 text-sev-low';
+    if (['A+','A'].includes(grade)) return 'bg-brand/12 text-brand';
     if (grade === 'B') return 'bg-info/12 text-info';
     if (grade === 'C') return 'bg-sev-medium/12 text-sev-medium';
     if (grade === 'D') return 'bg-sev-high/12 text-sev-high';
@@ -55,7 +55,7 @@ export default function ScanReportPage() {
       <div className="no-print mx-auto flex max-w-5xl justify-end px-8 pt-6 md:px-12">
         <button
           onClick={printPDF}
-          className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#09090B] transition hover:bg-[#E4E4E7]"
+          className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-[#04140C] transition hover:bg-[#3EE0A6]"
         >
           Download PDF
         </button>
@@ -402,10 +402,10 @@ export default function ScanReportPage() {
               <div className="bg-panelAlt border border-line rounded-xl p-4">
                 <h3 className="text-xs font-bold uppercase text-muted mb-3">Email Security</h3>
                 <div className="space-y-2">
-                  <div className="flex justify-between text-sm"><span className="text-muted">SPF Policy</span><span className={`font-bold ${!dns.spfPolicy ? 'text-muted' : dns.spfPolicy === 'strict' ? 'text-sev-low' : dns.spfPolicy === 'softfail' ? 'text-sev-medium' : 'text-sev-critical'}`}>{dns.spfPolicy || 'Not determined'}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-muted">DMARC Policy</span><span className={`font-bold ${!dns.dmarcPolicy ? 'text-muted' : dns.dmarcPolicy === 'reject' ? 'text-sev-low' : dns.dmarcPolicy === 'quarantine' ? 'text-sev-medium' : 'text-sev-critical'}`}>{dns.dmarcPolicy || 'Not determined'}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-muted">SPF Policy</span><span className={`font-bold ${!dns.spfPolicy ? 'text-muted' : dns.spfPolicy === 'strict' ? 'text-brand' : dns.spfPolicy === 'softfail' ? 'text-sev-medium' : 'text-sev-critical'}`}>{dns.spfPolicy || 'Not determined'}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-muted">DMARC Policy</span><span className={`font-bold ${!dns.dmarcPolicy ? 'text-muted' : dns.dmarcPolicy === 'reject' ? 'text-brand' : dns.dmarcPolicy === 'quarantine' ? 'text-sev-medium' : 'text-sev-critical'}`}>{dns.dmarcPolicy || 'Not determined'}</span></div>
                   {/* DKIM selectors are provider-chosen: when none of the well-known selectors answer, the only honest value is "not determined". */}
-                  <div className="flex justify-between text-sm"><span className="text-muted">DKIM</span><span className={`font-bold ${dns.dkimPresent === true ? 'text-sev-low' : 'text-muted'}`}>{dns.dkimPresent === true ? 'Detected' : 'Not determined'}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-muted">DKIM</span><span className={`font-bold ${dns.dkimPresent === true ? 'text-brand' : 'text-muted'}`}>{dns.dkimPresent === true ? 'Detected' : 'Not determined'}</span></div>
                 </div>
               </div>
               <div className="bg-panelAlt border border-line rounded-xl p-4">

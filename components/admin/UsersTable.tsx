@@ -116,13 +116,13 @@ export default function UsersTable({
         </span>
       </div>
       {tempCred && (
-        <div className="mx-7 mt-5 rounded-lg border border-sev-low/35 bg-sev-low/10 px-4 py-3">
-          <div className="text-sm font-semibold text-sev-low">Temporary password for {tempCred.email}</div>
+        <div className="mx-7 mt-5 rounded-lg border border-brand/35 bg-brand/10 px-4 py-3">
+          <div className="text-sm font-semibold text-brand">Temporary password for {tempCred.email}</div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <code className="font-mono text-heading bg-canvas/70 border border-line px-2.5 py-1 rounded text-sm">{tempCred.password}</code>
             <button
               onClick={() => navigator.clipboard?.writeText(tempCred.password)}
-              className="text-[11px] font-bold text-sev-low hover:text-sev-low underline underline-offset-2"
+              className="text-[11px] font-bold text-brand hover:text-brand underline underline-offset-2"
             >
               Copy
             </button>
@@ -191,7 +191,7 @@ export default function UsersTable({
                     {state && <div className={`text-[10px] mt-1 ${state.tone}`}>{state.text}</div>}
                   </td>
                   <td className="px-7 py-4">
-                    <span className={`text-xs font-semibold ${u.verified ? 'text-sev-low' : 'text-muted'}`}>
+                    <span className={`text-xs font-semibold ${u.verified ? 'text-brand' : 'text-muted'}`}>
                       {u.verified ? 'Verified' : 'Unverified'}
                     </span>
                   </td>
@@ -207,7 +207,7 @@ export default function UsersTable({
                           title={`Set plan: ${p} (one billing period)`}
                           className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors capitalize ${
                             u.org?.plan === p
-                              ? 'bg-brand/25 text-sev-low border-sev-low/35'
+                              ? 'bg-brand/25 text-brand border-brand/35'
                               : 'bg-panelAlt/80 text-muted border-line hover:bg-panelAlt hover:text-body'
                           }`}
                         >
@@ -235,7 +235,7 @@ export default function UsersTable({
                           onClick={() => toggleOwnership(u.orgId, !u.org?.requireDomainVerification)}
                           className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
                             u.org?.requireDomainVerification
-                              ? 'border-sev-low/35 text-sev-low bg-sev-low/10'
+                              ? 'border-brand/35 text-brand bg-brand/10'
                               : 'border-line text-muted hover:text-body'
                           }`}
                           title="Only allow scans of domains this organization has verified with a DNS TXT record"

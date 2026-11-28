@@ -16,7 +16,7 @@ export default function ErrorBoundary({ error, reset }: { error: Error & { diges
         </p>
         <button
           onClick={reset}
-          className="px-6 py-3 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold"
+          className="px-6 py-3 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold"
         >
           Try Again
         </button>

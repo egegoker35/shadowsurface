@@ -24,7 +24,7 @@ export default function VerifyContent() {
         <>
           <h1 className="text-2xl font-bold text-brand mb-2">Verified!</h1>
           <p className="text-body mb-6">{message}</p>
-          <Link href="/dashboard" className="inline-block px-5 py-2.5 rounded-lg bg-white hover:bg-[#E4E4E7] text-[#09090B] font-semibold">Go to Dashboard</Link>
+          <Link href="/dashboard" className="inline-block px-5 py-2.5 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold">Go to Dashboard</Link>
         </>
       )}
       {status === 'error' && (

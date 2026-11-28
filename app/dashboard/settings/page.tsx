@@ -48,7 +48,7 @@ export default function SettingsPage() {
         <h2 className="text-lg font-semibold mb-4">Organization</h2>
         <div className="space-y-3 text-sm">
           <div className="flex justify-between border-b border-line pb-2"><span className="text-subtle">Name</span><span className="text-heading">{org?.name || '-'}</span></div>
-          <div className="flex justify-between border-b border-line pb-2"><span className="text-subtle">Plan</span><span className="px-2 py-0.5 rounded text-xs bg-sev-low/12 text-sev-low uppercase font-bold">{plan}</span></div>
+          <div className="flex justify-between border-b border-line pb-2"><span className="text-subtle">Plan</span><span className="px-2 py-0.5 rounded text-xs bg-brand/12 text-brand uppercase font-bold">{plan}</span></div>
           {endedOn && (
             <div className="flex justify-between border-b border-line pb-2"><span className="text-subtle">Billing period ends</span><span className={lapsed ? 'text-sev-critical' : 'text-heading'}>{endedOn.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span></div>
           )}

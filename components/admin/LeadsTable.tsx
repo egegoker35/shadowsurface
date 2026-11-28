@@ -5,7 +5,7 @@ import Pagination from './Pagination';
 const STATUS_STYLES: Record<string, string> = {
   new: 'bg-warn/10 text-warn border-warn/35',
   pending: 'bg-warn/10 text-warn border-warn/35',
-  approved: 'bg-sev-low/10 text-sev-low border-sev-low/35',
+  approved: 'bg-brand/10 text-brand border-brand/35',
   rejected: 'bg-sev-critical/10 text-sev-critical border-sev-critical/35',
 };
 
@@ -89,11 +89,11 @@ export default function LeadsTable({
         </span>
       </div>
       {tempCred && (
-        <div className="mx-7 mt-5 rounded-lg border border-sev-low/35 bg-sev-low/10 px-4 py-3">
-          <div className="text-sm font-semibold text-sev-low">Account created for {tempCred.email}</div>
+        <div className="mx-7 mt-5 rounded-lg border border-brand/35 bg-brand/10 px-4 py-3">
+          <div className="text-sm font-semibold text-brand">Account created for {tempCred.email}</div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <code className="font-mono text-heading bg-canvas/70 border border-line px-2.5 py-1 rounded text-sm">{tempCred.password}</code>
-            <button onClick={() => navigator.clipboard?.writeText(tempCred.password)} className="text-[11px] font-bold text-sev-low hover:text-sev-low underline underline-offset-2">
+            <button onClick={() => navigator.clipboard?.writeText(tempCred.password)} className="text-[11px] font-bold text-brand hover:text-brand underline underline-offset-2">
               Copy
             </button>
             <button onClick={() => setTempCred(null)} className="text-[11px] text-subtle hover:text-heading underline underline-offset-2">
@@ -129,7 +129,7 @@ export default function LeadsTable({
               <tr key={l.id} className="border-b border-line hover:bg-panelAlt/30 transition-colors">
                 <td className="px-7 py-4">
                   <div className="font-semibold text-heading">{l.name || l.email}</div>
-                  <div className="text-sev-low text-xs mt-0.5">{l.email}</div>
+                  <div className="text-brand text-xs mt-0.5">{l.email}</div>
                   {l.message && <div className="text-[11px] text-muted mt-1 max-w-xs truncate">{l.message}</div>}
                 </td>
                 <td className="px-7 py-4">
@@ -150,7 +150,7 @@ export default function LeadsTable({
                     <button
                       onClick={() => approve(l)}
                       disabled={l.status === 'approved'}
-                      className="px-3.5 py-1.5 rounded-lg bg-sev-low/10 hover:bg-brand/25 disabled:opacity-40 disabled:cursor-not-allowed border border-sev-low/35 text-sev-low text-[11px] font-bold transition-colors"
+                      className="px-3.5 py-1.5 rounded-lg bg-brand/10 hover:bg-brand/25 disabled:opacity-40 disabled:cursor-not-allowed border border-brand/35 text-brand text-[11px] font-bold transition-colors"
                     >
                       {l.status === 'approved' ? 'Approved' : 'Approve'}
                     </button>

@@ -4,7 +4,7 @@ import ScanDetailModal from './ScanDetailModal';
 import Pagination from './Pagination';
 
 const STATUS_STYLES: Record<string, string> = {
-  completed: 'bg-sev-low/10 text-sev-low border-sev-low/35',
+  completed: 'bg-brand/10 text-brand border-brand/35',
   running: 'bg-info/10 text-info border-info/35',
   pending: 'bg-warn/10 text-warn border-warn/35',
   failed: 'bg-sev-critical/10 text-sev-critical border-sev-critical/35',
@@ -111,7 +111,7 @@ export default function ScansTable({
               return (
                 <tr key={s.id} className="border-b border-line hover:bg-panelAlt/30 transition-colors">
                   <td className="px-7 py-4">
-                    <button onClick={() => openScan(s)} className="font-semibold text-heading hover:text-sev-low transition-colors text-left">
+                    <button onClick={() => openScan(s)} className="font-semibold text-heading hover:text-brand transition-colors text-left">
                       {s.target}
                     </button>
                     <div className="text-[11px] text-muted mt-0.5">

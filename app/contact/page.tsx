@@ -91,7 +91,7 @@ export default function ContactPage() {
                   </Link>
                   <Link
                     href="/register"
-                    className="bg-white px-4 py-2 text-[12.5px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
+                    className="bg-brand px-4 py-2 text-[12.5px] font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
                   >
                     Create account
                   </Link>

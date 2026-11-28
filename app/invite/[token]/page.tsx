@@ -135,7 +135,7 @@ export default function InviteAcceptPage() {
                 <button
                   type="submit"
                   disabled={state === 'submitting'}
-                  className="w-full px-5 py-2.5 rounded-md bg-white hover:bg-[#E4E4E7] text-[#09090B] text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full px-5 py-2.5 rounded-md bg-brand hover:bg-[#3EE0A6] text-[#04140C] text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {state === 'submitting' ? 'Creating account…' : 'Accept invitation'}
                 </button>

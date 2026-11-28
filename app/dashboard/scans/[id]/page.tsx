@@ -16,7 +16,7 @@ const SeverityBadge = ({ severity }: { severity: string }) => {
 const RiskBadge = ({ score }: { score: number }) => {
   if (score >= 70) return <span className="px-2 py-1 rounded-md text-xs font-bold bg-sev-critical/20 text-sev-critical border border-sev-critical/35">{score}</span>;
   if (score >= 40) return <span className="px-2 py-1 rounded-md text-xs font-bold bg-sev-high/20 text-sev-high border border-sev-high/35">{score}</span>;
-  return <span className="px-2 py-1 rounded-md text-xs font-bold bg-sev-low/10 text-sev-low border border-sev-low/35">{score}</span>;
+  return <span className="px-2 py-1 rounded-md text-xs font-bold bg-brand/10 text-brand border border-brand/35">{score}</span>;
 };
 
 export default function ScanDetailPage() {
@@ -87,7 +87,7 @@ export default function ScanDetailPage() {
         <div>
           <div className="flex items-center gap-3 mb-2">
             <h1 className="text-3xl font-bold">Security Assessment Report</h1>
-            <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${exec.overallRisk === 'CRITICAL' ? 'bg-sev-critical/20 text-sev-critical border border-sev-critical/35' : exec.overallRisk === 'HIGH' ? 'bg-sev-high/20 text-sev-high border border-sev-high/35' : exec.overallRisk === 'MEDIUM' ? 'bg-sev-medium/20 text-sev-medium border border-sev-medium/35' : exec.overallRisk === 'INCONCLUSIVE' ? 'bg-panelAlt/60 text-body border border-lineStrong' : 'bg-sev-low/20 text-sev-low border border-sev-low/35'}`}>
+            <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${exec.overallRisk === 'CRITICAL' ? 'bg-sev-critical/20 text-sev-critical border border-sev-critical/35' : exec.overallRisk === 'HIGH' ? 'bg-sev-high/20 text-sev-high border border-sev-high/35' : exec.overallRisk === 'MEDIUM' ? 'bg-sev-medium/20 text-sev-medium border border-sev-medium/35' : exec.overallRisk === 'INCONCLUSIVE' ? 'bg-panelAlt/60 text-body border border-lineStrong' : 'bg-brand/20 text-brand border border-brand/35'}`}>
               {exec.overallRisk || 'UNKNOWN'} RISK
             </span>
           </div>
@@ -98,7 +98,7 @@ export default function ScanDetailPage() {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
             Export JSON
           </button>
-          <button onClick={openReport} className="px-4 py-2 rounded-lg bg-sev-low/10 hover:bg-sev-low/20 border border-sev-low/35 text-sev-low text-sm font-medium transition-colors flex items-center gap-2">
+          <button onClick={openReport} className="px-4 py-2 rounded-lg bg-brand/10 hover:bg-brand/20 border border-brand/35 text-brand text-sm font-medium transition-colors flex items-center gap-2">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
             View Report
           </button>
@@ -178,13 +178,13 @@ export default function ScanDetailPage() {
       {exec.recommendations?.length > 0 && (
         <div className="bg-panel border border-line rounded-xl p-6 mb-8">
           <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <svg className="w-5 h-5 text-sev-low" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <svg className="w-5 h-5 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             Recommendations
           </h2>
           <div className="grid md:grid-cols-2 gap-3">
             {exec.recommendations.map((r: string, i: number) => (
               <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-canvas/50 border border-line">
-                <div className="w-6 h-6 rounded-full bg-sev-low/10 text-sev-low flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">{i + 1}</div>
+                <div className="w-6 h-6 rounded-full bg-brand/10 text-brand flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">{i + 1}</div>
                 <p className="text-sm text-body">{r}</p>
               </div>
             ))}
@@ -270,7 +270,7 @@ export default function ScanDetailPage() {
                     <td className="py-3 text-subtle text-xs">{a.sslInfo.validTo ? new Date(a.sslInfo.validTo).toLocaleDateString() : '-'}</td>
                     <td className="py-3">
                       {a.sslInfo.daysRemaining !== undefined ? (
-                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${a.sslInfo.daysRemaining < 7 ? 'bg-sev-critical/20 text-sev-critical' : a.sslInfo.daysRemaining < 30 ? 'bg-sev-high/20 text-sev-high' : 'bg-sev-low/10 text-sev-low'}`}>
+                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${a.sslInfo.daysRemaining < 7 ? 'bg-sev-critical/20 text-sev-critical' : a.sslInfo.daysRemaining < 30 ? 'bg-sev-high/20 text-sev-high' : 'bg-brand/10 text-brand'}`}>
                           {a.sslInfo.daysRemaining} days
                         </span>
                       ) : '-'}
@@ -312,7 +312,7 @@ export default function ScanDetailPage() {
                         {c.permissions?.map((p: string) => <span key={p} className="px-1.5 py-0.5 rounded bg-panelAlt text-subtle text-xs">{p}</span>)}
                       </div>
                     </td>
-                    <td className="py-3"><a href={c.url} target="_blank" rel="noreferrer" className="text-sev-low hover:text-sev-low text-xs truncate max-w-[200px] inline-block">{c.url}</a></td>
+                    <td className="py-3"><a href={c.url} target="_blank" rel="noreferrer" className="text-brand hover:text-brand text-xs truncate max-w-[200px] inline-block">{c.url}</a></td>
                   </tr>
                 ))}
               </tbody>
@@ -326,7 +326,7 @@ export default function ScanDetailPage() {
           {scan.status === 'running' || scan.status === 'pending' ? (
             <>
               <div className="w-16 h-16 bg-panelAlt rounded-full flex items-center justify-center mx-auto mb-4">
-                <div className="w-8 h-8 border-2 border-sev-low/35 border-t-transparent rounded-full animate-spin" />
+                <div className="w-8 h-8 border-2 border-brand/35 border-t-transparent rounded-full animate-spin" />
               </div>
               <h3 className="text-lg font-semibold text-body">Scan In Progress</h3>
               <p className="text-muted mt-1">Scanning is still running. Assets will appear here as they are discovered. This page updates automatically.</p>
