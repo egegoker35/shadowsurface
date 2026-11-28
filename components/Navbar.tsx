@@ -12,13 +12,18 @@ const LINKS = [
 
 const MENU = [
   { href: '/dashboard/settings', label: 'Settings' },
-  { href: '/dashboard/scheduled-scans', label: 'Scheduled Scans' },
+  { href: '/dashboard/scheduled-scans', label: 'Scheduled scans' },
   { href: '/dashboard/integrations', label: 'Integrations' },
   { href: '/dashboard/domains', label: 'Domains' },
   { href: '/dashboard/team', label: 'Team' },
 ];
 
-export default function Navbar() {
+/**
+ * `variant="dark"` is used inside the authenticated app, where the surrounding shell is dark.
+ * Public pages default to the light paper surface.
+ */
+export default function Navbar({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
+  const dark = variant === 'dark';
   const [token, setToken] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -28,7 +33,7 @@ export default function Navbar() {
 
   useEffect(() => {
     setToken(localStorage.getItem('ss_token'));
-    const handleScroll = () => setScrolled(window.scrollY > 12);
+    const handleScroll = () => setScrolled(window.scrollY > 8);
     handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
@@ -49,24 +54,33 @@ export default function Navbar() {
 
   const logout = () => { localStorage.removeItem('ss_token'); window.location.href = '/'; };
 
+  const shell = dark
+    ? scrolled || mobileOpen
+      ? 'border-b border-cream/10 bg-ink/90 backdrop-blur-md'
+      : 'border-b border-transparent'
+    : scrolled || mobileOpen
+      ? 'border-b border-line bg-canvas/85 backdrop-blur-md'
+      : 'border-b border-transparent';
+
+  const wordmark = dark ? 'text-cream' : 'text-heading';
+  const wordmarkTail = dark ? 'text-cream/55' : 'text-subtle';
+  const linkBase = dark ? 'text-dim hover:text-cream' : 'text-body hover:text-heading';
+  const linkActive = dark ? 'text-jadeLight' : 'text-brand';
+  const markMain = dark ? 'bg-jade' : 'bg-brand';
+  const markSoft = dark ? 'bg-jade/30' : 'bg-brand/25';
+
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
-        scrolled || mobileOpen
-          ? 'border-b border-cream/10 bg-ink/90 backdrop-blur-md'
-          : 'border-b border-transparent'
-      }`}
-    >
-      <nav className="mx-auto flex h-16 max-w-[1180px] items-center justify-between px-6">
-        <Link href="/" className="flex items-center gap-2" aria-label="ShadowSurface home">
+    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${shell}`}>
+      <nav className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-6">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="ShadowSurface home">
           <span aria-hidden className="grid h-[15px] w-[15px] grid-cols-2 gap-[3px]">
-            <span className="bg-jade" />
-            <span className="bg-jade/30" />
-            <span className="bg-jade/30" />
-            <span className="bg-jade" />
+            <span className={markMain} />
+            <span className={markSoft} />
+            <span className={markSoft} />
+            <span className={markMain} />
           </span>
-          <span className="text-[14px] font-semibold tracking-[-0.01em] text-cream">
-            Shadow<span className="text-jadeLight/70">Surface</span>
+          <span className={`text-[14.5px] font-semibold tracking-[-0.01em] ${wordmark}`}>
+            Shadow<span className={wordmarkTail}>Surface</span>
           </span>
         </Link>
 
@@ -77,9 +91,7 @@ export default function Navbar() {
               <Link
                 key={l.href}
                 href={l.href}
-                className={`text-[13px] transition-colors ${
-                  active ? 'text-jadeLight' : 'text-dim hover:text-cream'
-                }`}
+                className={`text-[13.5px] transition-colors ${active ? linkActive : linkBase}`}
               >
                 {l.label}
               </Link>
@@ -90,20 +102,31 @@ export default function Navbar() {
         <div className="hidden items-center gap-5 md:flex">
           {token ? (
             <>
-              <Link href="/dashboard" className="text-[13px] text-dim transition-colors hover:text-cream">
+              <Link
+                href="/dashboard"
+                className={`text-[13.5px] transition-colors ${linkBase}`}
+              >
                 Dashboard
               </Link>
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setMenuOpen((v) => !v)}
-                  className="flex items-center gap-2 rounded-[3px] border border-cream/15 px-3 py-1.5 text-[13px] text-cream transition-colors hover:border-cream/30"
+                  className={
+                    dark
+                      ? 'flex items-center gap-2 rounded-[3px] border border-cream/15 px-3 py-1.5 text-[13px] text-cream transition-colors hover:border-cream/30'
+                      : 'flex items-center gap-2 rounded-[3px] border border-lineStrong px-3 py-1.5 text-[13px] text-body transition-colors hover:border-heading/40'
+                  }
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-jade text-[10px] font-bold text-ink">
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                      dark ? 'bg-jade text-ink' : 'bg-brand text-white'
+                    }`}
+                  >
                     P
                   </span>
                   <span>Profile</span>
                   <svg
-                    className={`h-3 w-3 text-faint transition-transform ${menuOpen ? 'rotate-180' : ''}`}
+                    className={`h-3 w-3 transition-transform ${menuOpen ? 'rotate-180' : ''} ${dark ? 'text-faint' : 'text-subtle'}`}
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
@@ -113,36 +136,52 @@ export default function Navbar() {
                   </svg>
                 </button>
                 {menuOpen && (
-                  <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-[3px] border border-cream/15 bg-ink2 shadow-2xl shadow-black/60">
+                  <div
+                    className={`absolute right-0 mt-2 w-52 overflow-hidden rounded-[3px] border shadow-xl ${
+                      dark
+                        ? 'border-cream/15 bg-ink2 shadow-black/60'
+                        : 'border-line bg-panel shadow-heading/10'
+                    }`}
+                  >
                     {MENU.map((m) => (
                       <Link
                         key={m.href}
                         href={m.href}
                         onClick={() => setMenuOpen(false)}
-                        className="block px-4 py-2.5 text-[13px] text-dim transition-colors hover:bg-jade/10 hover:text-cream"
+                        className={`block px-4 py-2.5 text-[13px] transition-colors ${
+                          dark
+                            ? 'text-dim hover:bg-jade/10 hover:text-cream'
+                            : 'text-body hover:bg-panelAlt hover:text-heading'
+                        }`}
                       >
                         {m.label}
                       </Link>
                     ))}
-                    <div className="border-t border-cream/10" />
+                    <div className={dark ? 'border-t border-cream/10' : 'border-t border-line'} />
                     <Link
                       href="/privacy"
                       onClick={() => setMenuOpen(false)}
-                      className="block px-4 py-2.5 text-[13px] text-dim transition-colors hover:bg-jade/10 hover:text-cream"
+                      className={`block px-4 py-2.5 text-[13px] transition-colors ${
+                        dark ? 'text-dim hover:bg-jade/10 hover:text-cream' : 'text-body hover:bg-panelAlt hover:text-heading'
+                      }`}
                     >
-                      Privacy Policy
+                      Privacy policy
                     </Link>
                     <Link
                       href="/terms"
                       onClick={() => setMenuOpen(false)}
-                      className="block px-4 py-2.5 text-[13px] text-dim transition-colors hover:bg-jade/10 hover:text-cream"
+                      className={`block px-4 py-2.5 text-[13px] transition-colors ${
+                        dark ? 'text-dim hover:bg-jade/10 hover:text-cream' : 'text-body hover:bg-panelAlt hover:text-heading'
+                      }`}
                     >
-                      Terms of Service
+                      Terms of service
                     </Link>
-                    <div className="border-t border-cream/10" />
+                    <div className={dark ? 'border-t border-cream/10' : 'border-t border-line'} />
                     <button
                       onClick={() => { setMenuOpen(false); logout(); }}
-                      className="w-full px-4 py-2.5 text-left text-[13px] text-[#C9726A] transition-colors hover:bg-cream/5"
+                      className={`w-full px-4 py-2.5 text-left text-[13px] transition-colors ${
+                        dark ? 'text-[#C9726A] hover:bg-cream/5' : 'text-danger hover:bg-panelAlt'
+                      }`}
                     >
                       Logout
                     </button>
@@ -152,12 +191,16 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login" className="text-[13px] text-dim transition-colors hover:text-jadeLight">
+              <Link href="/login" className={`text-[13.5px] transition-colors ${linkBase}`}>
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="rounded-[3px] bg-jade px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-[#6FC7A5]"
+                className={
+                  dark
+                    ? 'rounded-[3px] bg-jade px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-[#6FC7A5]'
+                    : 'rounded-[3px] bg-brand px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brandLight'
+                }
               >
                 Start scanning
               </Link>
@@ -169,21 +212,21 @@ export default function Navbar() {
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
-          className="flex h-9 w-9 items-center justify-center text-cream md:hidden"
+          className={`flex h-9 w-9 items-center justify-center md:hidden ${dark ? 'text-cream' : 'text-heading'}`}
         >
           <span className="relative block h-3 w-5">
             <span
-              className={`absolute left-0 h-px w-5 bg-cream transition-transform ${
+              className={`absolute left-0 h-px w-5 transition-transform ${dark ? 'bg-cream' : 'bg-heading'} ${
                 mobileOpen ? 'top-1.5 rotate-45' : 'top-0'
               }`}
             />
             <span
-              className={`absolute left-0 h-px w-5 bg-cream transition-opacity ${
+              className={`absolute left-0 h-px w-5 transition-opacity ${dark ? 'bg-cream' : 'bg-heading'} ${
                 mobileOpen ? 'top-1.5 opacity-0' : 'top-1.5'
               }`}
             />
             <span
-              className={`absolute left-0 h-px w-5 bg-cream transition-transform ${
+              className={`absolute left-0 h-px w-5 transition-transform ${dark ? 'bg-cream' : 'bg-heading'} ${
                 mobileOpen ? 'top-1.5 -rotate-45' : 'top-3'
               }`}
             />
@@ -192,33 +235,44 @@ export default function Navbar() {
       </nav>
 
       {mobileOpen && (
-        <div className="border-t border-cream/10 bg-ink px-6 pb-6 pt-2 md:hidden">
+        <div
+          className={`px-6 pb-6 pt-2 md:hidden ${
+            dark ? 'border-t border-cream/10 bg-ink' : 'border-t border-line bg-canvas'
+          }`}
+        >
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className="block border-b border-cream/10 py-3 text-[14px] text-cream"
+              className={`block border-b py-3 text-[15px] ${
+                dark ? 'border-cream/10 text-cream' : 'border-line text-heading'
+              }`}
             >
               {l.label}
             </Link>
           ))}
           {token ? (
             <>
-              <Link href="/dashboard" className="block border-b border-cream/10 py-3 text-[14px] text-cream">
+              <Link
+                href="/dashboard"
+                className={`block border-b py-3 text-[15px] ${dark ? 'border-cream/10 text-cream' : 'border-line text-heading'}`}
+              >
                 Dashboard
               </Link>
               {MENU.map((m) => (
                 <Link
                   key={m.href}
                   href={m.href}
-                  className="block border-b border-cream/10 py-3 text-[13px] text-dim"
+                  className={`block border-b py-3 text-[14px] ${dark ? 'border-cream/10 text-dim' : 'border-line text-body'}`}
                 >
                   {m.label}
                 </Link>
               ))}
               <button
                 onClick={logout}
-                className="mt-4 w-full rounded-[3px] border border-cream/20 py-2.5 text-[13px] text-cream"
+                className={`mt-4 w-full rounded-[3px] border py-2.5 text-[14px] ${
+                  dark ? 'border-cream/20 text-cream' : 'border-lineStrong text-heading'
+                }`}
               >
                 Logout
               </button>
@@ -227,13 +281,17 @@ export default function Navbar() {
             <div className="mt-4 flex gap-3">
               <Link
                 href="/login"
-                className="flex-1 rounded-[3px] border border-cream/20 py-2.5 text-center text-[13px] text-cream"
+                className={`flex-1 rounded-[3px] border py-2.5 text-center text-[14px] ${
+                  dark ? 'border-cream/20 text-cream' : 'border-lineStrong text-heading'
+                }`}
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="flex-1 rounded-[3px] bg-jade py-2.5 text-center text-[13px] font-semibold text-ink"
+                className={`flex-1 rounded-[3px] py-2.5 text-center text-[14px] font-semibold ${
+                  dark ? 'bg-jade text-ink' : 'bg-brand text-white'
+                }`}
               >
                 Start scanning
               </Link>

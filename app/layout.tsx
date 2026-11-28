@@ -72,7 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${sans.variable} ${mono.variable} ${serif.variable} font-sans antialiased text-cream bg-ink`}>
+      <body className={`${sans.variable} ${mono.variable} ${serif.variable} font-sans bg-canvas text-body antialiased`}>
         {children}
       </body>
     </html>

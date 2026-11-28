@@ -116,14 +116,38 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-[#0a0f1e] text-white flex">
-      <Sidebar active={tab} onChange={setTab} />
+      <div className="hidden shrink-0 md:block">
+        <Sidebar active={tab} onChange={setTab} />
+      </div>
       <main className="flex-1 overflow-auto">
-        <div className="max-w-7xl mx-auto px-8 py-8">
+        {/* On a phone the fixed sidebar squeezed the content to ~130px, so the sections move to a
+            sticky horizontal strip and the table gets the full width. */}
+        <div className="sticky top-0 z-30 flex gap-1 overflow-x-auto border-b border-white/10 bg-[#0a0f1e] px-3 py-2 md:hidden">
+          {([
+            ['dashboard', 'Dashboard'],
+            ['scans', 'Scans'],
+            ['users', 'Users'],
+            ['leads', 'Leads'],
+            ['payments', 'Payments'],
+            ['revenue', 'Revenue'],
+          ] as [string, string][]).map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                tab === id ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
           <div className="flex flex-wrap items-start justify-between gap-4 mb-7">
             <div>
               <div className="flex items-center gap-2 text-[11px] text-slate-500 font-semibold uppercase tracking-wider mb-1.5">
                 <span>Admin</span>
-                <span className="text-slate-700">/</span>
+                <span className="text-slate-500">/</span>
                 <span className="text-emerald-400">{meta.title}</span>
               </div>
               <h1 className="text-3xl font-extrabold tracking-tight">{meta.title}</h1>

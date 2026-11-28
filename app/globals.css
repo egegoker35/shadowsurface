@@ -3,27 +3,43 @@
 @tailwind utilities;
 
 :root {
-  --ink: #0b0b0a;
-  --cream: #ede8dd;
+  --canvas: #fbfaf7;
+  --heading: #17191c;
+  --body: #3e4045;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
+/* Public pages are read, not skimmed: 16px body text at a generous line height is easier on
+   the eyes than 13px on a dark canvas. The app shell overrides this with its own surface. */
 body {
-  color: var(--cream);
-  background: var(--ink);
-  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* No blanket heading colour. Public pages set `text-heading` themselves, and the app shell is
+   dark — forcing near-black here made every dashboard heading invisible on its own background. */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 ::selection {
-  background: rgba(237, 232, 221, 0.22);
-  color: var(--cream);
+  background: rgba(21, 89, 74, 0.14);
+  color: var(--heading);
 }
 
 :focus-visible {
-  outline: 2px solid rgba(237, 232, 221, 0.45);
+  outline: 2px solid rgba(21, 89, 74, 0.5);
   outline-offset: 2px;
 }
 

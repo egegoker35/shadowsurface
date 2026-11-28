@@ -5,9 +5,9 @@ import MarketingFooter from '@/components/landing/MarketingFooter';
 // Each group gets one accent, rotated down the page. The hue carries structure only —
 // the section marker and its hairline — so the list stays readable.
 const ACCENTS = [
-  { dot: 'bg-jade', rule: 'bg-jade', note: 'text-jadeLight/85' },
-  { dot: 'bg-steel', rule: 'bg-steel', note: 'text-steel/85' },
-  { dot: 'bg-clay', rule: 'bg-clay', note: 'text-clay/85' },
+  { dot: 'bg-brand', rule: 'bg-brand', note: 'text-brand' },
+  { dot: 'bg-info', rule: 'bg-info', note: 'text-info' },
+  { dot: 'bg-[#9C5A32]', rule: 'bg-[#9C5A32]', note: 'text-[#8A4E2A]' },
 ] as const;
 
 const GROUPS: { title: string; note: string; rows: { check: string; how: string }[] }[] = [
@@ -139,28 +139,28 @@ const GROUPS: { title: string; note: string; rows: { check: string; how: string 
 
 export default function FeaturesPage() {
   return (
-    <div className="min-h-screen bg-ink text-cream/85">
+    <div className="min-h-screen bg-canvas text-body">
       <Navbar />
 
       <section className="pt-24 pb-12 px-6">
         <div className="max-w-5xl mx-auto">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-jadeLight/80 mb-5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-brand mb-5">
             Technical reference
           </p>
-          <h1 className="max-w-3xl font-serif text-[2.1rem] font-normal leading-[1.1] tracking-[-0.015em] text-cream sm:text-[2.7rem]">
+          <h1 className="max-w-3xl font-serif text-[2.1rem] font-normal leading-[1.1] tracking-[-0.015em] text-heading sm:text-[2.7rem]">
             What the scanner checks, and how each result is verified
           </h1>
-          <p className="mt-5 text-base text-dim leading-relaxed max-w-2xl">
+          <p className="mt-5 text-base text-muted leading-relaxed max-w-2xl">
             Every row below describes a check the engine performs and the evidence required before
             it becomes a finding. Numbers reflect the current build: 456 CVE records, a 2,292-entry
             DNS dictionary and 407 TCP ports.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <Link href="/register" className="text-jade hover:text-jadeLight font-medium">
+            <Link href="/register" className="text-brand hover:text-brand font-medium">
               Run a free scan
             </Link>
-            <span className="text-faint">·</span>
-            <Link href="/pricing" className="text-dim hover:text-cream/85">
+            <span className="text-subtle">·</span>
+            <Link href="/pricing" className="text-muted hover:text-body">
               Plan limits
             </Link>
           </div>
@@ -172,19 +172,19 @@ export default function FeaturesPage() {
           const a = ACCENTS[gi % ACCENTS.length];
           return (
           <section key={g.title} className="pt-12 first:pt-4">
-            <div className="relative flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 border-b border-cream/12 pb-3">
-              <h2 className="flex items-center gap-2.5 text-lg font-semibold text-cream">
+            <div className="relative flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 border-b border-line pb-3">
+              <h2 className="flex items-center gap-2.5 text-lg font-semibold text-heading">
                 <span aria-hidden className={`h-2 w-2 ${a.dot}`} />
                 {g.title}
               </h2>
               <p className={`text-xs ${a.note}`}>{g.note}</p>
               <span aria-hidden className={`absolute -bottom-px left-0 h-px w-10 ${a.rule}`} />
             </div>
-            <dl className="divide-y divide-cream/10">
+            <dl className="divide-y divide-line">
               {g.rows.map((r) => (
                 <div key={r.check} className="py-4 grid sm:grid-cols-[210px_1fr] gap-x-8 gap-y-1.5">
-                  <dt className="text-sm font-medium text-cream/80">{r.check}</dt>
-                  <dd className="text-sm text-dim leading-relaxed">{r.how}</dd>
+                  <dt className="text-sm font-medium text-body">{r.check}</dt>
+                  <dd className="text-sm text-muted leading-relaxed">{r.how}</dd>
                 </div>
               ))}
             </dl>
@@ -193,14 +193,14 @@ export default function FeaturesPage() {
         })}
 
         <section className="pt-12">
-          <div className="relative border-b border-cream/12 pb-3">
-            <h2 className="flex items-center gap-2.5 text-lg font-semibold text-cream">
-              <span aria-hidden className="h-2 w-2 bg-[#DDB271]" />
+          <div className="relative border-b border-line pb-3">
+            <h2 className="flex items-center gap-2.5 text-lg font-semibold text-heading">
+              <span aria-hidden className="h-2 w-2 bg-warn" />
               Limits
             </h2>
-            <span aria-hidden className="absolute -bottom-px left-0 h-px w-10 bg-[#DDB271]" />
+            <span aria-hidden className="absolute -bottom-px left-0 h-px w-10 bg-warn" />
           </div>
-          <div className="pt-4 space-y-3 text-sm text-dim leading-relaxed">
+          <div className="pt-4 space-y-3 text-sm text-muted leading-relaxed">
             <p>
               Scanning runs from a single vantage point on the public internet. A CDN, geo-block or
               rate limiter can therefore change what a scan sees compared with your own network.

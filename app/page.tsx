@@ -13,7 +13,7 @@ import MarketingFooter from '@/components/landing/MarketingFooter';
 const FAQS = [
   {
     q: 'What does an external attack surface scan cover?',
-    a: 'It starts from a single domain and works outward: subdomains from certificate transparency logs and DNS, the services listening on each host, the software and version behind each service, the CVEs that affect those versions, and the cloud storage or admin interface that was left reachable. Everything is derived from the internet side, the same view an attacker has.',
+    a: 'It starts from a single domain and works outward: subdomains from certificate transparency logs and DNS, the services listening on each host, the software and version behind each service, the CVEs that affect those versions, and any cloud storage or admin interface left reachable. Everything is derived from the internet side — the same view an attacker has.',
   },
   {
     q: 'How are subdomains discovered?',
@@ -25,7 +25,7 @@ const FAQS = [
   },
   {
     q: 'How do you avoid false CVE matches?',
-    a: 'A CVE is only reported when the version we actually detected falls inside the affected range for that record, and we hold 456 CVE records that have been checked against MITRE. If a service exposes no version, no CVE is reported — a bare product name is not evidence of a vulnerable build.',
+    a: 'A CVE is only reported when the version we actually detected falls inside the affected range for that record, and we hold 456 CVE records checked against MITRE. If a service exposes no version, no CVE is reported — a bare product name is not evidence of a vulnerable build.',
   },
   {
     q: 'What is different about the free demo?',
@@ -35,27 +35,27 @@ const FAQS = [
 
 const METHOD = [
   {
-    step: '01',
+    step: '1',
     name: 'Discovery',
-    runs: 'Certificate transparency (crt.sh) plus a 2,292-entry DNS dictionary',
+    runs: 'Certificate transparency (crt.sh) plus a 2,292-entry DNS dictionary.',
     proof: 'Wildcard DNS is probed first with a random label. Every CT name is parsed and matched on a label boundary, so an email address or an unrelated domain in the feed is discarded.',
   },
   {
-    step: '02',
+    step: '2',
     name: 'Fingerprint',
-    runs: 'TCP connect across 407 ports, HTTP banner, TLS handshake',
+    runs: 'TCP connect across 407 ports, HTTP banner, TLS handshake.',
     proof: 'The service name, version, TLS protocol and cipher come from the response itself. Nothing is inferred from a page title.',
   },
   {
-    step: '03',
+    step: '3',
     name: 'Vulnerability mapping',
-    runs: 'Detected version compared against 456 CVE records',
+    runs: 'Detected version compared against 456 CVE records.',
     proof: 'A CVE is matched only when the version sits inside the affected range, and the finding names the component and version it applies to.',
   },
   {
-    step: '04',
+    step: '4',
     name: 'Evidence gate',
-    runs: 'Every finding carries a confidence level and its observation',
+    runs: 'Every finding carries a confidence level and its observation.',
     proof: 'When the observation is missing the finding is removed, not softened. A host that never answered produces an INCONCLUSIVE scan, never a clean one.',
   },
 ];
@@ -86,7 +86,7 @@ const TABS = [
   {
     id: 'vuln',
     label: 'Vulnerability',
-    blurb: 'Version-accurate mapping, with the range written into the record.',
+    blurb: 'Version-accurate mapping, with the affected range written into the record.',
     items: [
       { name: 'CVE matching', how: '456 records checked against MITRE; version must fall in range' },
       { name: 'No-version guard', how: 'a product name without a version produces no CVE' },
@@ -121,68 +121,27 @@ const TABS = [
 const LEDGER = [
   {
     was: 'Any page containing the string ".env" reported as critical exposure',
-    now: 'Credential material is reported only when real key formats or non-placeholder KEY=value pairs are present',
+    now: 'Credentials are reported only when real key formats or non-placeholder KEY=value pairs are present.',
   },
   {
-    was: 'WAF detected from page text: "Wix", "Imperva", "F5" on sites that ran none',
-    now: 'Only response headers issued by the provider count as evidence',
+    was: 'WAF detected from page text — "Wix", "Imperva", "F5" on sites that ran none',
+    now: 'Only response headers issued by the provider count as evidence.',
   },
   {
     was: 'A CVE for every product name, whether or not a version was exposed',
-    now: 'No version means no CVE — a name is not a vulnerable build',
+    now: 'No version means no CVE. A name is not a vulnerable build.',
   },
   {
     was: '"8 security headers missing" on hosts that returned no headers at all',
-    now: 'A header finding cannot outlive the header map that produced it',
+    now: 'A header finding cannot outlive the header map that produced it.',
   },
   {
     was: 'DMARC reported missing on every domain, including ones enforcing quarantine',
-    now: '_dmarc.<domain> is queried and the policy value is recorded',
+    now: '_dmarc.<domain> is queried and the policy value is recorded.',
   },
   {
     was: 'example.com produced 36 web vulnerabilities',
-    now: 'The same host produces 0 — every one of them was a pattern match with no observation behind it',
-  },
-];
-
-const BANDS = [
-  { label: 'Low', range: '0–39', tone: 'bg-[#3F9D74]', text: 'text-[#6FBF9B]', width: 'w-[40%]' },
-  { label: 'Medium', range: '40–69', tone: 'bg-[#C99540]', text: 'text-[#DDB271]', width: 'w-[30%]' },
-  { label: 'High', range: '70–84', tone: 'bg-[#D0724A]', text: 'text-[#E08F67]', width: 'w-[15%]' },
-  { label: 'Critical', range: '85–100', tone: 'bg-[#C0453A]', text: 'text-[#DE8B80]', width: 'w-[15%]' },
-];
-
-const AUDIENCE = [
-  {
-    role: 'Security teams',
-    body: 'A continuous view of what is actually reachable from the internet, with the evidence needed to hand each finding to the team that owns the asset.',
-  },
-  {
-    role: 'DevOps and cloud',
-    body: 'Catch a public bucket or a forgotten staging host before it becomes an incident. Scans can be driven from CI through the REST API.',
-  },
-  {
-    role: 'Consultants',
-    body: 'Reconnaissance and a client-ready report in one pass, with the request and response behind every finding so the client can reproduce it.',
-  },
-];
-
-const DELIVERABLES = [
-  {
-    name: 'The scan report',
-    body: 'Every asset, port, service, version and finding in one PDF, with the observation attached to each row.',
-  },
-  {
-    name: 'The change report',
-    body: 'What appeared and what was closed since the previous run, so a fixed issue stays fixed.',
-  },
-  {
-    name: 'The asset inventory',
-    body: 'Names, addresses, certificates and exposed services — the list your own records usually miss.',
-  },
-  {
-    name: 'The walkthrough',
-    body: 'A call over the findings, in the order they should be fixed, if the report needs explaining.',
+    now: 'The same host produces 0 — every one was a pattern match with no observation behind it.',
   },
 ];
 
@@ -193,26 +152,34 @@ const SPECS = [
   { v: '0', l: 'CVEs reported without a version' },
 ];
 
-const LABEL_TONE = {
-  jade: { n: 'text-jade', rule: 'bg-jade/40' },
-  steel: { n: 'text-steel', rule: 'bg-steel/40' },
-  clay: { n: 'text-clay', rule: 'bg-clay/40' },
-} as const;
+const DELIVERABLES = [
+  {
+    name: 'Scan report',
+    body: 'Every asset, port, service, version and finding in one PDF — each row carrying the observation behind it.',
+  },
+  {
+    name: 'Change report',
+    body: 'What appeared and what was closed since the previous run, so a fixed issue stays fixed.',
+  },
+  {
+    name: 'Asset inventory',
+    body: 'Names, addresses, certificates and exposed services — the list your own records usually miss.',
+  },
+  {
+    name: 'Walkthrough',
+    body: 'A call over the findings, in the order they should be fixed, when the report needs explaining.',
+  },
+];
 
-function Label({ n, children, tone = 'jade' }: { n: string; children: ReactNode; tone?: keyof typeof LABEL_TONE }) {
-  const t = LABEL_TONE[tone];
+function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-faint">
-      <span className={t.n}>{n}</span>
-      <span aria-hidden className={`h-px w-5 ${t.rule}`} />
-      <span>{children}</span>
-    </div>
+    <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{children}</p>
   );
 }
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mt-5 font-serif text-[2rem] leading-[1.12] tracking-[-0.015em] text-cream sm:text-[2.35rem]">
+    <h2 className="mt-3 font-serif text-[1.9rem] font-normal leading-[1.16] tracking-[-0.015em] text-heading sm:text-[2.2rem]">
       {children}
     </h2>
   );
@@ -253,37 +220,30 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-ink text-cream selection:bg-cream/20 selection:text-ink">
+    <div className="min-h-screen bg-canvas text-body">
       <SchemaOrg />
       <Navbar />
 
       {/* ─── HERO ─────────────────────────────────────────────── */}
-      <section className="px-6 pt-32 sm:pt-36">
-        <div className="mx-auto max-w-[1180px]">
-          <div className="max-w-[52rem]">
-            <div className="flex items-center gap-3">
-              <span aria-hidden className="h-px w-8 bg-jade/60" />
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-jade">
-                External attack surface management
-              </span>
-            </div>
+      <section className="px-6 pb-16 pt-28 sm:pt-32">
+        <div className="mx-auto grid max-w-[1120px] items-start gap-12 lg:grid-cols-[minmax(0,1fr)_404px] lg:gap-16">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">
+              External attack surface management
+            </p>
 
-            <h1 className="mt-6 font-serif text-[2.6rem] leading-[1.04] tracking-[-0.022em] text-cream sm:text-[3.35rem] lg:text-[3.65rem]">
-              Find what you have exposed,
-              <span className="block italic text-jadeLight">before someone else does.</span>
+            <h1 className="mt-4 max-w-[19ch] font-serif text-[2.5rem] font-normal leading-[1.08] tracking-[-0.022em] text-heading sm:max-w-[22ch] sm:text-[3.1rem]">
+              Find what you have exposed, before someone else does.
             </h1>
 
-            <p className="mt-6 max-w-[40rem] text-[15.5px] leading-[1.75] text-dim">
+            <p className="mt-5 max-w-[34rem] text-[16.5px] leading-[1.7] text-body">
               ShadowSurface enumerates your subdomains, fingerprints every open service and maps CVEs
               to the exact version it detected. Every finding in the report is backed by the request
               and response that produced it.
             </p>
 
             <div className="mt-8 max-w-[30rem]">
-              <label
-                htmlFor="scan-target"
-                className="mb-2 block font-mono text-[10px] uppercase tracking-[0.16em] text-faint"
-              >
+              <label htmlFor="scan-target" className="mb-2 block text-[13px] font-medium text-heading">
                 Domain
               </label>
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -294,235 +254,182 @@ export default function LandingPage() {
                   placeholder="yourcompany.com"
                   autoComplete="off"
                   spellCheck={false}
-                  className="flex-1 rounded-[3px] border border-cream/15 bg-ink2 px-3.5 py-3 font-mono text-[13px] text-cream placeholder:text-faint focus:border-jade/60 focus:outline-none"
+                  className="flex-1 rounded-[4px] border border-lineStrong bg-panel px-3.5 py-3 font-mono text-[14px] text-heading placeholder:text-subtle focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
                   onKeyDown={(e) => e.key === 'Enter' && runDemo()}
                 />
                 <button
                   onClick={runDemo}
                   disabled={loading}
-                  className="rounded-[3px] bg-jade px-5 py-3 text-[13px] font-semibold text-ink transition-colors hover:bg-[#6FC7A5] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-[4px] bg-brand px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-brandLight disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? 'Scanning…' : 'Run scan'}
                 </button>
               </div>
-              <p className="mt-2.5 text-[11.5px] leading-relaxed text-faint">
+              <p className="mt-2.5 text-[13px] leading-relaxed text-muted">
                 Three free scans per 30 minutes. The demo covers HTTP(S) and the first 800 dictionary
                 entries — no account needed.
               </p>
-              {error && <p className="mt-3 text-[13px] text-[#C9726A]">{error}</p>}
+              {error && <p className="mt-3 text-[14px] text-danger">{error}</p>}
               {result && <DemoResult result={result} />}
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px]">
               <Link
                 href="/register"
-                className="text-cream underline decoration-jade/45 underline-offset-4 transition-colors hover:decoration-jade"
+                className="font-medium text-brand underline decoration-brand/25 underline-offset-4 transition-colors hover:decoration-brand"
               >
                 Create an account
               </Link>
-              <Link href="/pricing" className="text-dim transition-colors hover:text-cream">
+              <Link href="/pricing" className="text-muted transition-colors hover:text-heading">
                 Plans and limits
               </Link>
             </div>
           </div>
 
-          <div className="mt-14">
-            <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
-              <span>Product view — sample workspace</span>
-              <span className="hidden sm:block">Everything below is generated by the scan itself</span>
+          <div className="w-full">
+            <p className="mb-2.5 text-[12px] font-medium text-muted">Sample report</p>
+            <ReportPreview />
+            <div className="mt-4 flex items-center gap-2 text-[12px] text-subtle">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+              Generated from a real scan, not a mock-up
             </div>
-            <ProductPanel />
           </div>
         </div>
       </section>
 
-      {/* ─── REAL CAPABILITY NUMBERS ──────────────────────────── */}
-      <section className="mt-16 border-y border-jade/20 bg-jadeDeep">
-        <dl className="mx-auto grid max-w-[1180px] grid-cols-2 gap-px bg-jade/15 sm:grid-cols-4">
-          {SPECS.map((s, i) => (
-            <div key={s.l} className="bg-jadeDeep px-6 py-6">
-              <dt
-                className={`font-mono text-[1.6rem] leading-none ${
-                  ['text-jadeLight', 'text-steel', 'text-clay', 'text-cream'][i % 4]
-                }`}
-              >
-                {s.v}
-              </dt>
-              <dd className="mt-2 text-[11.5px] leading-snug text-jadeLight/75">{s.l}</dd>
+      {/* ─── CAPABILITY NUMBERS ───────────────────────────────── */}
+      <section className="border-y border-line bg-panelAlt">
+        <dl className="mx-auto grid max-w-[1120px] grid-cols-2 gap-px bg-line sm:grid-cols-4">
+          {SPECS.map((s) => (
+            <div key={s.l} className="bg-panelAlt px-6 py-6">
+              <dt className="font-mono text-[1.5rem] leading-none text-heading">{s.v}</dt>
+              <dd className="mt-2 text-[13px] leading-snug text-muted">{s.l}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      {/* ─── 02 EVIDENCE ──────────────────────────────────────── */}
+      {/* ─── PATH: SCAN → REPORT ──────────────────────────────── */}
       <section className="px-6 py-16 sm:py-20">
-        <div className="mx-auto grid max-w-[1180px] gap-10 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-4">
-            <Label n="02">Evidence</Label>
+        <div className="mx-auto max-w-[1120px]">
+          <div className="max-w-[36rem]">
+            <SectionLabel>The product</SectionLabel>
+            <SectionTitle>One scan, one workspace, one report</SectionTitle>
+            <p className="mt-4 text-[16px] leading-[1.7] text-body">
+              The dashboard shows what the scan found; the report is what you hand to someone else.
+              Both are generated from the same evidence store.
+            </p>
+          </div>
+
+          <div className="mt-9 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
+            <div>
+              <div className="mb-2.5 flex items-center justify-between text-[12px] text-muted">
+                <span>Workspace</span>
+                <span className="hidden sm:inline">Every row opens its request and response</span>
+              </div>
+              <ProductPanel />
+            </div>
+            <div>
+              <div className="mb-2.5 flex items-center justify-between text-[12px] text-muted">
+                <span>Report</span>
+                <span className="hidden sm:inline">PDF</span>
+              </div>
+              <div className="space-y-4 rounded-[4px] border border-line bg-panel p-5">
+                {DELIVERABLES.map((d) => (
+                  <div key={d.name}>
+                    <h3 className="text-[14px] font-semibold text-heading">{d.name}</h3>
+                    <p className="mt-1 text-[13.5px] leading-[1.6] text-muted">{d.body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── EVIDENCE ─────────────────────────────────────────── */}
+      <section className="border-t border-line px-6 py-16 sm:py-20">
+        <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-14">
+          <div>
+            <SectionLabel>Evidence</SectionLabel>
             <SectionTitle>Every finding carries its proof</SectionTitle>
-            <p className="mt-4 max-w-sm text-[14px] leading-[1.75] text-dim">
+            <p className="mt-4 text-[15.5px] leading-[1.7] text-body">
               A finding is not a pattern that fired. It is a response we received, compared against a
               control request, with the part that proves it marked.
             </p>
-            <ul className="mt-6 space-y-2.5 border-t border-cream/12 pt-5">
+            <ul className="mt-6 space-y-2.5">
               {[
                 'Request and response stored with the finding',
                 'Control request compared before a finding is kept',
                 'Confidence level recorded on every row',
               ].map((l) => (
-                <li key={l} className="flex gap-2.5 text-[12.5px] leading-relaxed text-dim">
-                  <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 bg-cream/40" />
+                <li key={l} className="flex gap-2.5 text-[14px] leading-[1.6] text-body">
+                  <span aria-hidden className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-brand" />
                   {l}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="lg:col-span-8">
+          <div>
             <EvidencePanel />
           </div>
         </div>
       </section>
 
-      {/* ─── 03 METHOD ────────────────────────────────────────── */}
-      <section id="method" className="border-t border-cream/10 px-6 py-16 sm:py-20">
-        <div className="mx-auto grid max-w-[1180px] gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-24">
-              <Label n="03" tone="steel">Method</Label>
-              <SectionTitle>How a scan runs</SectionTitle>
-              <p className="mt-4 max-w-sm text-[14px] leading-[1.75] text-dim">
-                Four stages. Each one produces the evidence the next stage depends on, and nothing
-                leaves the last stage without it.
-              </p>
-              <div className="mt-7 hidden border-l border-cream/15 pl-4 lg:block">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-faint">engine.ts</p>
-                <div className="mt-2 space-y-1.5">
-                  <p className="font-mono text-[11px] text-dim">enumerate() → hosts[]</p>
-                  <p className="font-mono text-[11px] text-dim">probe() → services[]</p>
-                  <p className="font-mono text-[11px] text-dim">match() → cves[]</p>
-                  <p className="font-mono text-[11px] text-cream/80">gate() → findings[]</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-8">
-            <ol className="border-t border-cream/12">
-              {METHOD.map((m, i) => (
-                <li
-                  key={m.step}
-                  className="group grid gap-x-6 gap-y-2 border-b border-cream/12 py-6 sm:grid-cols-[3rem_1fr]"
-                >
-                  <span
-                    className={`font-mono text-[11px] transition-colors ${
-                      [
-                        'text-jade/80 group-hover:text-jade',
-                        'text-steel/80 group-hover:text-steel',
-                        'text-clay/80 group-hover:text-clay',
-                        'text-jadeLight/80 group-hover:text-jadeLight',
-                      ][i % 4]
-                    }`}
-                  >
-                    {m.step}
-                  </span>
-                  <div>
-                    <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-cream">{m.name}</h3>
-                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-dim">{m.runs}</p>
-                    <p
-                      className={`mt-2.5 border-l pl-3 text-[12.5px] leading-relaxed text-faint ${
-                        ['border-jade/35', 'border-steel/35', 'border-clay/35', 'border-jadeLight/35'][i % 4]
-                      }`}
-                    >
-                      {m.proof}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 04 DELIVERABLE ───────────────────────────────────── */}
-      <section className="border-t border-cream/10 px-6 py-16 sm:py-20">
-        <div className="mx-auto grid max-w-[1180px] gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-7">
-            <Label n="04" tone="clay">Deliverable</Label>
-            <SectionTitle>What lands on your desk</SectionTitle>
-            <p className="mt-4 max-w-lg text-[14px] leading-[1.75] text-dim">
-              A scan is only worth running if the output survives a meeting. Four artefacts come out
-              of every cycle, and each one is generated from the same evidence store.
+      {/* ─── METHOD ───────────────────────────────────────────── */}
+      <section id="method" className="border-t border-line bg-panelAlt px-6 py-16 sm:py-20">
+        <div className="mx-auto max-w-[1120px]">
+          <div className="max-w-[36rem]">
+            <SectionLabel>Method</SectionLabel>
+            <SectionTitle>How a scan runs</SectionTitle>
+            <p className="mt-4 text-[16px] leading-[1.7] text-body">
+              Four stages. Each produces the evidence the next depends on, and nothing leaves the last
+              stage without it.
             </p>
-            <dl className="mt-8 border-t border-cream/12">
-              {DELIVERABLES.map((d) => (
-                <div key={d.name} className="grid gap-x-6 gap-y-1 border-b border-cream/12 py-4 sm:grid-cols-[180px_1fr]">
-                  <dt className="text-[13.5px] font-medium text-cream">{d.name}</dt>
-                  <dd className="text-[12.5px] leading-relaxed text-dim">{d.body}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
-              <span>Report preview</span>
-              <span>PDF</span>
-            </div>
-            <ReportPreview />
-            <div className="mt-5 border-t border-cream/10 pt-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
-                How the risk score is built
-              </p>
-              <div className="mt-2.5 flex h-1 w-full overflow-hidden bg-cream/10">
-                {BANDS.map((b) => (
-                  <span key={b.label} className={`${b.tone} ${b.width}`} />
-                ))}
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">
-                {BANDS.map((b) => (
-                  <span key={b.label} className="flex items-center gap-1.5 text-[10.5px] text-faint">
-                    <span className={`h-1.5 w-1.5 ${b.tone}`} />
-                    <span className={b.text}>{b.label}</span>
-                    <span className="font-mono text-cream/25">{b.range}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
+          <ol className="mt-9 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+            {METHOD.map((m) => (
+              <li key={m.step} className="border-t border-lineStrong pt-5">
+                <div className="flex items-baseline gap-3">
+                  <span className="font-mono text-[12px] text-brand">{m.step}</span>
+                  <h3 className="text-[16px] font-semibold text-heading">{m.name}</h3>
+                </div>
+                <p className="mt-2 text-[14.5px] leading-[1.65] text-body">{m.runs}</p>
+                <p className="mt-2 text-[13.5px] leading-[1.65] text-muted">{m.proof}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* ─── 05 COVERAGE ──────────────────────────────────────── */}
-      <section id="coverage" className="border-t border-cream/10 px-6 py-16 sm:py-20">
-        <div className="mx-auto max-w-[1180px]">
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+      {/* ─── COVERAGE ─────────────────────────────────────────── */}
+      <section id="coverage" className="px-6 py-16 sm:py-20">
+        <div className="mx-auto max-w-[1120px]">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div className="max-w-[34rem]">
-              <Label n="05">Coverage</Label>
+              <SectionLabel>Coverage</SectionLabel>
               <SectionTitle>What gets checked</SectionTitle>
-              <p className="mt-4 text-[14px] leading-[1.75] text-dim">
-                Five groups of checks, all from the internet side. Pick one to see the technique
-                behind it.
-              </p>
             </div>
             <Link
               href="/features"
-              className="shrink-0 border-b border-cream/25 pb-0.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-dim transition-colors hover:border-cream hover:text-cream"
+              className="shrink-0 text-[14px] font-medium text-brand underline decoration-brand/25 underline-offset-4 hover:decoration-brand"
             >
               Full feature list
             </Link>
           </div>
 
-          <div className="mt-9">
-            <div className="flex flex-wrap gap-px border border-cream/12 bg-cream/12">
+          <div className="mt-8">
+            <div className="flex flex-wrap gap-1.5">
               {TABS.map((t) => (
                 <button
                   key={t.id}
                   onClick={() => setTab(t.id)}
                   aria-selected={tab === t.id}
-                  className={`flex-1 px-4 py-3 font-mono text-[10.5px] uppercase tracking-[0.14em] transition-colors ${
+                  className={`rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors ${
                     tab === t.id
-                      ? 'bg-jade text-ink'
-                      : 'bg-ink text-faint hover:bg-ink2 hover:text-jadeLight'
+                      ? 'bg-brand text-white'
+                      : 'bg-panelAlt text-body hover:bg-line/60'
                   }`}
                 >
                   {t.label}
@@ -530,16 +437,16 @@ export default function LandingPage() {
               ))}
             </div>
 
-            <div className="border-x border-b border-cream/12 bg-jade/[0.04] px-5 py-6 sm:px-6">
-              <p className="text-[13.5px] text-cream">{activeTab.blurb}</p>
-              <dl className="mt-4 border-t border-cream/10">
+            <div className="mt-5 rounded-[4px] border border-line bg-panel p-6">
+              <p className="text-[15px] font-medium text-heading">{activeTab.blurb}</p>
+              <dl className="mt-4 border-t border-line">
                 {activeTab.items.map((i) => (
                   <div
                     key={i.name}
-                    className="grid gap-x-6 gap-y-0.5 border-b border-cream/10 py-3 sm:grid-cols-[210px_1fr]"
+                    className="grid gap-x-6 gap-y-1 border-b border-line py-3.5 last:border-b-0 sm:grid-cols-[220px_1fr]"
                   >
-                    <dt className="text-[13px] font-medium text-cream/90">{i.name}</dt>
-                    <dd className="font-mono text-[11.5px] leading-relaxed text-faint">{i.how}</dd>
+                    <dt className="text-[14px] font-medium text-heading">{i.name}</dt>
+                    <dd className="text-[13.5px] leading-[1.6] text-muted">{i.how}</dd>
                   </div>
                 ))}
               </dl>
@@ -548,44 +455,31 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── 06 RESTRAINT (paper) ─────────────────────────────── */}
-      <section className="bg-paper px-6 py-16 text-ink sm:py-20">
-        <div className="mx-auto max-w-[1180px]">
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-4">
-              <div className="flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#1B4B3C]">
-                <span>06</span>
-                <span aria-hidden className="h-px w-5 bg-[#1B4B3C]/40" />
-                <span>Restraint</span>
-              </div>
-              <h2 className="mt-5 font-serif text-[2rem] leading-[1.12] tracking-[-0.015em] text-ink sm:text-[2.35rem]">
+      {/* ─── RESTRAINT (dark band) ────────────────────────────── */}
+      <section className="bg-[#121A17] px-6 py-16 text-[#E7E9E5] sm:py-20">
+        <div className="mx-auto max-w-[1120px]">
+          <div className="grid gap-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14">
+            <div>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#7FC0A8]">
+                Restraint
+              </p>
+              <h2 className="mt-3 font-serif text-[1.9rem] font-normal leading-[1.16] tracking-[-0.015em] text-white sm:text-[2.1rem]">
                 What we stopped reporting
               </h2>
-              <p className="mt-4 max-w-sm text-[14px] leading-[1.75] text-ink/70">
-                A scanner is only useful if its findings survive scrutiny. Every row below is a class
-                of false positive this engine used to produce, and the rule that replaced it.
+              <p className="mt-4 text-[15px] leading-[1.7] text-[#B9BEB8]">
+                A scanner is only useful if its findings survive scrutiny. Each row below is a class of
+                false positive this engine used to produce, and the rule that replaced it.
               </p>
             </div>
 
-            <div className="lg:col-span-8">
-              <div className="grid grid-cols-[1fr_1fr] gap-x-8 border-b border-ink/25 pb-2">
-                <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink/45">
-                  Was reported
-                </span>
-                <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink/45">
-                  Is reported now
-                </span>
-              </div>
+            <div>
               <ul>
                 {LEDGER.map((l) => (
-                  <li
-                    key={l.now}
-                    className="grid gap-x-8 gap-y-1.5 border-b border-ink/15 py-4 sm:grid-cols-[1fr_1fr]"
-                  >
-                    <span className="text-[12.5px] leading-relaxed text-ink/40 line-through decoration-[#B0453C]/50">
+                  <li key={l.now} className="border-t border-white/10 py-4 last:border-b last:border-white/10">
+                    <p className="text-[13.5px] leading-[1.6] text-[#AEB4AD] line-through decoration-[#C9635A]/70">
                       {l.was}
-                    </span>
-                    <span className="text-[12.5px] leading-relaxed text-[#173F32]">{l.now}</span>
+                    </p>
+                    <p className="mt-1.5 text-[14px] leading-[1.6] text-[#E7E9E5]">{l.now}</p>
                   </li>
                 ))}
               </ul>
@@ -594,64 +488,36 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── 07 AUDIENCE ──────────────────────────────────────── */}
-      <section className="px-6 py-16 sm:py-20">
-        <div className="mx-auto max-w-[1180px]">
-          <Label n="07" tone="steel">Where it fits</Label>
-          <SectionTitle>Built for the people who own the surface</SectionTitle>
-          <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-3">
-            {AUDIENCE.map((a, i) => (
-              <div
-                key={a.role}
-                className={`border-t pt-5 ${['border-jade/25', 'border-steel/25', 'border-clay/25'][i % 3]}`}
-              >
-                <span className={`font-mono text-[10px] ${['text-jade/80', 'text-steel/80', 'text-clay/80'][i % 3]}`}>
-                  0{i + 1}
-                </span>
-                <h3 className="mt-2 text-[14px] font-semibold text-cream">{a.role}</h3>
-                <p className="mt-2 text-[13px] leading-[1.7] text-dim">{a.body}</p>
+      {/* ─── FAQ ──────────────────────────────────────────────── */}
+      <section className="border-t border-line px-6 py-16 sm:py-20">
+        <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14">
+          <div>
+            <SectionLabel>Questions</SectionLabel>
+            <SectionTitle>Technical FAQ</SectionTitle>
+            <p className="mt-4 text-[14.5px] leading-[1.65] text-muted">
+              The answers are the same rules the engine runs on.
+            </p>
+          </div>
+          <div className="border-t border-line">
+            {FAQS.map((faq, i) => (
+              <div key={faq.q} className="border-b border-line">
+                <button
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  className="flex w-full items-start justify-between gap-6 py-4 text-left"
+                  aria-expanded={openFaq === i}
+                >
+                  <span className="text-[15.5px] font-medium text-heading">{faq.q}</span>
+                  <span className="shrink-0 pt-0.5 text-[18px] leading-none text-subtle">
+                    {openFaq === i ? '−' : '+'}
+                  </span>
+                </button>
+                {openFaq === i && (
+                  <div className="max-w-[46rem] pb-5 pr-8 text-[14.5px] leading-[1.7] text-body">
+                    {faq.a}
+                  </div>
+                )}
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 08 FAQ ───────────────────────────────────────────── */}
-      <section className="border-t border-cream/10 px-6 py-16 sm:py-20">
-        <div className="mx-auto grid max-w-[1180px] gap-10 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-24">
-              <Label n="08" tone="clay">Questions</Label>
-              <SectionTitle>Technical FAQ</SectionTitle>
-              <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-dim">
-                The answers are the same rules the engine runs on.
-              </p>
-            </div>
-          </div>
-          <div className="lg:col-span-8">
-            <div className="border-t border-cream/12">
-              {FAQS.map((faq, i) => (
-                <div key={faq.q} className="border-b border-cream/12">
-                  <button
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className="group flex w-full items-start justify-between gap-6 py-4 text-left"
-                    aria-expanded={openFaq === i}
-                  >
-                    <span className="text-[14px] font-medium text-cream/90 transition-colors group-hover:text-cream">
-                      {faq.q}
-                    </span>
-                    <span className="shrink-0 pt-0.5 font-mono text-[13px] leading-none text-jade/80">
-                      {openFaq === i ? '−' : '+'}
-                    </span>
-                  </button>
-                  {openFaq === i && (
-                    <div className="max-w-[46rem] pb-5 pr-8 text-[13px] leading-[1.75] text-dim">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>
@@ -659,26 +525,26 @@ export default function LandingPage() {
       <FAQSchema faqs={FAQS.map((f) => ({ q: f.q, a: f.a }))} />
 
       {/* ─── CTA ──────────────────────────────────────────────── */}
-      <section className="border-t border-jade/20 bg-jadeDeep px-6 py-14">
-        <div className="mx-auto flex max-w-[1180px] flex-col justify-between gap-8 sm:flex-row sm:items-end">
+      <section className="px-6 pb-16">
+        <div className="mx-auto flex max-w-[1120px] flex-col justify-between gap-6 rounded-[4px] border border-line bg-brandSoft px-8 py-8 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-serif text-[1.8rem] leading-[1.15] tracking-[-0.015em] text-cream sm:text-[2.1rem]">
+            <h2 className="font-serif text-[1.6rem] font-normal leading-[1.2] tracking-[-0.015em] text-heading sm:text-[1.8rem]">
               Run the first scan on your own domain.
             </h2>
-            <p className="mt-3 text-[13.5px] text-jadeLight/80">
+            <p className="mt-2 text-[14px] text-body">
               Free plan covers subdomain discovery and the top 10 ports. No card required.
             </p>
           </div>
           <div className="flex shrink-0 gap-3">
             <Link
               href="/register"
-              className="rounded-[3px] bg-jade px-5 py-2.5 text-[13px] font-semibold text-ink transition-colors hover:bg-[#6FC7A5]"
+              className="rounded-[4px] bg-brand px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-brandLight"
             >
               Create account
             </Link>
             <Link
               href="/pricing"
-              className="rounded-[3px] border border-jade/40 px-5 py-2.5 text-[13px] font-medium text-cream transition-colors hover:border-jade"
+              className="rounded-[4px] border border-brand/25 bg-panel px-5 py-2.5 text-[14px] font-medium text-heading transition-colors hover:border-brand/50"
             >
               See pricing
             </Link>

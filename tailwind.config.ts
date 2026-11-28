@@ -33,6 +33,27 @@ const config: Config = {
         // lists — so the page carries more than one hue without becoming a rainbow.
         steel: '#7FA6CC',
         clay: '#D08A5C',
+        // Public pages use a warm paper canvas instead of the near-black app surface. Dark
+        // backgrounds are tiring to read for long stretches, so body copy is near-black on
+        // off-white at 16px, and colour appears only in small structural marks.
+        canvas: '#FBFAF7',
+        panel: '#FFFFFF',
+        panelAlt: '#F4F2EC',
+        line: '#E5E2D9',
+        lineStrong: '#D2CEC2',
+        heading: '#17191C',
+        body: '#3E4045',
+        muted: '#63656A',
+        subtle: '#5F6167',
+        brand: '#15594A',
+        brandLight: '#1E7361',
+        brandSoft: '#EDF4F1',
+        warn: '#8A5A12',
+        warnSoft: '#FBF3E4',
+        danger: '#9E3B31',
+        dangerSoft: '#FBEDEB',
+        info: '#33587A',
+        infoSoft: '#EEF2F6',
       },
     },
   },

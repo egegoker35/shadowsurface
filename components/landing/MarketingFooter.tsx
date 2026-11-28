@@ -1,60 +1,61 @@
 import Link from 'next/link';
 
 /**
- * Shared footer for every public page. Keeping one copy means the blog, pricing and
- * legal pages cannot drift away from the landing page's navigation.
+ * Shared footer for every public page, so the blog, pricing and legal pages cannot drift away
+ * from the landing page's navigation.
  */
 export default function MarketingFooter() {
   return (
-    <footer className="border-t border-jade/20 px-6 pb-10 pt-12">
-      <div className="mx-auto grid max-w-[1180px] grid-cols-2 gap-8 sm:grid-cols-4">
+    <footer className="border-t border-line px-6 pb-10 pt-12">
+      <div className="mx-auto grid max-w-[1120px] grid-cols-2 gap-8 sm:grid-cols-4">
         <div className="col-span-2 sm:col-span-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <span aria-hidden className="grid h-[14px] w-[14px] grid-cols-2 gap-[3px]">
-              <span className="bg-jade" />
-              <span className="bg-jade/30" />
-              <span className="bg-jade/30" />
-              <span className="bg-jade" />
+              <span className="bg-brand" />
+              <span className="bg-brand/25" />
+              <span className="bg-brand/25" />
+              <span className="bg-brand" />
             </span>
-            <span className="text-[13px] font-semibold tracking-[-0.01em] text-cream">
+            <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-heading">
               ShadowSurface
             </span>
           </div>
-          <p className="mt-3 max-w-[15rem] text-[11.5px] leading-relaxed text-faint">
+          <p className="mt-3 max-w-[16rem] text-[13px] leading-[1.6] text-muted">
             External attack surface management with an evidence trail behind every finding.
           </p>
         </div>
         <div>
-          <div className="mb-3 font-mono text-[9.5px] uppercase tracking-[0.16em] text-faint">
+          <div className="mb-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-subtle">
             Product
           </div>
-          <ul className="space-y-2 text-[12.5px]">
-            <li><Link href="/features" className="text-dim hover:text-jadeLight">Features</Link></li>
-            <li><Link href="/pricing" className="text-dim hover:text-jadeLight">Pricing</Link></li>
-            <li><Link href="/register" className="text-dim hover:text-jadeLight">Get started</Link></li>
+          <ul className="space-y-2 text-[13.5px]">
+            <li><Link href="/features" className="text-body hover:text-brand">Features</Link></li>
+            <li><Link href="/pricing" className="text-body hover:text-brand">Pricing</Link></li>
+            <li><Link href="/register" className="text-body hover:text-brand">Get started</Link></li>
           </ul>
         </div>
         <div>
-          <div className="mb-3 font-mono text-[9.5px] uppercase tracking-[0.16em] text-faint">
+          <div className="mb-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-subtle">
             Company
           </div>
-          <ul className="space-y-2 text-[12.5px]">
-            <li><Link href="/blog" className="text-dim hover:text-jadeLight">Blog</Link></li>
-            <li><Link href="/contact" className="text-dim hover:text-jadeLight">Contact</Link></li>
+          <ul className="space-y-2 text-[13.5px]">
+            <li><Link href="/blog" className="text-body hover:text-brand">Blog</Link></li>
+            <li><Link href="/contact" className="text-body hover:text-brand">Contact</Link></li>
           </ul>
         </div>
         <div>
-          <div className="mb-3 font-mono text-[9.5px] uppercase tracking-[0.16em] text-faint">
+          <div className="mb-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-subtle">
             Legal
           </div>
-          <ul className="space-y-2 text-[12.5px]">
-            <li><Link href="/privacy" className="text-dim hover:text-jadeLight">Privacy</Link></li>
-            <li><Link href="/terms" className="text-dim hover:text-jadeLight">Terms</Link></li>
+          <ul className="space-y-2 text-[13.5px]">
+            <li><Link href="/privacy" className="text-body hover:text-brand">Privacy</Link></li>
+            <li><Link href="/terms" className="text-body hover:text-brand">Terms</Link></li>
           </ul>
         </div>
       </div>
-      <div className="mx-auto mt-10 max-w-[1180px] border-t border-cream/10 pt-5 font-mono text-[10.5px] text-faint">
-        © {new Date().getFullYear()} ShadowSurface
+      <div className="mx-auto mt-10 flex max-w-[1120px] flex-col gap-2 border-t border-line pt-5 text-[12.5px] text-subtle sm:flex-row sm:items-center sm:justify-between">
+        <span>© {new Date().getFullYear()} ShadowSurface</span>
+        <span>Only domains you can verify are scanned.</span>
       </div>
     </footer>
   );
