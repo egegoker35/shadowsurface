@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Navbar from '@/components/Navbar';
 import { USDT_TRC20_ADDRESS, USDT_ADDRESS_FORMAT_OK } from '@/lib/usdtAddress';
 import MarketingFooter from '@/components/landing/MarketingFooter';
@@ -156,6 +156,15 @@ export default function PricingPage() {
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [tempPassword, setTempPassword] = useState('');
 
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalOpen]);
+
   const openModal = (plan: any) => {
     setSelectedPlan(plan);
     setModalOpen(true);
@@ -290,7 +299,20 @@ export default function PricingPage() {
 
       {modalOpen && selectedPlan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 backdrop-blur-sm p-4" onClick={() => setModalOpen(false)}>
-          <div className="bg-ink2 border border-cream/15 rounded-[3px] p-8 w-full max-w-md shadow-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="relative w-full max-w-md overflow-y-auto rounded-[3px] border border-cream/15 bg-ink2 p-8 shadow-2xl max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              aria-label="Close"
+              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center text-faint transition-colors hover:text-cream"
+            >
+              <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" className="h-3.5 w-3.5">
+                <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+              </svg>
+            </button>
             {step === 'form' && (
               <>
                 <h2 className="mb-1 font-serif text-[1.6rem] font-normal leading-tight tracking-[-0.01em] text-cream">{selectedPlan.name} plan</h2>
