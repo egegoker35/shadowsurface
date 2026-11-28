@@ -1,4 +1,5 @@
 'use client';
+import { useEffect } from 'react';
 
 const SeverityBadge = ({ severity }: { severity: string }) => {
   const colors: Record<string, string> = {
@@ -18,6 +19,20 @@ const RiskBadge = ({ score }: { score: number }) => {
 };
 
 export default function ScanDetailModal({ scan, onClose }: { scan: any; onClose: () => void }) {
+  // Escape closes the panel and the list behind it stops scrolling while it is open.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [onClose]);
+
   if (!scan) return null;
 
   const exec = scan.executiveSummary || {};

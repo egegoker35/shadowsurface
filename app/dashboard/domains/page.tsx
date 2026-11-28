@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { ConfirmAction } from '@/components/InlineAction';
 
 /**
  * Domain ownership page. Every row carries the exact TXT record the customer has to
@@ -12,6 +13,7 @@ export default function DomainsPage() {
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [rowError, setRowError] = useState<{ id: string; message: string } | null>(null);
   const token = typeof window !== 'undefined' ? localStorage.getItem('ss_token') : null;
 
   const load = useCallback(async () => {
@@ -63,8 +65,13 @@ export default function DomainsPage() {
   };
 
   const remove = async (id: string) => {
-    if (!confirm('Remove this domain from the list?')) return;
-    await fetch(`/api/domains?id=${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    setRowError(null);
+    const res = await fetch(`/api/domains?id=${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      setRowError({ id, message: d.error || 'Could not remove this domain.' });
+      return;
+    }
     load();
   };
 
@@ -138,12 +145,26 @@ export default function DomainsPage() {
                             {busy === d.id ? 'Checking DNS...' : 'Verify'}
                           </button>
                         )}
-                        <button onClick={() => remove(d.id)}
-                          className="px-3 py-1.5 rounded-lg bg-sev-critical/10 hover:bg-sev-critical/20 border border-sev-critical/35 text-xs text-sev-critical transition-colors">
+                        <ConfirmAction
+                          onConfirm={() => remove(d.id)}
+                          confirmLabel="Click again to remove"
+                          title="Remove this domain"
+                          className="rounded-lg border border-sev-critical/35 bg-sev-critical/10 px-3 py-1.5 text-xs text-sev-critical transition-colors hover:bg-sev-critical/20"
+                          armedClassName="rounded-lg border border-sev-critical bg-sev-critical px-3 py-1.5 text-xs font-semibold text-[#1A0705]"
+                        >
                           Remove
-                        </button>
+                        </ConfirmAction>
                       </div>
                     </div>
+
+                    {rowError && rowError.id === d.id && (
+                      <div role="alert" className="mt-2 flex items-center gap-2 rounded-lg border border-sev-critical/35 bg-sev-critical/10 px-3 py-2 text-xs text-sev-critical">
+                        <span className="break-words">{rowError.message}</span>
+                        <button onClick={() => setRowError(null)} className="ml-auto shrink-0 underline underline-offset-2">
+                          Dismiss
+                        </button>
+                      </div>
+                    )}
 
                     <div className="mt-3 rounded-lg bg-canvas border border-line p-3 text-xs">
                       <div className="flex items-center justify-between gap-3">

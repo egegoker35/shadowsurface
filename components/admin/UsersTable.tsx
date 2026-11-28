@@ -1,6 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import Pagination from './Pagination';
+import { ConfirmAction, Spinner } from '@/components/InlineAction';
+import { useRowState, adminFetch } from './rowState';
 
 const PLAN_STYLES: Record<string, string> = {
   free: 'bg-panelAlt/80 text-subtle border-line',
@@ -8,6 +10,13 @@ const PLAN_STYLES: Record<string, string> = {
   professional: 'bg-brand/10 text-brandLight border-brand/40',
   enterprise: 'bg-warn/10 text-warn border-warn/35',
 };
+
+const PLANS: Array<{ id: string; label: string }> = [
+  { id: 'free', label: 'Free' },
+  { id: 'starter', label: 'Starter' },
+  { id: 'professional', label: 'Professional' },
+  { id: 'enterprise', label: 'Enterprise' },
+];
 
 // Deep tones only: avatar initials are white, so each chip has to clear 4.5:1.
 const AVATAR_COLORS = ['bg-[#1D4ED8]', 'bg-[#2C5A7C]', 'bg-[#8A5A12]', 'bg-[#0F6B4F]', 'bg-[#6B3F73]', 'bg-[#4A5568]'];
@@ -31,6 +40,10 @@ function planState(org: any) {
   return { text: `${days}d left`, tone: 'text-muted' };
 }
 
+const BTN = 'rounded-lg border px-2 py-2 text-[11px] font-bold transition-colors disabled:cursor-not-allowed';
+const BTN_IDLE = 'border-line bg-canvas/60 text-muted hover:border-lineStrong hover:text-heading';
+const BTN_ON = 'border-brand/45 bg-brand/15 text-brandLight';
+
 export default function UsersTable({
   users,
   total,
@@ -39,6 +52,7 @@ export default function UsersTable({
   pageSize,
   onPage,
   onRefresh,
+  onClear,
 }: {
   users: any[];
   total: number;
@@ -47,212 +61,415 @@ export default function UsersTable({
   pageSize: number;
   onPage: (p: number) => void;
   onRefresh: () => void;
+  onClear?: () => void;
 }) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('ss_admin_token') : null;
-  const [notice, setNotice] = useState('');
-  const [tempCred, setTempCred] = useState<{ email: string; password: string } | null>(null);
+  const { state, patch, flash, run } = useRowState();
+  const [openId, setOpenId] = useState<string | null>(null);
 
-  const call = async (url: string, init: RequestInit) => {
-    setNotice('');
-    const res = await fetch(url, init);
-    if (res.ok) onRefresh();
-    else {
-      const d = await res.json().catch(() => ({}));
-      setNotice(d.error || 'The action failed.');
-    }
+  const applyPlan = (u: any, plan: string) =>
+    run(
+      u.id,
+      `plan:${plan}`,
+      async () => {
+        if ((u.org?.plan || 'free') === plan) return 'Already on this plan';
+        await adminFetch(
+          '/api/admin/upgrade',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: u.id, plan }),
+          },
+          token
+        );
+        return `${plan} applied`;
+      },
+      onRefresh
+    );
+
+  const setRole = (u: any, role: string) =>
+    run(
+      u.id,
+      `role:${role}`,
+      async () => {
+        await adminFetch(
+          '/api/admin/update-role',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: u.id, role }),
+          },
+          token
+        );
+        return role === 'client' ? 'Now read-only' : 'Can scan again';
+      },
+      onRefresh
+    );
+
+  const toggleDomains = (u: any) =>
+    run(
+      u.id,
+      'domains',
+      async () => {
+        const next = !u.org?.requireDomainVerification;
+        await adminFetch(
+          '/api/admin/toggle-verification',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orgId: u.orgId, enabled: next }),
+          },
+          token
+        );
+        return next ? 'Verified domains only' : 'Any domain allowed';
+      },
+      onRefresh
+    );
+
+  const resetPassword = (u: any) =>
+    run(u.id, 'password', async () => {
+      const d = await adminFetch(
+        '/api/admin/reset-password',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: u.id }),
+        },
+        token
+      );
+      if (!d.tempPassword) throw new Error('The API did not return a temporary password.');
+      patch(u.id, { temp: d.tempPassword });
+      return 'Temporary password issued';
+    });
+
+  const del = (u: any) =>
+    run(
+      u.id,
+      'delete',
+      async () => {
+        await adminFetch(`/api/admin/delete-user?id=${u.id}`, { method: 'DELETE' }, token);
+        return 'Account deleted';
+      },
+      onRefresh
+    );
+
+  const copy = (id: string, value: string) => {
+    navigator.clipboard?.writeText(value);
+    flash(id, 'Password copied');
   };
-
-  const resetPassword = async (u: any) => {
-    if (!confirm(`Issue a temporary password for ${u.email}? Their current password stops working immediately.`)) return;
-    setNotice('');
-    const res = await fetch('/api/admin/reset-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ userId: u.id }),
-    });
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setNotice(d.error || 'Password reset failed.');
-      return;
-    }
-    setTempCred({ email: d.email || u.email, password: d.tempPassword });
-  };
-
-  const upgrade = (userId: string, plan: string) =>
-    call('/api/admin/upgrade', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ userId, plan }),
-    });
-
-  const del = (userId: string) => {
-    if (!confirm('Delete this account? Their scans stay in the database for audit.')) return;
-    call(`/api/admin/delete-user?id=${userId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
-  };
-
-  const toggleOwnership = (orgId: string, enabled: boolean) =>
-    call('/api/admin/toggle-verification', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ orgId, enabled }),
-    });
-
-  const setRole = (userId: string, role: string) =>
-    call('/api/admin/update-role', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ userId, role }),
-    });
 
   return (
-    <div className="bg-panel/80 border border-line rounded-lg overflow-hidden shadow-xl shadow-black/20">
-      <div className="px-7 py-5 border-b border-line flex justify-between items-center">
-        <div>
-          <h3 className="text-lg font-bold text-heading">Users</h3>
-          <p className="text-xs text-muted mt-0.5">{total} account(s) match this view</p>
+    <div className="overflow-hidden rounded-xl border border-line bg-panel">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
+        <div className="flex items-baseline gap-2.5">
+          <h3 className="text-sm font-semibold text-heading">Accounts</h3>
+          <span className="text-xs tabular-nums text-muted">
+            {total} {total === 1 ? 'account' : 'accounts'}
+          </span>
         </div>
-        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-panelAlt/80 text-body border border-line">
-          {total} total
-        </span>
+        {pages > 1 && (
+          <span className="text-[11px] tabular-nums text-muted">
+            Page {page} of {pages}
+          </span>
+        )}
       </div>
-      {tempCred && (
-        <div className="mx-7 mt-5 rounded-lg border border-brand/35 bg-brand/10 px-4 py-3">
-          <div className="text-sm font-semibold text-brand">Temporary password for {tempCred.email}</div>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <code className="font-mono text-heading bg-canvas/70 border border-line px-2.5 py-1 rounded text-sm">{tempCred.password}</code>
-            <button
-              onClick={() => navigator.clipboard?.writeText(tempCred.password)}
-              className="text-[11px] font-bold text-brand hover:text-brand underline underline-offset-2"
-            >
-              Copy
-            </button>
-            <button onClick={() => setTempCred(null)} className="text-[11px] text-subtle hover:text-heading underline underline-offset-2">
-              Dismiss
-            </button>
-          </div>
-          <p className="text-[11px] text-muted mt-1.5">Shown once and stored only as a hash. Deliver it over a secure channel.</p>
-        </div>
-      )}
-      {notice && (
-        <div className="mx-7 mt-5 rounded-lg border border-sev-critical/35 bg-sev-critical/10 px-4 py-2.5 text-xs text-sev-critical">{notice}</div>
-      )}
       <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left">
-          <thead className="text-[11px] text-muted uppercase tracking-wider bg-canvas/60 border-b border-line">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-line bg-panelAlt/40 text-[10px] uppercase tracking-[0.12em] text-muted">
             <tr>
-              <th className="px-7 py-3.5 font-semibold">User</th>
-              <th className="px-7 py-3.5 font-semibold">Role</th>
-              <th className="px-7 py-3.5 font-semibold">Plan</th>
-              <th className="px-7 py-3.5 font-semibold">Verified</th>
-              <th className="px-7 py-3.5 font-semibold">Joined</th>
-              <th className="px-7 py-3.5 font-semibold text-right">Actions</th>
+              <th className="px-3 py-3 font-semibold sm:px-6">User</th>
+              <th className="px-3 py-3 font-semibold sm:px-6">Role</th>
+              <th className="hidden px-6 py-3 font-semibold sm:table-cell">Plan</th>
+              <th className="hidden px-6 py-3 font-semibold sm:table-cell">Verified</th>
+              <th className="hidden px-6 py-3 font-semibold sm:table-cell">Joined</th>
+              <th className="px-3 py-3 text-right font-semibold sm:px-6">
+                <span className="sr-only">Account actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {users.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-7 py-16 text-center text-muted text-sm">
-                  No accounts match this search.
+                <td colSpan={6} className="px-3 py-12 text-center sm:px-6">
+                  <p className="text-sm text-muted">No accounts match this search.</p>
+                  {onClear && (
+                    <button
+                      type="button"
+                      onClick={onClear}
+                      className="mt-3 rounded-lg border border-line px-3 py-1.5 text-[11px] font-bold text-body transition-colors hover:border-lineStrong hover:text-heading"
+                    >
+                      Clear search
+                    </button>
+                  )}
                 </td>
               </tr>
             )}
             {users.map((u: any) => {
-              const state = planState(u.org);
+              const st = state[u.id] || {};
+              const expiry = planState(u.org);
+              const open = openId === u.id;
+              const panelId = `user-actions-${u.id}`;
               return (
-                <tr key={u.id} className="border-b border-line hover:bg-panelAlt/30 transition-colors">
-                  <td className="px-7 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-full ${avatarColor(u.email)} flex items-center justify-center text-xs font-bold text-heading shrink-0`}>
-                        {initials(u.email)}
+                <Fragment key={u.id}>
+                  <tr
+                    className={`border-b border-line transition-colors ${
+                      open ? 'bg-panelAlt/40' : 'hover:bg-panelAlt/25'
+                    } ${st.busy === 'delete' ? 'opacity-60' : ''}`}
+                  >
+                    <td className="px-3 py-3.5 sm:px-6">
+                      <div className="flex items-center gap-2.5 sm:gap-3">
+                        <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${avatarColor(u.email)} text-[11px] font-bold text-white`}>
+                          {initials(u.email)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="max-w-[120px] truncate font-semibold text-heading sm:max-w-none">{u.email}</span>
+                            <span
+                              className={`sm:hidden ${u.verified ? 'text-brand' : 'text-muted'}`}
+                              title={u.verified ? 'Verified' : 'Unverified'}
+                              aria-label={u.verified ? 'Verified' : 'Unverified'}
+                            >
+                              {u.verified ? '✓' : '·'}
+                            </span>
+                          </div>
+                          <div className="font-mono text-[10px] text-muted">{u.id.slice(0, 8)}</div>
+                          <div className="mt-0.5 text-[10px] capitalize text-muted sm:hidden">
+                            {u.org?.plan || 'free'}
+                            {expiry ? ` · ${expiry.text}` : ''}
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <div className="font-semibold text-heading">{u.email}</div>
-                        <div className="text-[11px] text-muted font-mono">{u.id.slice(0, 8)}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-7 py-4">
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${
-                        u.role === 'admin'
-                          ? 'bg-brand/10 text-brandLight border-brand/40'
-                          : u.role === 'client'
-                            ? 'bg-info/10 text-info border-info/35'
-                            : 'bg-panelAlt text-subtle border-line'
-                      }`}
-                    >
-                      {u.role === 'admin' ? 'ADMIN' : u.role === 'client' ? 'READ-ONLY' : 'USER'}
-                    </span>
-                  </td>
-                  <td className="px-7 py-4">
-                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize border ${PLAN_STYLES[u.org?.plan] || PLAN_STYLES.free}`}>
-                      {u.org?.plan || 'free'}
-                    </span>
-                    {state && <div className={`text-[10px] mt-1 ${state.tone}`}>{state.text}</div>}
-                  </td>
-                  <td className="px-7 py-4">
-                    <span className={`text-xs font-semibold ${u.verified ? 'text-brand' : 'text-muted'}`}>
-                      {u.verified ? 'Verified' : 'Unverified'}
-                    </span>
-                  </td>
-                  <td className="px-7 py-4 text-muted text-xs">
-                    {new Date(u.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
-                  </td>
-                  <td className="px-7 py-4">
-                    <div className="flex gap-1.5 justify-end items-center">
-                      {['free', 'starter', 'professional', 'enterprise'].map((p) => (
-                        <button
-                          key={p}
-                          onClick={() => upgrade(u.id, p)}
-                          title={`Set plan: ${p} (one billing period)`}
-                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors capitalize ${
-                            u.org?.plan === p
-                              ? 'bg-brand/25 text-brand border-brand/35'
-                              : 'bg-panelAlt/80 text-muted border-line hover:bg-panelAlt hover:text-body'
-                          }`}
-                        >
-                          {p.slice(0, 3)}
-                        </button>
-                      ))}
-                      <button
-                        onClick={() => resetPassword(u)}
-                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-info/35 text-info hover:bg-info/20 transition-colors"
-                        title="Issue a temporary password"
+                    </td>
+                    <td className="px-3 py-3.5 sm:px-6">
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                          u.role === 'admin'
+                            ? 'border-brand/40 bg-brand/10 text-brandLight'
+                            : u.role === 'client'
+                              ? 'border-info/35 bg-info/10 text-info'
+                              : 'border-line bg-panelAlt text-subtle'
+                        }`}
                       >
-                        Reset PW
-                      </button>
-                      {u.role !== 'admin' && (
-                        <button
-                          onClick={() => setRole(u.id, u.role === 'client' ? 'user' : 'client')}
-                          className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-sev-high/35 text-sev-high hover:bg-sev-high/20 transition-colors"
-                          title={u.role === 'client' ? 'Allow this account to start scans again' : 'Make read-only: can view reports, cannot start scans'}
-                        >
-                          {u.role === 'client' ? 'Editor' : 'Read-only'}
-                        </button>
-                      )}
-                      {u.orgId && (
-                        <button
-                          onClick={() => toggleOwnership(u.orgId, !u.org?.requireDomainVerification)}
-                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
-                            u.org?.requireDomainVerification
-                              ? 'border-brand/35 text-brand bg-brand/10'
-                              : 'border-line text-muted hover:text-body'
-                          }`}
-                          title="Only allow scans of domains this organization has verified with a DNS TXT record"
-                        >
-                          {u.org?.requireDomainVerification ? 'Verified-only' : 'Any domain'}
-                        </button>
-                      )}
+                        {u.role === 'admin' ? 'ADMIN' : u.role === 'client' ? 'READ-ONLY' : 'USER'}
+                      </span>
+                    </td>
+                    <td className="hidden px-6 py-3.5 sm:table-cell">
+                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${PLAN_STYLES[u.org?.plan] || PLAN_STYLES.free}`}>
+                        {u.org?.plan || 'free'}
+                      </span>
+                      {expiry && <div className={`mt-1 text-[10px] ${expiry.tone}`}>{expiry.text}</div>}
+                    </td>
+                    <td className="hidden px-6 py-3.5 sm:table-cell">
+                      <span className={`text-xs font-semibold ${u.verified ? 'text-brand' : 'text-muted'}`}>
+                        {u.verified ? 'Verified' : 'Unverified'}
+                      </span>
+                    </td>
+                    <td className="hidden px-6 py-3.5 text-xs text-muted sm:table-cell">
+                      {new Date(u.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                    </td>
+                    <td className="px-3 py-3.5 text-right sm:px-6">
                       <button
-                        onClick={() => del(u.id)}
-                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-sev-critical/35 text-sev-critical hover:bg-sev-critical/20 transition-colors"
-                        title="Delete account"
+                        type="button"
+                        onClick={() => setOpenId(open ? null : u.id)}
+                        aria-expanded={open}
+                        aria-controls={panelId}
+                        aria-label="Manage"
+                        title="Manage account"
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors sm:px-2.5 ${
+                          open
+                            ? 'border-brand/40 bg-brand/10 text-brandLight'
+                            : 'border-line text-body hover:border-lineStrong hover:text-heading'
+                        }`}
                       >
-                        Delete
+                        <span className="hidden sm:inline">Manage</span>
+                        <svg
+                          className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`}
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        >
+                          <path d="M5 7.5 10 12.5 15 7.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
                       </button>
-                    </div>
-                  </td>
-                </tr>
+                    </td>
+                  </tr>
+
+                  {open && (
+                    <tr id={panelId} className="border-b border-line bg-canvas/50">
+                      <td colSpan={6} className="px-3 pb-5 pt-1 sm:px-6">
+                        <div className="rounded-xl border border-line bg-panel/70">
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+                            <div className="flex min-w-0 items-center gap-2 text-[11px]">
+                              <span className="font-semibold text-heading">{u.email}</span>
+                              <span className="text-muted">/</span>
+                              <span className="text-muted">Manage account</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              {st.saved && (
+                                <span role="status" className="text-[11px] font-semibold text-brandLight">
+                                  {st.saved}
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setOpenId(null)}
+                                className="rounded-md border border-line px-2 py-1 text-[11px] font-semibold text-muted transition-colors hover:text-heading"
+                              >
+                                Close
+                              </button>
+                            </div>
+                          </div>
+
+                          {st.error && (
+                            <div role="alert" className="border-b border-line bg-sev-critical/5 px-4 py-2.5 text-[11px] text-sev-critical">
+                              {st.error}
+                            </div>
+                          )}
+
+                          <div className="grid gap-5 p-4 md:grid-cols-3">
+                            <section>
+                              <h4 className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">Plan</h4>
+                              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                                Sets a 30-day period from today. Applies to every member of the workspace.
+                              </p>
+                              <div className="mt-3 grid grid-cols-2 gap-1.5">
+                                {PLANS.map((p) => {
+                                  const on = (u.org?.plan || 'free') === p.id;
+                                  return (
+                                    <button
+                                      key={p.id}
+                                      type="button"
+                                      onClick={() => applyPlan(u, p.id)}
+                                      disabled={!!st.busy}
+                                      aria-pressed={on}
+                                      className={`${BTN} inline-flex items-center justify-center gap-1.5 ${on ? BTN_ON : BTN_IDLE}`}
+                                    >
+                                      {st.busy === `plan:${p.id}` && <Spinner />}
+                                      {p.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </section>
+
+                            <section>
+                              <h4 className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">Access</h4>
+                              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                                Read-only accounts can open reports but cannot start scans.
+                              </p>
+                              {u.role === 'admin' ? (
+                                <p className="mt-3 rounded-lg border border-line bg-canvas/60 px-2.5 py-2 text-[11px] text-body">
+                                  Administrator — the role is fixed for this account.
+                                </p>
+                              ) : (
+                                <div className="mt-3 grid grid-cols-2 gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setRole(u, 'user')}
+                                    disabled={!!st.busy}
+                                    aria-pressed={u.role !== 'client'}
+                                    className={`${BTN} inline-flex items-center justify-center gap-1.5 ${u.role !== 'client' ? BTN_ON : BTN_IDLE}`}
+                                  >
+                                    {st.busy === 'role:user' && <Spinner />}
+                                    Editor
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setRole(u, 'client')}
+                                    disabled={!!st.busy}
+                                    aria-pressed={u.role === 'client'}
+                                    className={`${BTN} inline-flex items-center justify-center gap-1.5 ${u.role === 'client' ? BTN_ON : BTN_IDLE}`}
+                                  >
+                                    {st.busy === 'role:client' && <Spinner />}
+                                    Read-only
+                                  </button>
+                                </div>
+                              )}
+                              {u.orgId && (
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={!!u.org?.requireDomainVerification}
+                                  onClick={() => toggleDomains(u)}
+                                  disabled={!!st.busy}
+                                  className={`mt-1.5 flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors ${
+                                    u.org?.requireDomainVerification
+                                      ? 'border-brand/40 bg-brand/10'
+                                      : 'border-line bg-canvas/60 hover:border-lineStrong'
+                                  }`}
+                                >
+                                  <span className="text-[11px] font-semibold text-body">
+                                    {st.busy === 'domains' ? 'Saving…' : 'Verified domains only'}
+                                  </span>
+                                  <span
+                                    className={`flex h-4 w-8 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                                      u.org?.requireDomainVerification ? 'bg-brand' : 'bg-lineStrong'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`h-3 w-3 rounded-full bg-[#04140C] transition-transform ${
+                                        u.org?.requireDomainVerification ? 'translate-x-4' : 'translate-x-0'
+                                      }`}
+                                    />
+                                  </span>
+                                </button>
+                              )}
+                            </section>
+
+                            <section>
+                              <h4 className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">Security</h4>
+                              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                                Issues a one-time password. The current password stops working immediately.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => resetPassword(u)}
+                                disabled={!!st.busy}
+                                className={`${BTN} mt-3 inline-flex w-full items-center justify-center gap-1.5 border-line bg-panelAlt/60 text-heading hover:border-lineStrong hover:bg-panelAlt`}
+                              >
+                                {st.busy === 'password' && <Spinner />}
+                                {st.busy === 'password' ? 'Issuing…' : 'Issue temporary password'}
+                              </button>
+                              {st.temp && (
+                                <div className="mt-2 rounded-lg border border-brand/35 bg-brand/10 p-2.5">
+                                  <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-brand">Shown once</div>
+                                  <div className="mt-1.5 flex items-center gap-2">
+                                    <code className="min-w-0 flex-1 truncate rounded border border-line bg-canvas/70 px-2 py-1 font-mono text-xs text-heading">
+                                      {st.temp}
+                                    </code>
+                                    <button
+                                      type="button"
+                                      onClick={() => copy(u.id, st.temp!)}
+                                      className="shrink-0 text-[11px] font-bold text-brand underline underline-offset-2"
+                                    >
+                                      Copy
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </section>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2.5">
+                            <ConfirmAction
+                              busy={st.busy === 'delete'}
+                              onConfirm={() => del(u)}
+                              confirmLabel="Click again to delete"
+                              title="Delete this account"
+                              className="rounded-lg border border-sev-critical/35 px-2.5 py-1.5 text-[11px] font-bold text-sev-critical hover:bg-sev-critical/20"
+                              armedClassName="rounded-lg border border-sev-critical bg-sev-critical px-2.5 py-1.5 text-[11px] font-bold text-[#1A0705]"
+                            >
+                              Delete account
+                            </ConfirmAction>
+                            <p className="text-[10px] text-muted">Scans stay in the database for audit.</p>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>

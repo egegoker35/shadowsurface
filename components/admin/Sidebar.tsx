@@ -57,20 +57,40 @@ const tabs = [
   },
 ];
 
-export default function Sidebar({ active, onChange }: { active: string; onChange: (id: string) => void }) {
+export default function Sidebar({
+  active,
+  onChange,
+  counts,
+}: {
+  active: string;
+  onChange: (id: string) => void;
+  counts?: Record<string, number> | null;
+}) {
+  // Live counters from the overview aggregate. Leads show the unreviewed number, because
+  // that is the one an operator has to act on.
+  const badgeFor = (id: string): { value: number; warn: boolean } | null => {
+    if (!counts) return null;
+    if (id === 'leads') {
+      const pending = counts.pendingLeads ?? 0;
+      return pending > 0 ? { value: pending, warn: true } : null;
+    }
+    const value = counts[id];
+    return typeof value === 'number' ? { value, warn: false } : null;
+  };
+
   return (
-    <aside className="w-72 bg-canvas border-r border-line min-h-screen flex flex-col shrink-0">
+    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-line bg-canvas">
       {/* Brand */}
-      <div className="px-7 pt-8 pb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-brand flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+      <div className="px-5 pb-6 pt-7">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand">
+            <svg className="h-5 w-5 text-[#04140C]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9.348 14.652a3.75 3.75 0 010-5.304m5.304 0a3.75 3.75 0 010 5.304m-7.425 2.121a6.75 6.75 0 010-9.546m9.546 0a6.75 6.75 0 010 9.546M12 12h.008v.008H12V12z" />
             </svg>
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-heading tracking-tight leading-none">ShadowSurface</h1>
-            <p className="text-[10px] text-muted mt-1 uppercase tracking-[0.2em] font-semibold">Admin Console</p>
+            <div className="text-[17px] font-semibold leading-none tracking-tight text-heading">ShadowSurface</div>
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Admin Console</p>
           </div>
         </div>
       </div>
@@ -80,19 +100,39 @@ export default function Sidebar({ active, onChange }: { active: string; onChange
         <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-body">Menu</p>
         {tabs.map((tab) => {
           const isActive = active === tab.id;
+          const badge = badgeFor(tab.id);
           return (
             <button
               key={tab.id}
               onClick={() => onChange(tab.id)}
-              className={`w-full relative flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-semibold transition-all duration-150 ${
+              aria-current={isActive ? 'page' : undefined}
+              title={
+                tab.id === 'leads' && badge
+                  ? `${badge.value} lead(s) waiting for review`
+                  : badge
+                    ? `${badge.value} total`
+                    : undefined
+              }
+              className={`relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
                 isActive
                   ? 'bg-gradient-to-r from-brand/15 to-transparent text-brandLight'
-                  : 'text-muted hover:text-heading hover:bg-panelAlt/60'
+                  : 'text-muted hover:bg-panelAlt/60 hover:text-heading'
               }`}
             >
-              {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-full bg-brand shadow-[0_0_12px_rgba(52,211,153,0.45)]" />}
-              <span className={isActive ? 'text-brandLight' : 'text-muted group-hover:text-body'}>{tab.icon}</span>
+              {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand shadow-[0_0_12px_rgba(52,211,153,0.45)]" />}
+              <span className={isActive ? 'text-brandLight' : 'text-muted'}>{tab.icon}</span>
               {tab.label}
+              {badge && (
+                <span
+                  className={`ml-auto rounded-md border px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                    badge.warn
+                      ? 'border-warn/35 bg-warn/10 text-warn'
+                      : 'border-line bg-panelAlt/60 text-muted'
+                  }`}
+                >
+                  {badge.value}
+                </span>
+              )}
             </button>
           );
         })}

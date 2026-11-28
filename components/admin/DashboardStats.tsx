@@ -35,18 +35,18 @@ export default function DashboardStats({ data }: { data: any }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
         {cards.map((c) => (
-          <div key={c.label} className="bg-panel/80 border border-line rounded-lg p-6 ">
-            <div className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-subtle">{c.label}</div>
-            <div className={`text-[26px] font-semibold mt-2.5 tracking-tight ${c.tone}`}>{c.value}</div>
-            <div className="text-xs text-muted mt-2">{c.sub}</div>
+          <div key={c.label} className="rounded-xl border border-line bg-panel p-4 sm:p-6">
+            <div className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-subtle sm:text-[11px]">{c.label}</div>
+            <div className={`mt-2 text-[22px] font-semibold tracking-tight sm:mt-2.5 sm:text-[26px] ${c.tone}`}>{c.value}</div>
+            <div className="mt-1.5 text-[11px] text-muted sm:mt-2 sm:text-xs">{c.sub}</div>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-panel/80 border border-line rounded-lg p-6">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="rounded-xl border border-line bg-panel p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-heading">Organizations by plan</h3>
             <span className="text-[11px] text-muted">{planTotal} total</span>
@@ -73,7 +73,7 @@ export default function DashboardStats({ data }: { data: any }) {
           </ul>
         </div>
 
-        <div className="bg-panel/80 border border-line rounded-lg p-6">
+        <div className="rounded-xl border border-line bg-panel p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-heading">Scan verdicts, last 30 days</h3>
             <span className="text-[11px] text-muted">completed only</span>
@@ -137,7 +137,7 @@ function SystemChecks({ config }: { config?: any }) {
   if (!rows.length) return null;
 
   return (
-    <div className="bg-panel/80 border border-line rounded-lg p-6">
+    <div className="rounded-xl border border-line bg-panel p-5 sm:p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-bold text-heading">System checks</h3>
         <span className="text-[11px] text-muted">{rows.filter((r) => !r.ok).length} warning(s)</span>
