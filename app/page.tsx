@@ -319,7 +319,7 @@ export default function LandingPage() {
             <ReportPreview />
             <div className="mt-4 flex items-center gap-2 text-[12px] text-subtle">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-              Generated from a real scan, not a mock-up
+              Sample data — the report layout is the production one
             </div>
           </div>
         </div>
@@ -480,7 +480,7 @@ export default function LandingPage() {
       <section className="bg-[#121A17] px-6 py-16 text-[#E7E9E5] sm:py-20">
         <div className="mx-auto max-w-[1120px]">
           <div className="grid gap-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14">
-            <div>
+            <div className="lg:sticky lg:top-24 lg:self-start">
               <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#7FC0A8]">
                 Restraint
               </p>
