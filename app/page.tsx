@@ -287,7 +287,7 @@ export default function LandingPage() {
               src="/shots/workspace.png"
               alt="ShadowSurface workspace: attack surface overview with findings by severity and recent scans"
               path="app.shadowsurface.app/dashboard"
-              width={1200}
+              width={1188}
               height={716}
             />
             <p className="mt-3 text-center text-[12px] text-subtle">
@@ -358,7 +358,7 @@ export default function LandingPage() {
               src="/shots/report.png"
               alt="Scan report with overall risk, severity breakdown, asset inventory and findings carrying evidence"
               path="app.shadowsurface.app/dashboard/scans/report"
-              width={1200}
+              width={1188}
               height={716}
             />
           </div>
@@ -390,7 +390,7 @@ export default function LandingPage() {
               src="/shots/changes.png"
               alt="Change report listing new and resolved findings between two scans"
               path="app.shadowsurface.app/dashboard/scans/changes"
-              width={1200}
+              width={1188}
               height={636}
             />
           </div>
