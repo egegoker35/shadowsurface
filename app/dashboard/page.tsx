@@ -97,7 +97,7 @@ export default function DashboardPage() {
           <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-brandLight">Workspace</p>
           <h1 className="mt-1 text-[1.6rem] font-semibold leading-none tracking-[-0.015em] text-heading">Dashboard</h1>
         </div>
-        <span className="rounded-[3px] border border-sev-low/35 bg-sev-low/10 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-sev-low">
+        <span className="rounded-[3px] border border-brandLight/30 bg-brandLight/10 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-brandLight">
           {plan} plan
         </span>
       </div>
@@ -147,8 +147,8 @@ export default function DashboardPage() {
         ) : (
           <form onSubmit={startScan} className="flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row gap-3">
-              <input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="example.com or 192.168.1.1 (comma-separated for bulk)" required className="flex-1 px-4 py-2.5 rounded-lg bg-canvas border border-line focus:outline-none focus:ring-2 focus:ring-jade/40" />
-              <select value={scanType} onChange={(e) => setScanType(e.target.value)} className="px-4 py-2.5 rounded-lg bg-canvas border border-line focus:outline-none focus:ring-2 focus:ring-jade/40 text-sm">
+              <input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="example.com or 192.168.1.1 (comma-separated for bulk)" required className="flex-1 px-4 py-2.5 rounded-lg bg-canvas border border-line focus:outline-none focus:ring-2 focus:ring-brandLight/40" />
+              <select value={scanType} onChange={(e) => setScanType(e.target.value)} className="px-4 py-2.5 rounded-lg bg-canvas border border-line focus:outline-none focus:ring-2 focus:ring-brandLight/40 text-sm">
                 {SCAN_TYPES.map((t) => (
                   <option key={t.id} value={t.id} disabled={!allowedTypes.includes(t.id)}>
                     {t.label}{!allowedTypes.includes(t.id) ? ' (Upgrade)' : ''}
@@ -226,8 +226,21 @@ export default function DashboardPage() {
                         {s.status}
                       </span>
                     </td>
-                    <td className="py-2.5 text-[12px] font-semibold uppercase text-muted">
-                      {(s.executiveSummary as any)?.overallRisk || '—'}
+                    <td className="py-2.5">
+                      {(() => {
+                        const risk = (s.executiveSummary as any)?.overallRisk;
+                        const tone =
+                          risk === 'CRITICAL'
+                            ? 'text-sev-critical'
+                            : risk === 'HIGH'
+                              ? 'text-sev-high'
+                              : risk === 'MEDIUM'
+                                ? 'text-sev-medium'
+                                : risk === 'LOW'
+                                  ? 'text-sev-low'
+                                  : 'text-subtle';
+                        return <span className={`text-[12px] font-semibold uppercase ${tone}`}>{risk || '—'}</span>;
+                      })()}
                     </td>
                     <td className="whitespace-nowrap py-2.5 text-[12px] text-subtle">
                       {new Date(s.createdAt).toLocaleString()}

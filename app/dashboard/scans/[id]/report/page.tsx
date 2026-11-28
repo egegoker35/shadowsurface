@@ -67,8 +67,8 @@ export default function ScanReportPage() {
           </div>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="font-serif text-[2.1rem] leading-none tracking-[-0.02em] text-heading">{orgName || 'ShadowSurface'}</h1>
-              <p className="mt-2 text-sm text-muted">Attack surface intelligence report</p>
+              <h1 className="font-serif text-[2.1rem] leading-none tracking-[-0.02em] text-heading">{scan.target || orgName || 'ShadowSurface'}</h1>
+              <p className="mt-2 text-sm text-muted">Attack surface intelligence report{orgName ? ` for ${orgName}` : ''}</p>
               <p className="text-xs text-subtle mt-1">
                 Prepared by {process.env.NEXT_PUBLIC_OPERATOR_NAME || 'ShadowSurface Security'} &bull; Reporting period{' '}
                 {new Date(scan.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })}
@@ -95,7 +95,19 @@ export default function ScanReportPage() {
           }`}>
             <h2 className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">Overall risk</h2>
             <p className="text-3xl font-extrabold">{summary.overallRisk || 'INCONCLUSIVE'}</p>
-            <p className="mt-1 text-[12.5px] text-muted">{summary.criticalFindings || 0} critical findings</p>
+            <p className="mt-1 text-[12.5px] text-muted">
+              {(() => {
+                // The headline label comes from the highest asset risk score, so it can read
+                // HIGH while no single high finding exists. Show the real mix underneath.
+                const mix = [
+                  { k: 'critical', n: severityCount('critical') },
+                  { k: 'high', n: severityCount('high') },
+                  { k: 'medium', n: severityCount('medium') },
+                  { k: 'low', n: severityCount('low') },
+                ].filter((p) => p.n > 0);
+                return mix.length ? mix.map((p) => `${p.n} ${p.k}`).join(' · ') : 'No findings recorded';
+              })()}
+            </p>
             <p className="mt-0.5 font-mono text-[11.5px] text-muted">score {summary.riskScore || 0}/100</p>
           </div>
         </div>
