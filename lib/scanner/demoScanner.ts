@@ -5,7 +5,7 @@
  */
 
 import { resolve4 } from 'dns/promises';
-import { isPrivateIp } from '@/lib/middleware/security';
+import { isPrivateIp } from '@/lib/middleware/ip';
 import { SUBDOMAIN_WORDLIST } from './wordlist';
 import { isHostWithinDomain } from './hostnames';
 
@@ -116,7 +116,7 @@ async function queryCrtsh(domain: string): Promise<string[]> {
 }
 
 // ─── SSL Check ─────────────────────────────────────────────────────────────
-async function checkSSL(hostname: string): Promise<{ issuer?: string; validTo?: string; daysRemaining?: number; valid?: boolean; selfSigned?: boolean; weakCipher?: boolean } | null> {
+async function checkSSL(hostname: string): Promise<{ issuer?: string; validTo?: string; daysRemaining?: number; valid?: boolean; selfSigned?: boolean; weakCipher?: boolean; error?: string } | null> {
   try {
     const { request } = await import('https');
     return new Promise((resolve) => {
@@ -130,7 +130,9 @@ async function checkSSL(hostname: string): Promise<{ issuer?: string; validTo?: 
         const selfSigned = cert.issuer && cert.subject && JSON.stringify(cert.issuer) === JSON.stringify(cert.subject);
         resolve({ issuer: cert.issuer?.O || cert.issuer?.CN, validTo: cert.valid_to, daysRemaining, valid: daysRemaining !== undefined && daysRemaining > 0, selfSigned, weakCipher: false });
       });
-      req.on('error', () => resolve(null));
+      // A rejected handshake is a finding, not a missing observation: keep the OpenSSL
+      // code so expired, self-signed and hostname-mismatched certificates are reported.
+      req.on('error', (err: any) => resolve({ error: String(err?.code || 'tls_handshake_failed') }));
       req.on('timeout', () => { req.destroy(); resolve(null); });
       req.end();
     });
@@ -186,9 +188,14 @@ async function analyzeHttp(subdomain: string, ip: string): Promise<Record<string
   const headers: Record<string, string> = {};
   let body = '';
   let title = '';
+  let statusCode = 0;
   let tech: string | null = null;
   let version: string | null = null;
-  let sslInfo = null;
+
+  // TLS is inspected even when the HTTPS request fails: a certificate that browsers reject
+  // is exactly the case where fetch throws, so checking only after a successful fetch hid
+  // the most important TLS finding and reported the host as a plain-HTTP asset instead.
+  const sslInfo = await checkSSL(subdomain);
 
   // Try HTTPS first
   let url = `https://${subdomain}`;
@@ -196,19 +203,20 @@ async function analyzeHttp(subdomain: string, ip: string): Promise<Record<string
   try {
     const res = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(8000), redirect: 'follow' });
     success = true;
+    statusCode = res.status;
     res.headers.forEach((v, k) => { headers[k] = v; });
     body = await res.text().catch(() => '');
     title = body.match(/<title>([^<]*)<\/title>/i)?.[1] || '';
     const banner = Object.entries(headers).map(([k, v]) => `${k}: ${v}`).join('\n');
     tech = extractTech(banner);
     version = extractVersion(banner);
-    sslInfo = await checkSSL(subdomain);
   } catch {
     // Fallback HTTP
     try {
       url = `http://${subdomain}`;
       const res = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(8000), redirect: 'follow' });
       success = true;
+      statusCode = res.status;
       res.headers.forEach((v, k) => { headers[k] = v; });
       body = await res.text().catch(() => '');
       title = body.match(/<title>([^<]*)<\/title>/i)?.[1] || '';
@@ -218,15 +226,37 @@ async function analyzeHttp(subdomain: string, ip: string): Promise<Record<string
     } catch { /* unreachable */ }
   }
 
-  if (!success) return { subdomain, ip, reachable: false, findings: [], headers: {}, technology: null, version: null, cves: [], sslInfo: null, title: '', riskScore: 0 };
+  if (!success) {
+    const tlsFindings: Record<string, unknown>[] = [];
+    if (sslInfo?.error && /CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ERR_TLS/.test(sslInfo.error)) {
+      tlsFindings.push({
+        type: 'ssl_invalid',
+        severity: 'high',
+        description: `TLS certificate is not trusted by browsers (${sslInfo.error})`,
+      });
+    }
+    return {
+      subdomain, ip, reachable: false, findings: tlsFindings, headers: {}, technology: null, version: null,
+      cves: [], sslInfo, title: '', riskScore: 0,
+    };
+  }
 
   const banner = Object.entries(headers).map(([k, v]) => `${k}: ${v}`).join('\n');
 
   // Security headers
   const required = ['content-security-policy','x-frame-options','x-content-type-options','referrer-policy'];
   if (url.startsWith('https')) required.push('strict-transport-security');
-  const missing = required.filter(h => !headers[h]);
-  if (missing.length > 0) {
+  const missing = required.filter((h) => !headers[h]);
+  if (statusCode >= 400) {
+    // An error page belongs to the edge, not to the application. Grading its headers as if it
+    // were the product's front page produced findings that nobody could act on, and hid the
+    // more useful fact: the host is not serving a working page at all.
+    findings.push({
+      type: 'http_error_status',
+      severity: statusCode >= 500 ? 'medium' : 'low',
+      description: `The host answered HTTP ${statusCode} instead of a working page`,
+    });
+  } else if (missing.length > 0) {
     const sev = missing.includes('strict-transport-security') || missing.includes('content-security-policy') ? 'medium' : 'low';
     findings.push({ type: 'missing_security_headers', severity: sev, description: `Missing ${missing.length} security header(s): ${missing.join(', ')}` });
   }
@@ -236,10 +266,10 @@ async function analyzeHttp(subdomain: string, ip: string): Promise<Record<string
     findings.push({ type: 'information_disclosure', severity: 'low', description: `Server version disclosed: ${headers['server']}` });
   }
 
-  // CORS
-  if (headers['access-control-allow-origin'] === '*') {
-    findings.push({ type: 'cors_misconfiguration', severity: 'medium', description: 'Overly permissive CORS: Access-Control-Allow-Origin: *' });
-  }
+  // CORS is not judged from Access-Control-Allow-Origin alone: a public API may set * on
+  // purpose, and a real misconfiguration is only proven by sending an attacker Origin and
+  // observing it reflected with credentials. The demo sends no Origin, so claiming a CORS
+  // flaw here would be a guess rather than an observation.
 
   // Cookie flags. Header lookup is already lowercased, and a cookie can only be judged
   // against the transport it arrived on, so this is evaluated for HTTPS responses only.
@@ -252,6 +282,17 @@ async function analyzeHttp(subdomain: string, ip: string): Promise<Record<string
   }
 
   // SSL findings
+  if (sslInfo?.error && !/CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ERR_TLS/.test(sslInfo.error)) {
+    // The host answered over HTTP but not TLS (a plaintext port on 443, a proxy error, ...).
+    findings.push({
+      type: 'tls_unavailable',
+      severity: 'low',
+      description: `HTTPS is not available (${sslInfo.error}); the host only answered over HTTP`,
+    });
+  }
+  if (sslInfo?.error && /CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ERR_TLS/.test(sslInfo.error)) {
+    findings.push({ type: 'ssl_invalid', severity: 'high', description: `TLS certificate is not trusted by browsers (${sslInfo.error})` });
+  }
   if (sslInfo) {
     if (sslInfo.daysRemaining !== undefined && sslInfo.daysRemaining < 30) {
       // Renewal window, not an outage: under a week is high, under two weeks medium, the
@@ -343,6 +384,7 @@ export interface DemoScanResult {
   status: string;
   durationSeconds: number;
   totalSubdomains: number;
+  analyzedHosts: number;
   subdomains: string[];
   assets: Record<string, unknown>[];
   cloudAssets: Record<string, unknown>[];
@@ -368,13 +410,18 @@ export async function runDemoScan(target: string): Promise<DemoScanResult> {
   // Include root domain
   try { const ips = await resolve4(target); if (ips.length) dnsResults[target] = ips; } catch {}
 
-  const subdomains = Object.keys(dnsResults).slice(0, 30);
+  // The apex and www must be analysed first: the wordlist and crt.sh used to fill the
+  // 15-host analysis budget, so a domain with many subdomains could have its own home page
+  // skipped and reported as if the main site had never been checked.
+  const rest = Object.keys(dnsResults).filter((host) => host !== target && host !== `www.${target}`);
+  const subdomains = [target, `www.${target}`, ...rest].filter((host) => dnsResults[host]).slice(0, 30);
   const allIps = dnsResults;
 
   // HTTP analysis on subdomains (top 15)
   const assets: Record<string, unknown>[] = [];
   const allFindings: Record<string, unknown>[] = [];
-  for (let i = 0; i < Math.min(subdomains.length, 15); i += 5) {
+  const analysisBudget = Math.min(subdomains.length, 15);
+  for (let i = 0; i < analysisBudget; i += 5) {
     const batch = subdomains.slice(i, i + 5);
     const results = await Promise.allSettled(batch.map((sub) => analyzeHttp(sub, allIps[sub]?.[0] || '')));
     for (const r of results) {
@@ -397,7 +444,10 @@ export async function runDemoScan(target: string): Promise<DemoScanResult> {
   const medium = allFindings.filter((f) => (f as any).severity === 'medium').length;
 
   const riskScore = assets.reduce((max, a: any) => Math.max(max, Number(a.riskScore) || 0), 0);
-  const overallRisk = riskScore >= 85 ? 'CRITICAL' : riskScore >= 70 ? 'HIGH' : riskScore >= 40 ? 'MEDIUM' : 'LOW';
+  // No responding host is not "low risk": there is no evidence either way.
+  const overallRisk = assets.length === 0
+    ? 'UNKNOWN'
+    : riskScore >= 85 ? 'CRITICAL' : riskScore >= 70 ? 'HIGH' : riskScore >= 40 ? 'MEDIUM' : 'LOW';
 
   const recommendations: string[] = [];
   if (subdomains.length > 0) recommendations.push(`Found ${subdomains.length} subdomains — audit for orphaned or forgotten assets`);
@@ -409,7 +459,7 @@ export async function runDemoScan(target: string): Promise<DemoScanResult> {
 
   return {
     scanId, target, status: 'completed', durationSeconds: duration,
-    totalSubdomains: subdomains.length, subdomains,
+    totalSubdomains: subdomains.length, analyzedHosts: analysisBudget, subdomains,
     assets, cloudAssets,
     findings: allFindings,
     statistics: {

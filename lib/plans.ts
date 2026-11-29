@@ -15,6 +15,14 @@ export const PLAN_CONFIG: Record<string, PlanConfig> = {
   enterprise: { perHour: 100, perMonth: 9999, portLimit: 100, allowedTypes: ['subdomain', 'port', 'cve', 'cloud', 'full', 'bulk'], bulkDomains: 50 },
 };
 
+const PLAN_ORDER = ['free', 'starter', 'professional', 'enterprise'] as const;
+
+/** The cheapest plan that includes a scan type, used for accurate upgrade messages. */
+export function minimumPlanForType(scanType: string): string {
+  const found = PLAN_ORDER.find((plan) => PLAN_CONFIG[plan].allowedTypes.includes(scanType));
+  return found || 'enterprise';
+}
+
 export function configForPlan(plan?: string | null): PlanConfig {
   // Unknown plan strings must not fall back to a paid tier: an org row with a stale or
   // hand-edited value would otherwise receive starter limits for free.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PLAN_CONFIG, configForPlan, effectivePlan, isExpired, nextPeriodEnd, daysLeft } from '../lib/plans';
+import { PLAN_CONFIG, configForPlan, effectivePlan, isExpired, nextPeriodEnd, daysLeft, minimumPlanForType } from '../lib/plans';
 
 const DAY = 24 * 60 * 60 * 1000;
 const inDays = (n: number) => new Date(Date.now() + n * DAY);
@@ -59,4 +59,14 @@ test('daysLeft rounds up and is null without an end date', () => {
   assert.equal(daysLeft(inDays(5)), 5);
   assert.equal(daysLeft(inDays(5.5)), 6);
   assert.equal(daysLeft(null), null);
+});
+
+test('the upgrade message names the cheapest plan that actually includes the type', () => {
+  assert.equal(minimumPlanForType('subdomain'), 'free');
+  assert.equal(minimumPlanForType('port'), 'free');
+  assert.equal(minimumPlanForType('cve'), 'starter');
+  assert.equal(minimumPlanForType('cloud'), 'professional');
+  assert.equal(minimumPlanForType('full'), 'professional');
+  assert.equal(minimumPlanForType('bulk'), 'enterprise');
+  assert.equal(minimumPlanForType('nonsense'), 'enterprise');
 });

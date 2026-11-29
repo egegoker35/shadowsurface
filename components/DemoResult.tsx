@@ -21,29 +21,35 @@ function Badge({ severity }: { severity: string }) {
 
 export default function DemoResult({ result }: { result: any }) {
   if (!result) return null;
-  const subdomains = result.subdomains || [];
-  const assets = result.assets || [];
+  const subdomains: string[] = result.subdomains || [];
+  const assets: any[] = result.assets || [];
+  const cloudAssets: any[] = result.cloudAssets || [];
+
   // Tag every finding with the host it came from: the flat list showed the same header finding
   // twice with no indication that two different assets produced it.
-  const findings = assets.length
-    ? assets.flatMap((a: any) => (a.findings || []).map((f: any) => ({ ...f, host: a.subdomain })))
-    : (result.findings || []);
+  const findings = [
+    ...assets.flatMap((a: any) => (a.findings || []).map((f: any) => ({ ...f, host: a.subdomain }))),
+    ...cloudAssets.map((c: any) => ({ ...c, host: c.resourceId || 'cloud', severity: c.severity || 'high' })),
+  ];
   // The demo returns one entry per responding service, not a separate port list. Reading
   // result.ports left the "Open ports" count stuck at 0 on every scan.
-  const ports = assets.length
-    ? Array.from(new Map(assets.map((a: any) => [a.port, { port: a.port, service: a.service }])).values())
-    : (result.ports || []);
+  const ports = Array.from(new Map(assets.map((a: any) => [a.port, { port: a.port, service: a.service }])).values());
 
   // Risk comes from the scanner that produced the result, using the same weights as the full
   // report. Recomputing it here with a second formula made the demo and the report disagree.
   const riskScore = Number(result.executiveSummary?.riskScore)
-    || Math.max(0, ...(result.assets || []).map((a: any) => Number(a.riskScore) || 0));
+    || Math.max(0, ...assets.map((a: any) => Number(a.riskScore) || 0));
+
+  // A domain with no responding service is not a "0 risk" domain: reporting 0 would look like
+  // a clean bill of health for a host that was never actually inspected.
+  const reachable = assets.length > 0;
+  const analyzedHosts = Number(result.analyzedHosts) || Math.min(subdomains.length, 15);
 
   const metrics = [
     { value: subdomains.length, label: 'Subdomains' },
     { value: ports.length, label: 'Open ports' },
     { value: findings.length, label: 'Findings' },
-    { value: riskScore, label: 'Risk score' },
+    { value: reachable ? riskScore : '—', label: reachable ? 'Risk score' : 'Risk score (no host)' },
   ];
 
   return (
@@ -56,6 +62,15 @@ export default function DemoResult({ result }: { result: any }) {
           </div>
         ))}
       </dl>
+
+      {!reachable && (
+        <div className="border-b border-line px-4 py-3.5">
+          <p className="text-[13px] leading-[1.6] text-body">
+            None of the {analyzedHosts} host(s) we resolved answered on HTTP or HTTPS. The domain may
+            be parked, firewalled, or serve only non-web protocols, so there is nothing to grade yet.
+          </p>
+        </div>
+      )}
 
       {subdomains.length > 0 && (
         <div className="border-b border-line px-4 py-3.5">
@@ -77,6 +92,11 @@ export default function DemoResult({ result }: { result: any }) {
               </span>
             )}
           </div>
+          {analyzedHosts < subdomains.length && (
+            <p className="mt-2 text-[12px] text-subtle">
+              HTTP checks ran on the first {analyzedHosts} hosts, apex and www first.
+            </p>
+          )}
         </div>
       )}
 

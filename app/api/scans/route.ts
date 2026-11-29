@@ -4,7 +4,7 @@ import { getUserFromRequest, isReadOnly } from '@/lib/auth';
 import { rateLimitByUser } from '@/lib/middleware/rateLimit';
 import { isBlockedTarget, sanitizeTarget, hasSuspiciousInput } from '@/lib/middleware/security';
 import { z } from 'zod';
-import { configForPlan, effectivePlan, VALID_SCAN_TYPES } from '@/lib/plans';
+import { configForPlan, effectivePlan, minimumPlanForType, VALID_SCAN_TYPES } from '@/lib/plans';
 import { startScanExecution } from '@/lib/scanRunner';
 import { targetIsCovered } from '@/lib/domains';
 
@@ -20,9 +20,9 @@ export async function POST(req: NextRequest) {
     if (isReadOnly(user)) return NextResponse.json({ error: 'Read-only account' }, { status: 403 });
 
     const org = await prisma.organization.findUnique({ where: { id: user.orgId } });
-    const plan = org?.plan || 'free';
     // A lapsed subscription is treated as free until it is renewed.
-    const config = configForPlan(effectivePlan(org));
+    const plan = effectivePlan(org);
+    const config = configForPlan(plan);
 
     const body = await req.json();
     const parsed = createSchema.safeParse(body);
@@ -35,7 +35,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid scan type' }, { status: 400 });
     }
     if (!config.allowedTypes.includes(scanType)) {
-      return NextResponse.json({ error: `${scanType} scan requires ${plan === 'starter' ? 'Professional' : 'Enterprise'} plan. Upgrade at /pricing` }, { status: 403 });
+      const required = minimumPlanForType(scanType);
+      return NextResponse.json(
+        { error: `${scanType} scan is not included in the ${plan} plan. It requires ${required.charAt(0).toUpperCase() + required.slice(1)}. Upgrade at /pricing` },
+        { status: 403 }
+      );
     }
 
     const targets = rawTarget.split(',').map((t: string) => t.trim()).filter(Boolean);
@@ -77,23 +81,47 @@ export async function POST(req: NextRequest) {
     const primaryTarget = targets[0];
     const target = sanitizeTarget(primaryTarget);
 
-    // Rate limits run AFTER validation so rejected requests never consume quota.
-    const hourRL = await rateLimitByUser(user.id, config.perHour, 3600, 'scan');
-    if (!hourRL.success) {
-      return NextResponse.json({ error: `Hourly limit (${config.perHour}/hour). Upgrade at /pricing` }, { status: 429 });
+    // The plan cap is checked before the hourly limiter: a request that cannot run must
+    // not consume one of the account's hourly slots.
+    const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const monthWhere = { orgId: user.orgId, createdAt: { gte: monthAgo } };
+    const monthCount = await prisma.scan.count({ where: monthWhere });
+    if (monthCount >= config.perMonth) {
+      const oldest = await prisma.scan.findFirst({
+        where: monthWhere,
+        orderBy: { createdAt: 'asc' },
+        select: { createdAt: true },
+      });
+      const freeAt = oldest ? oldest.createdAt.getTime() + 30 * 24 * 60 * 60 * 1000 : Date.now() + 3600 * 1000;
+      const retryAfter = Math.max(60, Math.ceil((freeAt - Date.now()) / 1000));
+      return NextResponse.json(
+        { error: `Monthly limit reached (${config.perMonth} scans per 30 days on the ${plan} plan). Upgrade at /pricing` },
+        { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+      );
     }
 
-    const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const monthCount = await prisma.scan.count({
-      where: { orgId: user.orgId, createdAt: { gte: monthAgo } },
-    });
-    if (monthCount >= config.perMonth) {
-      return NextResponse.json({ error: `Monthly limit (${config.perMonth}/month). Upgrade at /pricing` }, { status: 429 });
+    const hourRL = await rateLimitByUser(user.id, config.perHour, 3600, 'scan');
+    if (!hourRL.success) {
+      return NextResponse.json(
+        { error: `Hourly limit (${config.perHour}/hour on the ${plan} plan). Try again in ${Math.max(1, Math.ceil((hourRL.reset * 1000 - Date.now()) / 60000))} min or upgrade at /pricing` },
+        { status: 429, headers: { 'Retry-After': String(Math.max(60, hourRL.reset - Math.floor(Date.now() / 1000))) } }
+      );
     }
 
     const scan = await prisma.scan.create({
       data: { target: rawTarget, scanType, status: 'running', orgId: user.orgId, createdById: user.id },
     });
+
+    // Two concurrent requests can both pass the count above. Re-count after the insert and
+    // roll back the row that went over the cap, so a plan limit is never exceeded.
+    const afterInsert = await prisma.scan.count({ where: monthWhere });
+    if (afterInsert > config.perMonth) {
+      await prisma.scan.delete({ where: { id: scan.id } }).catch(() => {});
+      return NextResponse.json(
+        { error: `Monthly limit reached (${config.perMonth} scans per 30 days on the ${plan} plan). Upgrade at /pricing` },
+        { status: 429 }
+      );
+    }
 
     startScanExecution({
       scanId: scan.id,

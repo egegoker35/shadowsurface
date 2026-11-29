@@ -78,6 +78,81 @@ export async function rateLimitByUser(
   return rateLimit(`user:${scope}:${userId}`, maxRequests, windowSeconds);
 }
 
+/**
+ * Reads a counter without incrementing it.
+ *
+ * Used for per-account login lockouts: an attempt is only recorded after the password
+ * is known to be wrong, so a legitimate sign-in never consumes the account's budget.
+ */
+export async function peekRateLimit(
+  key: string,
+  maxRequests: number,
+  windowSeconds: number
+): Promise<RateLimitResult> {
+  const now = Math.floor(Date.now() / 1000);
+  const windowKey = Math.floor(now / windowSeconds);
+  const redisKey = `rate:${key}:${windowKey}`;
+  const reset = (windowKey + 1) * windowSeconds;
+
+  let current = 0;
+  try {
+    current = Number(await redis.get(redisKey)) || 0;
+  } catch (err) {
+    console.error('[peekRateLimit] Redis unavailable, using in-memory window:', (err as Error).message);
+    const entry = memoryBuckets.get(redisKey);
+    current = entry && entry.reset > now ? entry.count : 0;
+  }
+
+  return {
+    success: current < maxRequests,
+    limit: maxRequests,
+    remaining: Math.max(0, maxRequests - current),
+    reset,
+  };
+}
+
+/** Records one failed attempt against a counter. */
+export async function recordRateLimitHit(key: string, windowSeconds: number): Promise<void> {
+  const now = Math.floor(Date.now() / 1000);
+  const windowKey = Math.floor(now / windowSeconds);
+  const redisKey = `rate:${key}:${windowKey}`;
+  const reset = (windowKey + 1) * windowSeconds;
+
+  try {
+    const pipeline = redis.pipeline();
+    pipeline.incr(redisKey);
+    pipeline.expire(redisKey, windowSeconds);
+    await pipeline.exec();
+  } catch {
+    const entry = memoryBuckets.get(redisKey);
+    const count = entry && entry.reset > now ? entry.count + 1 : 1;
+    memoryBuckets.set(redisKey, { count, reset });
+  }
+}
+
+/**
+ * Gives back one request slot.
+ *
+ * A typo in a target name must not consume a visitor's demo quota; the slot is refunded
+ * after validation fails instead of charging the visitor for a request that never scanned.
+ */
+export async function refundRateLimit(key: string, windowSeconds: number): Promise<void> {
+  const now = Math.floor(Date.now() / 1000);
+  const windowKey = Math.floor(now / windowSeconds);
+  const redisKey = `rate:${key}:${windowKey}`;
+  const reset = (windowKey + 1) * windowSeconds;
+
+  try {
+    const current = Number(await redis.get(redisKey)) || 0;
+    if (current > 0) await redis.decr(redisKey);
+  } catch {
+    const entry = memoryBuckets.get(redisKey);
+    if (entry && entry.reset > now && entry.count > 0) {
+      memoryBuckets.set(redisKey, { count: entry.count - 1, reset });
+    }
+  }
+}
+
 export async function rateLimitByEndpoint(
   ip: string,
   endpoint: string,

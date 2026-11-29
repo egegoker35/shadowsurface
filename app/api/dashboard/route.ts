@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getUserFromRequest } from '@/lib/auth';
-import { effectivePlan } from '@/lib/plans';
+import { configForPlan, effectivePlan } from '@/lib/plans';
 
 export async function GET(req: NextRequest) {
   try {
     const user = await getUserFromRequest(req.headers);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const [scanCount, assetCount, cloudCount, highRiskAssets, scans, org] = await Promise.all([
+    const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const [scanCount, scansThisMonth, assetCount, cloudCount, highRiskAssets, scans, org] = await Promise.all([
       prisma.scan.count({ where: { orgId: user.orgId } }),
+      prisma.scan.count({ where: { orgId: user.orgId, createdAt: { gte: monthAgo } } }),
       prisma.asset.count({ where: { scan: { orgId: user.orgId } } }),
       prisma.cloudAsset.count({ where: { scan: { orgId: user.orgId } } }),
       prisma.asset.findMany({
@@ -23,14 +25,18 @@ export async function GET(req: NextRequest) {
     ]);
 
     const { passwordHash: _ph, ...safeUser } = user;
+    const plan = effectivePlan(org);
+    const limits = configForPlan(plan);
     return NextResponse.json({
       scanCount,
+      scansThisMonth,
+      plan,
+      limits,
+      planExpiresAt: org?.planExpiresAt || null,
       assetCount,
       cloudCount,
       highRiskAssets,
       scans,
-      plan: effectivePlan(org),
-      planExpiresAt: org?.planExpiresAt || null,
       user: safeUser,
       organization: org,
     });

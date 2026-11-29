@@ -2,6 +2,14 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { PLAN_CONFIG } from '@/lib/plans';
+
+const PLAN_HINT: Record<string, string> = {
+  free: 'Free plan: subdomain and top-10 port scans, 2 scans per month, 1 per hour.',
+  starter: 'Starter: top-20 ports and CVE checks, 20 scans per month, 5 per hour.',
+  professional: 'Professional: full scans, cloud checks and top-50 ports, 200 scans per month.',
+  enterprise: 'Enterprise: everything, top-100 ports and bulk scans, up to 50 domains per run.',
+};
 
 const SCAN_TYPES = [
   { id: 'subdomain', label: 'Subdomain Only', desc: 'Discover subdomains' },
@@ -86,9 +94,20 @@ export default function DashboardPage() {
   const failedScans = scans.filter((s: any) => s.status === 'failed');
 
   const plan = data?.plan || 'free';
-  const isFree = plan === 'free';
-  const allowedTypes = plan === 'enterprise' ? ['subdomain','port','cve','cloud','full','bulk'] : plan === 'professional' ? ['subdomain','port','cve','cloud','full'] : ['subdomain','port','cve'];
+  // Limits come from the same table the API enforces, so the form can never offer a scan
+  // type the server will reject (the old inline copy gave free accounts CVE checks).
+  const planConfig = PLAN_CONFIG[plan] || PLAN_CONFIG.free;
+  const allowedTypes = planConfig.allowedTypes;
   const canBulk = plan === 'enterprise';
+  const scansThisMonth = Number(data?.scansThisMonth) || 0;
+  const monthLeft = Math.max(0, planConfig.perMonth - scansThisMonth);
+
+  useEffect(() => {
+    // The form used to open on "Full Scan", a paid type, so a free account's first click
+    // was always a 403. Once the plan is known, keep the selection inside its allowance.
+    if (!data) return;
+    if (!allowedTypes.includes(scanType)) setScanType(allowedTypes[0]);
+  }, [data, plan, scanType, allowedTypes]);
 
   return (
     <div>
@@ -135,17 +154,7 @@ export default function DashboardPage() {
       <div className="bg-panel border border-line rounded-xl p-6 mb-8">
         <h2 className="mb-4 text-[15px] font-semibold text-heading">New scan</h2>
         {error && <div className="mb-3 text-sev-critical bg-sev-critical/10 border border-sev-critical/35 rounded-lg px-3 py-2 text-sm">{error}</div>}
-        {isFree ? (
-          <div className="text-center py-8">
-            <div className="w-14 h-14 bg-panelAlt rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-7 h-7 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-            </div>
-            <h3 className="text-lg font-semibold text-heading mb-2">Upgrade to Start Scanning</h3>
-            <p className="text-sm text-subtle mb-4 max-w-md mx-auto">Your account is on the Free plan. Upgrade to a paid plan to unlock automated attack surface scanning.</p>
-            <a href="/pricing" className="inline-block rounded-md bg-brand px-6 py-2.5 font-semibold text-[#04140C] transition hover:bg-[#3EE0A6]">View pricing</a>
-          </div>
-        ) : (
-          <form onSubmit={startScan} className="flex flex-col gap-4">
+        <form onSubmit={startScan} className="flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row gap-3">
               <input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="example.com or 192.168.1.1 (comma-separated for bulk)" required className="flex-1 px-4 py-2.5 rounded-lg bg-canvas border border-line focus:outline-none focus:ring-2 focus:ring-brandLight/40" />
               <select value={scanType} onChange={(e) => setScanType(e.target.value)} className="px-4 py-2.5 rounded-lg bg-canvas border border-line focus:outline-none focus:ring-2 focus:ring-brandLight/40 text-sm">
@@ -168,17 +177,28 @@ export default function DashboardPage() {
                 </label>
               )}
             </div>
-            <p className="-mt-1 text-xs text-subtle">
-              {SCAN_TYPES.find((t) => t.id === scanType)?.desc}.
-              {canBulk ? ' First column of the CSV is read as domains.' : ''}{' '}
-              {plan === 'starter'
-                ? 'Starter: 20 ports, no cloud or bulk scans.'
-                : plan === 'professional'
-                  ? 'Professional: 50 ports, no bulk scans.'
-                  : 'Enterprise: 100 ports, bulk up to 50 domains.'}
-            </p>
-          </form>
-        )}
+            <div className="-mt-1 flex flex-col gap-1 text-xs text-subtle">
+              <p>
+                {SCAN_TYPES.find((t) => t.id === scanType)?.desc}.
+                {canBulk ? ' First column of the CSV is read as domains.' : ''}
+              </p>
+              <p>
+                {PLAN_HINT[plan] || PLAN_HINT.free}{' '}
+                <span className={monthLeft === 0 ? 'text-sev-high' : 'text-body'}>
+                  {scansThisMonth} of {planConfig.perMonth} scans used this month.
+                </span>
+                {monthLeft === 0 && (
+                  <>
+                    {' '}
+                    <Link href="/pricing" className="text-brandLight hover:underline">
+                      Upgrade to keep scanning
+                    </Link>
+                    .
+                  </>
+                )}
+              </p>
+            </div>
+        </form>
       </div>
       <div className="rounded-xl border border-line bg-panel p-6">
         <div className="mb-4 flex items-center justify-between gap-3">
