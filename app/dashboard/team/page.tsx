@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLiveRefresh } from '@/lib/useLiveRefresh';
+import { authFetch, getToken } from '@/lib/session';
 
 export default function TeamPage() {
   const [invites, setInvites] = useState<any[]>([]);
@@ -11,7 +12,7 @@ export default function TeamPage() {
   const token = typeof window !== 'undefined' ? localStorage.getItem('ss_token') : null;
 
   const fetchInvites = async () => {
-    const res = await fetch('/api/invites', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    const res = await authFetch('/api/invites');
     if (res.ok) setInvites((await res.json()).invites || []);
   };
 
@@ -22,7 +23,7 @@ export default function TeamPage() {
     e.preventDefault();
     setSending(true);
     setInviteError('');
-    const res = await fetch('/api/invites', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ email }) });
+    const res = await authFetch('/api/invites', { method: 'POST', headers: { 'Content-Type': 'application/json', }, body: JSON.stringify({ email }) });
     if (res.ok) {
       setEmail('');
       fetchInvites();
@@ -36,7 +37,7 @@ export default function TeamPage() {
   };
 
   const del = async (id: string) => {
-    await fetch(`/api/invites?id=${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    await authFetch(`/api/invites?id=${id}`, { method: 'DELETE', headers: { } });
     fetchInvites();
   };
 

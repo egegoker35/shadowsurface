@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { authFetch } from '@/lib/session';
 
 export default function IntegrationsPage() {
   const [webhooks, setWebhooks] = useState<any[]>([]);
@@ -14,8 +15,8 @@ export default function IntegrationsPage() {
 
   const fetchData = async () => {
     const [whRes, keyRes] = await Promise.all([
-      fetch('/api/webhooks', { headers: { Authorization: `Bearer ${token}` } }),
-      fetch('/api/api-keys', { headers: { Authorization: `Bearer ${token}` } }),
+      authFetch('/api/webhooks', { headers: { } }),
+      authFetch('/api/api-keys', { headers: { } }),
     ]);
     if (whRes.ok) setWebhooks((await whRes.json()).webhooks || []);
     if (keyRes.ok) setApiKeys((await keyRes.json()).apiKeys || []);
@@ -25,20 +26,20 @@ export default function IntegrationsPage() {
 
   const createWebhook = async (e: React.FormEvent) => {
     e.preventDefault();
-    await fetch('/api/webhooks', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ name: whName, url: whUrl, events: whEvents.split(',').map((e) => e.trim()).filter(Boolean), secret: whSecret || undefined }) });
+    await authFetch('/api/webhooks', { method: 'POST', headers: { 'Content-Type': 'application/json', }, body: JSON.stringify({ name: whName, url: whUrl, events: whEvents.split(',').map((e) => e.trim()).filter(Boolean), secret: whSecret || undefined }) });
     setWhName(''); setWhUrl(''); setWhSecret(''); fetchData();
   };
 
   const createApiKey = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/api-keys', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ name: keyName }) });
+    const res = await authFetch('/api/api-keys', { method: 'POST', headers: { 'Content-Type': 'application/json', }, body: JSON.stringify({ name: keyName }) });
     const d = await res.json();
     if (d.apiKey) setCreatedKey(d.apiKey);
     setKeyName(''); fetchData();
   };
 
-  const delWebhook = async (id: string) => { await fetch(`/api/webhooks?id=${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }); fetchData(); };
-  const delKey = async (id: string) => { await fetch(`/api/api-keys?id=${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }); fetchData(); };
+  const delWebhook = async (id: string) => { await authFetch(`/api/webhooks?id=${id}`, { method: 'DELETE', headers: { } }); fetchData(); };
+  const delKey = async (id: string) => { await authFetch(`/api/api-keys?id=${id}`, { method: 'DELETE', headers: { } }); fetchData(); };
 
   return (
     <div className="space-y-8">

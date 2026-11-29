@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { clearSession } from '@/lib/session';
 
 const LINKS = [
   { href: '/features', label: 'Features' },
@@ -55,7 +56,10 @@ export default function Navbar() {
   const menuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
-  const email = useMemo(() => emailFromToken(token), [token]);
+  const [account, setAccount] = useState<{ email: string | null; plan: string | null } | null>(null);
+  // Decoded locally for an instant first paint, then confirmed against the server below.
+  const decodedEmail = useMemo(() => emailFromToken(token), [token]);
+  const email = account?.email || decodedEmail;
   const initials = useMemo(() => initialsOf(email), [email]);
   const handle = email ? email.split('@')[0] : null;
 
@@ -66,6 +70,28 @@ export default function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // The header used to trust the stored JWT without asking the server, so an expired token
+  // still showed a signed-in account and every dashboard call answered 401 behind it.
+  useEffect(() => {
+    if (!token) { setAccount(null); return; }
+    let cancelled = false;
+    fetch('/api/session', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })
+      .then(async (res) => {
+        if (cancelled) return;
+        if (res.status === 401) {
+          clearSession();
+          setToken(null);
+          setAccount(null);
+          return;
+        }
+        if (!res.ok) return;
+        const d = await res.json();
+        setAccount({ email: d.user?.email || null, plan: d.plan || null });
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [token, pathname]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -91,7 +117,9 @@ export default function Navbar() {
   }, []);
 
   const logout = () => {
-    localStorage.removeItem('ss_token');
+    clearSession();
+    setToken(null);
+    setAccount(null);
     window.location.href = '/';
   };
 
@@ -205,6 +233,11 @@ export default function Navbar() {
                         <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.07em] text-brandLight">
                           <span aria-hidden className="h-1 w-1 rounded-full bg-brand" />
                           Signed in
+                          {account?.plan && (
+                            <span className="rounded border border-line bg-canvas px-1 py-px text-[9.5px] tracking-[0.06em] text-muted">
+                              {account.plan}
+                            </span>
+                          )}
                         </p>
                       </div>
                     </div>
@@ -357,6 +390,11 @@ export default function Navbar() {
                     <p className="mt-1 flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.07em] text-brandLight">
                       <span aria-hidden className="h-1 w-1 rounded-full bg-brand" />
                       Signed in
+                      {account?.plan && (
+                        <span className="rounded border border-line bg-canvas px-1 py-px text-[9.5px] tracking-[0.06em] text-muted">
+                          {account.plan}
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>

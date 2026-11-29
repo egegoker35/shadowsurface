@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { authFetch } from '@/lib/session';
 
 /**
  * Change report: what appeared, what disappeared and what was fixed between two scans.
@@ -56,7 +57,7 @@ export default function ChangesPage() {
     if (!id || !token) return;
     (async () => {
       try {
-        const res = await fetch(`/api/scans/${id}/diff`, { headers: { Authorization: `Bearer ${token}` } });
+        const res = await authFetch(`/api/scans/${id}/diff`, { headers: { } });
         const d = await res.json().catch(() => ({}));
         if (!res.ok) setError(d.error || 'Could not load the comparison.');
         else setData(d);

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 
@@ -7,7 +7,19 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [nextPath, setNextPath] = useState('/dashboard');
   const [loading, setLoading] = useState(false);
+
+  // A rejected token used to leave the dashboard rendering empty data with no explanation.
+  // The session-aware fetches now send the visitor here; this tells them why.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('expired')) setNotice('Your session ended. Sign in again to continue.');
+    else if (params.get('auth')) setNotice('Sign in to open that page.');
+    const next = params.get('next');
+    if (next && next.startsWith('/')) setNextPath(next);
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setLoading(true); setError('');
@@ -16,7 +28,7 @@ export default function LoginPage() {
       let data: any = {};
       try { data = await res.json(); } catch { data = { error: `Server returned ${res.status}. Please try again.` }; }
       if (!res.ok) setError(data.error || `Login failed (${res.status})`);
-      else { localStorage.setItem('ss_token', data.token); window.location.href = '/dashboard'; }
+      else { localStorage.setItem('ss_token', data.token); window.location.href = nextPath; }
     } catch { setError('Network error. Server may be down.'); }
     setLoading(false);
   };
@@ -39,6 +51,11 @@ export default function LoginPage() {
               Access the workspaces you own. Scans run only against domains verified on your account.
             </p>
 
+            {notice && !error && (
+              <div role="status" className="mt-5 border border-warn/30 bg-warn/10 px-3 py-2 text-[12.5px] text-warn">
+                {notice}
+              </div>
+            )}
             {error && (
               <div className="mt-5 border border-danger/25 bg-dangerSoft px-3 py-2 text-[12.5px] text-danger">{error}</div>
             )}

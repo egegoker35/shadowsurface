@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLiveRefresh } from '@/lib/useLiveRefresh';
+import { authFetch, getToken } from '@/lib/session';
 
 const CRON_OPTIONS = [
   { value: 'daily', label: 'Daily' },
@@ -21,7 +22,7 @@ export default function ScheduledScansPage() {
   const token = typeof window !== 'undefined' ? localStorage.getItem('ss_token') : null;
 
   const fetchItems = async () => {
-    const res = await fetch('/api/scheduled-scans', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    const res = await authFetch('/api/scheduled-scans');
     if (res.ok) { const d = await res.json(); setItems(d.scheduledScans || []); }
     setLoading(false);
   };
@@ -31,8 +32,8 @@ export default function ScheduledScansPage() {
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/scheduled-scans', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    const res = await authFetch('/api/scheduled-scans', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', },
       body: JSON.stringify({ name, target, scanType, cron }),
     });
     if (res.ok) {
@@ -44,7 +45,7 @@ export default function ScheduledScansPage() {
   };
 
   const del = async (id: string) => {
-    await fetch(`/api/scheduled-scans?id=${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    await authFetch(`/api/scheduled-scans?id=${id}`, { method: 'DELETE', headers: { } });
     fetchItems();
   };
 

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { authFetch } from '@/lib/session';
 
 export default function ScanReportPage() {
   const { id } = useParams();
@@ -11,7 +12,7 @@ export default function ScanReportPage() {
 
   useEffect(() => {
     if (!id || !token) return;
-    fetch(`/api/scans/${id}`, { headers: { Authorization: `Bearer ${token}` } })
+    authFetch(`/api/scans/${id}`, { headers: { } })
       .then(async (res) => {
         if (!res.ok) return;
         const data = await res.json();

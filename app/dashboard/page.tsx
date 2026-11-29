@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { PLAN_CONFIG } from '@/lib/plans';
 import { useLiveRefresh } from '@/lib/useLiveRefresh';
+import { authFetch, getToken } from '@/lib/session';
 
 const PLAN_HINT: Record<string, string> = {
   free: 'Free plan: subdomain and top-10 port scans, 2 scans per month, 1 per hour.',
@@ -35,12 +36,12 @@ export default function DashboardPage() {
   const searchParams = useSearchParams();
 
   const fetchDashboard = useCallback(async () => {
-    const res = await fetch('/api/dashboard', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    const res = await authFetch('/api/dashboard');
     if (res.ok) setData(await res.json());
   }, [token]);
 
   const fetchScans = useCallback(async () => {
-    const res = await fetch('/api/scans', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    const res = await authFetch('/api/scans');
     if (res.ok) { const d = await res.json(); setScans(d.scans || []); }
   }, [token]);
 
@@ -94,7 +95,7 @@ export default function DashboardPage() {
 
   const startScan = async (e: React.FormEvent) => {
     e.preventDefault(); setLoading(true); setError('');
-    const res = await fetch('/api/scans', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ target, scanType }) });
+    const res = await authFetch('/api/scans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target, scanType }) });
     const d = await res.json();
     if (!res.ok) {
       setError(d.error || 'Failed');
@@ -132,7 +133,9 @@ export default function DashboardPage() {
           <h1 className="mt-1 text-[1.6rem] font-semibold leading-none tracking-[-0.015em] text-heading">Dashboard</h1>
         </div>
         <span className="rounded-[3px] border border-brandLight/30 bg-brandLight/10 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-brandLight">
-          {plan} plan
+          {/* No data is not the free plan. Rendering the fallback here is what made a paying
+              workspace read "FREE PLAN" whenever the session had silently expired. */}
+          {data ? `${plan} plan` : 'Loading…'}
         </span>
       </div>
       {paymentMsg && (
@@ -197,21 +200,27 @@ export default function DashboardPage() {
                 {SCAN_TYPES.find((t) => t.id === scanType)?.desc}.
                 {canBulk ? ' First column of the CSV is read as domains.' : ''}
               </p>
-              <p>
-                {PLAN_HINT[plan] || PLAN_HINT.free}{' '}
-                <span className={monthLeft === 0 ? 'text-sev-high' : 'text-body'}>
-                  {scansThisMonth} of {planConfig.perMonth} scans used this month.
-                </span>
-                {monthLeft === 0 && (
-                  <>
-                    {' '}
-                    <Link href="/pricing" className="text-brandLight hover:underline">
-                      Upgrade to keep scanning
-                    </Link>
-                    .
-                  </>
-                )}
-              </p>
+              {data ? (
+                <p>
+                  {PLAN_HINT[plan] || PLAN_HINT.free}{' '}
+                  <span className={monthLeft === 0 ? 'text-sev-high' : 'text-body'}>
+                    {planConfig.perMonth >= 9999
+                      ? 'Unlimited scans.'
+                      : `${scansThisMonth} of ${planConfig.perMonth} scans used this month.`}
+                  </span>
+                  {monthLeft === 0 && (
+                    <>
+                      {' '}
+                      <Link href="/pricing" className="text-brandLight hover:underline">
+                        Upgrade to keep scanning
+                      </Link>
+                      .
+                    </>
+                  )}
+                </p>
+              ) : (
+                <p className="text-subtle">Loading your workspace limits…</p>
+              )}
             </div>
         </form>
       </div>
@@ -285,10 +294,7 @@ export default function DashboardPage() {
                         <button
                           onClick={async (e) => {
                             e.stopPropagation();
-                            await fetch(`/api/scans/cancel?id=${s.id}`, {
-                              method: 'POST',
-                              headers: { Authorization: `Bearer ${token}` },
-                            });
+                            await authFetch(`/api/scans/cancel?id=${s.id}`, { method: 'POST' });
                             fetchScans();
                           }}
                           className="rounded-[3px] border border-sev-critical/35 px-2 py-0.5 text-[11px] text-sev-critical transition-colors hover:bg-sev-critical/10"

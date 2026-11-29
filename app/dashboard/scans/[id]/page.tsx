@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { authFetch } from '@/lib/session';
 
 const SeverityBadge = ({ severity }: { severity: string }) => {
   const colors: Record<string, string> = {
@@ -31,7 +32,7 @@ export default function ScanDetailPage() {
     let timer: ReturnType<typeof setInterval> | null = null;
     const fetchScan = async () => {
       try {
-        const res = await fetch(`/api/scans/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+        const res = await authFetch(`/api/scans/${id}`, { headers: { } });
         if (!res.ok) { setLoading(false); return; }
         const d = await res.json();
         if (!active) return;

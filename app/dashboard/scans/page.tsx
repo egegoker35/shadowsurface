@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLiveRefresh } from '@/lib/useLiveRefresh';
 import Link from 'next/link';
+import { authFetch, getToken } from '@/lib/session';
 
 /**
  * Scan history. The workspace navigation always pointed at /dashboard/scans, but only the
@@ -48,7 +49,7 @@ export default function ScansPage() {
   const loadScans = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await fetch('/api/scans', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+      const res = await authFetch('/api/scans');
       if (!res.ok) throw new Error('Could not load scans');
       const d = await res.json();
       setScans(d.scans || []);

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLiveRefresh } from '@/lib/useLiveRefresh';
 import { ConfirmAction } from '@/components/InlineAction';
+import { authFetch, getToken } from '@/lib/session';
 
 /**
  * Domain ownership page. Every row carries the exact TXT record the customer has to
@@ -19,7 +20,7 @@ export default function DomainsPage() {
 
   const load = useCallback(async () => {
     if (!token) return;
-    const res = await fetch('/api/domains', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    const res = await authFetch('/api/domains');
     if (res.ok) {
       const d = await res.json();
       setDomains(d.domains || []);
@@ -35,9 +36,9 @@ export default function DomainsPage() {
     e.preventDefault();
     setError(''); setNotice('');
     setBusy('add');
-    const res = await fetch('/api/domains', {
+    const res = await authFetch('/api/domains', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      headers: { 'Content-Type': 'application/json', },
       body: JSON.stringify({ domain: input }),
     });
     const d = await res.json().catch(() => ({}));
@@ -51,9 +52,9 @@ export default function DomainsPage() {
   const verify = async (id: string) => {
     setError(''); setNotice('');
     setBusy(id);
-    const res = await fetch('/api/domains/verify', {
+    const res = await authFetch('/api/domains/verify', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      headers: { 'Content-Type': 'application/json', },
       body: JSON.stringify({ id }),
     });
     const d = await res.json().catch(() => ({}));
@@ -69,7 +70,7 @@ export default function DomainsPage() {
 
   const remove = async (id: string) => {
     setRowError(null);
-    const res = await fetch(`/api/domains?id=${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    const res = await authFetch(`/api/domains?id=${id}`, { method: 'DELETE', headers: { } });
     if (!res.ok) {
       const d = await res.json().catch(() => ({}));
       setRowError({ id, message: d.error || 'Could not remove this domain.' });
