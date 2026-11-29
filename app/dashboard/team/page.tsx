@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useLiveRefresh } from '@/lib/useLiveRefresh';
 
 export default function TeamPage() {
   const [invites, setInvites] = useState<any[]>([]);
@@ -10,11 +11,12 @@ export default function TeamPage() {
   const token = typeof window !== 'undefined' ? localStorage.getItem('ss_token') : null;
 
   const fetchInvites = async () => {
-    const res = await fetch('/api/invites', { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch('/api/invites', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
     if (res.ok) setInvites((await res.json()).invites || []);
   };
 
   useEffect(() => { if (token) fetchInvites(); }, [token]);
+  useLiveRefresh(fetchInvites);
 
   const invite = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useLiveRefresh } from '@/lib/useLiveRefresh';
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -11,19 +12,26 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const token = typeof window !== 'undefined' ? localStorage.getItem('ss_token') : null;
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!token) { router.replace('/login'); return; }
-    fetch('/api/dashboard', { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json())
-      .then((d) => {
-        setUser(d.user);
-        setOrg(d.organization);
-        setPlan(d.plan || 'free');
-        setPlanExpiresAt(d.planExpiresAt || null);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    try {
+      const res = await fetch('/api/dashboard', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+      if (!res.ok) throw new Error('Could not load settings');
+      const d = await res.json();
+      setUser(d.user);
+      setOrg(d.organization);
+      setPlan(d.plan || 'free');
+      setPlanExpiresAt(d.planExpiresAt || null);
+    } catch {
+      // Keep whatever was rendered before; the plan line simply stays as it was.
+    } finally {
+      setLoading(false);
+    }
   }, [token, router]);
+
+  useEffect(() => { load(); }, [load]);
+  // Shows a plan that was granted or renewed from the admin console without a reload.
+  useLiveRefresh(load);
 
   const endedOn = planExpiresAt ? new Date(planExpiresAt) : null;
   const lapsed = !!endedOn && endedOn.getTime() <= Date.now() && (org?.plan || 'free') !== 'free';

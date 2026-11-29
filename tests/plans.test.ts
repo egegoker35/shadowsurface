@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PLAN_CONFIG, configForPlan, effectivePlan, isExpired, nextPeriodEnd, daysLeft, minimumPlanForType } from '../lib/plans';
+import { PLAN_CONFIG, configForPlan, effectivePlan, isExpired, nextPeriodEnd, daysLeft, minimumPlanForType, planNeedsChange } from '../lib/plans';
 
 const DAY = 24 * 60 * 60 * 1000;
 const inDays = (n: number) => new Date(Date.now() + n * DAY);
@@ -69,4 +69,12 @@ test('the upgrade message names the cheapest plan that actually includes the typ
   assert.equal(minimumPlanForType('full'), 'professional');
   assert.equal(minimumPlanForType('bulk'), 'enterprise');
   assert.equal(minimumPlanForType('nonsense'), 'enterprise');
+});
+
+test('an expired plan is renewed when the same plan is chosen again', () => {
+  assert.equal(planNeedsChange({ plan: 'professional', planExpiresAt: inDays(-1) }, 'professional'), true);
+  assert.equal(planNeedsChange({ plan: 'professional', planExpiresAt: inDays(5) }, 'professional'), false);
+  assert.equal(planNeedsChange({ plan: 'free' }, 'free'), false);
+  assert.equal(planNeedsChange({ plan: 'free' }, 'starter'), true);
+  assert.equal(planNeedsChange(null, 'free'), false);
 });

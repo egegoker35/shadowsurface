@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { useLiveRefresh } from '@/lib/useLiveRefresh';
 import { ConfirmAction } from '@/components/InlineAction';
 
 /**
@@ -18,7 +19,7 @@ export default function DomainsPage() {
 
   const load = useCallback(async () => {
     if (!token) return;
-    const res = await fetch('/api/domains', { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch('/api/domains', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
     if (res.ok) {
       const d = await res.json();
       setDomains(d.domains || []);
@@ -27,6 +28,8 @@ export default function DomainsPage() {
   }, [token]);
 
   useEffect(() => { load(); }, [load]);
+  // The admin console can turn the verified-domain policy on or off for this workspace.
+  useLiveRefresh(load);
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();

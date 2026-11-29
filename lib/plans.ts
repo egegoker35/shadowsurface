@@ -44,6 +44,17 @@ export function effectivePlan(org?: { plan?: string | null; planExpiresAt?: Date
   return expires.getTime() > Date.now() ? plan : 'free';
 }
 
+/**
+ * True when choosing this plan should call the API: a different plan, or the same plan
+ * after its paid period lapsed (that click renews it for another period).
+ */
+export function planNeedsChange(
+  org?: { plan?: string | null; planExpiresAt?: Date | string | null } | null,
+  plan?: string
+): boolean {
+  return effectivePlan(org) !== plan;
+}
+
 export function isExpired(org?: { plan?: string | null; planExpiresAt?: Date | string | null } | null): boolean {
   if (!org?.planExpiresAt || (org?.plan || 'free') === 'free') return false;
   return new Date(org.planExpiresAt).getTime() <= Date.now();

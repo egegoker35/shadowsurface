@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useLiveRefresh } from '@/lib/useLiveRefresh';
 
 const CRON_OPTIONS = [
   { value: 'daily', label: 'Daily' },
@@ -20,12 +21,13 @@ export default function ScheduledScansPage() {
   const token = typeof window !== 'undefined' ? localStorage.getItem('ss_token') : null;
 
   const fetchItems = async () => {
-    const res = await fetch('/api/scheduled-scans', { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch('/api/scheduled-scans', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
     if (res.ok) { const d = await res.json(); setItems(d.scheduledScans || []); }
     setLoading(false);
   };
 
   useEffect(() => { if (token) fetchItems(); }, [token]);
+  useLiveRefresh(fetchItems);
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();

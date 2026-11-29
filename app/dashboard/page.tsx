@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { PLAN_CONFIG } from '@/lib/plans';
+import { useLiveRefresh } from '@/lib/useLiveRefresh';
 
 const PLAN_HINT: Record<string, string> = {
   free: 'Free plan: subdomain and top-10 port scans, 2 scans per month, 1 per hour.',
@@ -34,14 +35,24 @@ export default function DashboardPage() {
   const searchParams = useSearchParams();
 
   const fetchDashboard = useCallback(async () => {
-    const res = await fetch('/api/dashboard', { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch('/api/dashboard', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
     if (res.ok) setData(await res.json());
   }, [token]);
 
   const fetchScans = useCallback(async () => {
-    const res = await fetch('/api/scans', { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch('/api/scans', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
     if (res.ok) { const d = await res.json(); setScans(d.scans || []); }
   }, [token]);
+
+  const refreshAll = useCallback(() => {
+    if (!token) return;
+    fetchDashboard();
+    fetchScans();
+  }, [token, fetchDashboard, fetchScans]);
+
+  // A change made in the admin console (plan, role, domain policy) reaches an open tab
+  // on the next focus or within a minute, without a manual reload.
+  useLiveRefresh(refreshAll);
 
   useEffect(() => {
     setToken(localStorage.getItem('ss_token'));
@@ -85,8 +96,12 @@ export default function DashboardPage() {
     e.preventDefault(); setLoading(true); setError('');
     const res = await fetch('/api/scans', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ target, scanType }) });
     const d = await res.json();
-    if (!res.ok) setError(d.error || 'Failed');
-    else { setTarget(''); setCsvName(''); if (fileInputRef.current) fileInputRef.current.value = ''; fetchScans(); }
+    if (!res.ok) {
+      setError(d.error || 'Failed');
+      // The rejection may be a plan that changed while this tab was idle; resync the
+      // limits so the form reflects what the account can do now.
+      fetchDashboard();
+    } else { setTarget(''); setCsvName(''); if (fileInputRef.current) fileInputRef.current.value = ''; fetchScans(); }
     setLoading(false);
   };
 

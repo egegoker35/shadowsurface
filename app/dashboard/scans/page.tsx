@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLiveRefresh } from '@/lib/useLiveRefresh';
 import Link from 'next/link';
 
 /**
@@ -44,17 +45,23 @@ export default function ScansPage() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
   const token = typeof window !== 'undefined' ? localStorage.getItem('ss_token') : null;
 
-  useEffect(() => {
+  const loadScans = useCallback(async () => {
     if (!token) return;
-    fetch('/api/scans', { headers: { Authorization: `Bearer ${token}` } })
-      .then(async (res) => {
-        if (!res.ok) throw new Error('Could not load scans');
-        const d = await res.json();
-        setScans(d.scans || []);
-      })
-      .catch(() => setError('Could not load scans. Reload the page to try again.'))
-      .finally(() => setLoading(false));
+    try {
+      const res = await fetch('/api/scans', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+      if (!res.ok) throw new Error('Could not load scans');
+      const d = await res.json();
+      setScans(d.scans || []);
+      setError('');
+    } catch {
+      setError('Could not load scans. Reload the page to try again.');
+    } finally {
+      setLoading(false);
+    }
   }, [token]);
+
+  useEffect(() => { loadScans(); }, [loadScans]);
+  useLiveRefresh(loadScans);
 
   const visible = useMemo(
     () => (filter === 'all' ? scans : scans.filter((s) => s.status === filter)),

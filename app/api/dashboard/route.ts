@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
       scans,
       user: safeUser,
       organization: org,
-    });
+    }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e: any) {
     return NextResponse.json({ error: e.message || 'Failed' }, { status: 500 });
   }

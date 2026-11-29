@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react';
 import Pagination from './Pagination';
 import { ConfirmAction, Spinner } from '@/components/InlineAction';
 import { useRowState, adminFetch } from './rowState';
+import { effectivePlan, planNeedsChange } from '@/lib/plans';
 
 const PLAN_STYLES: Record<string, string> = {
   free: 'bg-panelAlt/80 text-subtle border-line',
@@ -72,7 +73,10 @@ export default function UsersTable({
       u.id,
       `plan:${plan}`,
       async () => {
-        if ((u.org?.plan || 'free') === plan) return 'Already on this plan';
+        // Compare against the effective plan, not the stored one: an expired subscription
+        // still stores "professional", and comparing raw values made the console answer
+        // "Already on this plan" without renewing anything.
+        if (!planNeedsChange(u.org, plan)) return 'Already on this plan';
         await adminFetch(
           '/api/admin/upgrade',
           {
@@ -206,6 +210,8 @@ export default function UsersTable({
             )}
             {users.map((u: any) => {
               const st = state[u.id] || {};
+              const eff = effectivePlan(u.org);
+              const rawPlan = u.org?.plan || 'free';
               const expiry = planState(u.org);
               const open = openId === u.id;
               const panelId = `user-actions-${u.id}`;
@@ -234,8 +240,8 @@ export default function UsersTable({
                           </div>
                           <div className="font-mono text-[10px] text-muted">{u.id.slice(0, 8)}</div>
                           <div className="mt-0.5 text-[10px] capitalize text-muted sm:hidden">
-                            {u.org?.plan || 'free'}
-                            {expiry ? ` · ${expiry.text}` : ''}
+                            {eff}
+                            {expiry ? ` · ${rawPlan !== eff ? `${rawPlan} ` : ''}${expiry.text}` : ''}
                           </div>
                         </div>
                       </div>
@@ -254,10 +260,14 @@ export default function UsersTable({
                       </span>
                     </td>
                     <td className="hidden px-6 py-3.5 sm:table-cell">
-                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${PLAN_STYLES[u.org?.plan] || PLAN_STYLES.free}`}>
-                        {u.org?.plan || 'free'}
+                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${PLAN_STYLES[eff] || PLAN_STYLES.free}`}>
+                        {eff}
                       </span>
-                      {expiry && <div className={`mt-1 text-[10px] ${expiry.tone}`}>{expiry.text}</div>}
+                      {expiry && (
+                        <div className={`mt-1 text-[10px] ${expiry.tone}`}>
+                          {rawPlan !== eff && rawPlan !== 'free' ? `${rawPlan} · ${expiry.text}` : expiry.text}
+                        </div>
+                      )}
                     </td>
                     <td className="hidden px-6 py-3.5 sm:table-cell">
                       <span className={`text-xs font-semibold ${u.verified ? 'text-brand' : 'text-muted'}`}>
@@ -336,7 +346,7 @@ export default function UsersTable({
                               </p>
                               <div className="mt-3 grid grid-cols-2 gap-1.5">
                                 {PLANS.map((p) => {
-                                  const on = (u.org?.plan || 'free') === p.id;
+                                  const on = eff === p.id;
                                   return (
                                     <button
                                       key={p.id}
