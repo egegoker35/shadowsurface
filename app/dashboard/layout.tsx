@@ -34,7 +34,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!ready) return <div className="min-h-screen bg-canvas" />;
 
   return (
-    <div className="min-h-screen bg-canvas pt-16 text-body">
+    <div className="min-h-screen bg-canvas pt-16 text-body print:pt-0">
       <Navbar />
       {!isDocument && (
       <div className="border-b border-line">
@@ -62,7 +62,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </nav>
       </div>
       )}
-      <main className={isDocument ? '' : 'mx-auto max-w-7xl px-4 pb-12 pt-8'}>{children}</main>
+      <main className={isDocument ? 'print:p-0' : 'mx-auto max-w-7xl px-4 pb-12 pt-8'}>{children}</main>
     </div>
   );
 }

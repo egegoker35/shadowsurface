@@ -123,76 +123,362 @@ p {
   background-color: #354237;
 }
 
-/* Both the full report and the change report are handed to customers as PDF. Anything marked
-   no-print (navigation, buttons) must not appear on the printed page. The report is dark on
-   screen and ink-on-paper when printed, which is what a customer expects from a PDF. */
+/* ==========================================================================
+   Report document
+   Shared by the full report and the change report, on screen and on paper.
+   Chips and endpoint pills are defined once here so the printed sheet can never
+   inherit a dark background with light text (that combination made port numbers
+   invisible in the PDF: the chip kept #1F2721 while the print rules turned the
+   text #1f2937).
+   ========================================================================== */
+.report-doc {
+  --r-line: #1f2721;
+  --r-line-strong: #2e3830;
+  --r-surface: #0d110e;
+  --r-surface-alt: #121713;
+  --r-ink: #f6faf6;
+  --r-body: #bac4bb;
+  --r-muted: #8d9a8e;
+}
+
+.r-sheet {
+  background: var(--r-surface);
+  border: 1px solid var(--r-line);
+  border-radius: 16px;
+  box-shadow: 0 1px 0 #ffffff0a inset, 0 30px 70px -45px #000;
+}
+
+.r-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--r-ink);
+}
+.r-section-title::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 999px;
+  background: #34d399;
+}
+.r-section-note {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--r-muted);
+}
+
+.r-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  max-width: 100%;
+  padding: 1px 6px;
+  border: 1px solid var(--chip-bd, var(--r-line));
+  border-radius: 4px;
+  background: var(--chip-bg, transparent);
+  color: var(--chip-fg, var(--r-body));
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  /* A long label ("Web application attackers (SQL injection, XSS…)") used to run off the
+     edge of a phone screen instead of wrapping. */
+  white-space: normal;
+}
+.r-chip--critical { --chip-bg: #f8726a1f; --chip-bd: #f8726a59; --chip-fg: #f8726a; }
+.r-chip--high     { --chip-bg: #f7a05c1f; --chip-bd: #f7a05c59; --chip-fg: #f7a05c; }
+.r-chip--medium   { --chip-bg: #e8c85f1f; --chip-bd: #e8c85f59; --chip-fg: #e8c85f; }
+.r-chip--low      { --chip-bg: #7fb2ec1f; --chip-bd: #7fb2ec59; --chip-fg: #7fb2ec; }
+.r-chip--info     { --chip-bg: #bac4bb14; --chip-bd: #2e3830;    --chip-fg: #bac4bb; }
+.r-chip--brand    { --chip-bg: #34d3991f; --chip-bd: #34d39959; --chip-fg: #6ee7b7; }
+
+/* The port lives in this pill, so it has to stay legible in ink as well as on screen. */
+.r-endpoint {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 7px;
+  border: 1px solid var(--r-line-strong);
+  border-radius: 6px;
+  background: var(--r-surface-alt);
+  /* A squeezed column used to break "443" into "44" and "3" on paper. */
+  white-space: nowrap;
+}
+.r-endpoint b {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--r-ink);
+}
+.r-endpoint span {
+  font-size: 10px;
+  color: var(--r-muted);
+}
+
+.r-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.r-table thead th {
+  padding: 0 10px 8px;
+  border-bottom: 1px solid var(--r-line-strong);
+  color: var(--r-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.r-table tbody td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--r-line);
+  font-size: 12.5px;
+  vertical-align: middle;
+}
+.r-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.r-table tbody tr:hover td {
+  background: #ffffff08;
+}
+.r-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The findings table has four columns; below 640px it becomes a stacked record so the
+   observation stays readable instead of being squeezed into a sliver. */
+@media screen and (max-width: 639px) {
+  .r-stack thead {
+    display: none;
+  }
+  .r-stack,
+  .r-stack tbody,
+  .r-stack tr,
+  .r-stack td {
+    display: block;
+    width: auto !important;
+  }
+  .r-stack tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--r-line);
+  }
+  .r-stack tr:last-child {
+    border-bottom: 0;
+  }
+  .r-stack td {
+    padding: 2px 0 !important;
+    border: 0 !important;
+    white-space: normal !important;
+  }
+}
+
+/* Only shown by the print stylesheet. */
+.print-only {
+  display: none;
+}
+
 @media print {
-  .no-print {
+  /* A4 with real margins. 16mm at the bottom leaves room for the running footer. */
+  @page {
+    size: A4;
+    margin: 13mm 12mm 18mm;
+  }
+
+  .no-print,
+  .no-print *,
+  header {
     display: none !important;
+  }
+  /* The app navbar is a <header>, but so is the report's title block: keep the latter. */
+  .report-doc header {
+    display: block !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+
+  /* `color-scheme: dark` makes Chromium paint its #121212 dark canvas into the page margins,
+     which framed the printed report in black. Printing is always light. */
+  :root {
+    color-scheme: light !important;
   }
   html,
   body {
     background: #ffffff !important;
-    color: #111827 !important;
-  }
-  section,
-  table {
-    break-inside: avoid;
-  }
-
-  .report-doc {
-    background: #ffffff !important;
-    color: #111827 !important;
-  }
-  .report-doc .bg-panel,
-  .report-doc .bg-panelAlt,
-  .report-doc .bg-canvas {
-    background: #ffffff !important;
-  }
-  .report-doc .bg-panelAlt {
-    background: #f6f8fb !important;
-  }
-  .report-doc .text-heading,
-  .report-doc .text-body,
-  .report-doc .text-muted,
-  .report-doc .text-subtle {
     color: #1f2937 !important;
   }
-  .report-doc .text-subtle {
-    color: #4b5563 !important;
+  main,
+  .pt-16 {
+    padding: 0 !important;
   }
+  .report-doc {
+    background: #ffffff !important;
+    color: #1f2937 !important;
+  }
+  .r-doc-shell {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .r-sheet {
+    background: #ffffff !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    /* The screen sheet floats on the dark canvas with a drop shadow; in ink it printed as a
+       grey smear under the closing disclaimer. */
+    box-shadow: none !important;
+  }
+
   .report-doc h1,
   .report-doc h2,
   .report-doc h3,
-  .report-doc h4 {
-    color: #111827 !important;
+  .report-doc h4,
+  .r-section-title {
+    color: #0f172a !important;
+  }
+  .report-doc p,
+  .report-doc li,
+  .report-doc dd {
+    color: #1f2937 !important;
+  }
+  .r-section-note,
+  .report-doc .text-muted,
+  .report-doc .text-subtle {
+    color: #54606e !important;
+  }
+
+  /* Table headers repeat on every page, and rows never split across pages. The old rule put
+     break-inside:avoid on the whole table, which pushed a 13-row table to the next page and
+     left a blank half-page behind it. */
+  .r-table thead {
+    display: table-header-group;
+  }
+  .r-table tr {
+    break-inside: avoid;
+  }
+  .r-table thead th {
+    color: #4b5563 !important;
+    border-bottom-color: #94a3b8 !important;
+  }
+  .r-table tbody td {
+    color: #1f2937 !important;
+    border-bottom-color: #e2e8f0 !important;
+  }
+  .r-table tbody tr:hover td {
+    background: transparent !important;
+  }
+  .r-avoid {
+    break-inside: avoid;
+  }
+
+  .r-endpoint {
+    background: #f5f8fa !important;
+    border-color: #c3ced9 !important;
+  }
+  .r-endpoint b {
+    color: #0f172a !important;
+  }
+  .r-endpoint span {
+    color: #4b5563 !important;
+  }
+
+  .r-chip--critical { --chip-bg: #fdecea; --chip-bd: #eeb4ae; --chip-fg: #96271d; }
+  .r-chip--high     { --chip-bg: #fdf1e5; --chip-bd: #efc39c; --chip-fg: #8b430c; }
+  .r-chip--medium   { --chip-bg: #fdf8e3; --chip-bd: #e3cd83; --chip-fg: #6f5406; }
+  .r-chip--low      { --chip-bg: #eaf2fc; --chip-bd: #a9c6ea; --chip-fg: #1c4a86; }
+  .r-chip--info     { --chip-bg: #f3f5f8; --chip-bd: #d3dae2; --chip-fg: #384454; }
+  .r-chip--brand    { --chip-bg: #e8faf1; --chip-bd: #9adcbb; --chip-fg: #066345; }
+
+  /* Every dark surface has to become paper, and every ink colour has to become dark ink.
+     The KPI tiles kept `bg-panel` (#0d110e) and the host cells kept `text-heading` (#f6faf6),
+     so the PDF showed near-white numbers and hostnames on a white page. */
+  .report-doc .bg-line,
+  .report-doc .bg-panel,
+  .report-doc .bg-panelAlt,
+  .report-doc .bg-canvas {
+    background: #f3f5f8 !important;
+  }
+  .report-doc .text-heading,
+  .report-doc .text-body,
+  .report-doc td,
+  .report-doc dt,
+  .report-doc dd {
+    color: #1f2937 !important;
   }
   .report-doc .border-line,
   .report-doc .border-lineStrong {
     border-color: #d6dde6 !important;
   }
-  .report-doc .divide-line > * + * {
-    border-color: #d6dde6 !important;
+  /* Auto table layout sizes columns to their widest unbreakable word; a long hostname or an
+     unwrapped header pushed the table past the page edge and clipped the sheet. */
+  .r-table thead th {
+    white-space: normal;
   }
-  /* Severity text is tuned for a dark panel; on paper it needs the ink-weight version instead. */
-  .report-doc .text-sev-critical,
-  .report-doc .text-danger {
-    color: #a4271c !important;
+  /* The screen layout pulls tables 4px past their container so the outer borders line up with
+     the text. On paper that is 4px of overflow on each side, which Chromium clips. */
+  .report-doc .-mx-1 {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
   }
-  .report-doc .text-sev-high {
-    color: #a04a0c !important;
+  .r-table td {
+    overflow-wrap: break-word;
   }
-  .report-doc .text-sev-medium,
-  .report-doc .text-warn {
-    color: #7a5c07 !important;
+  /* A heading and its note must not be the last thing on a page. */
+  .r-section-title,
+  .r-section-note {
+    break-after: avoid;
   }
-  .report-doc .text-sev-low {
-    color: #1c4a86 !important;
+  /* The screen layout breathes with 36px section gaps; on paper that pushed the closing
+     disclaimer onto a page of its own. Tighten the vertical rhythm so the report ends on the
+     page its last section starts on. */
+  .report-doc section:has(> .r-section-title) {
+    margin-top: 20px !important;
   }
-  .report-doc .text-info {
-    color: #1c4a86 !important;
+  .report-doc section:has(> .r-section-title) > div {
+    margin-top: 10px !important;
   }
-  .report-doc .text-brandLight {
-    color: #067a55 !important;
+  .r-table tbody td {
+    padding: 7px 10px !important;
+  }
+  .report-doc footer {
+    margin-top: 18px !important;
+    padding-top: 10px !important;
+    break-inside: avoid;
+  }
+
+  /* Running footer: fixed boxes repeat on every printed page in Chromium. */
+  .print-footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex !important;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 5px;
+    border-top: 1px solid #e2e8f0;
+    color: #6b7280 !important;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .print-brand {
+    display: flex !important;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #0f172a;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0f172a !important;
   }
 }

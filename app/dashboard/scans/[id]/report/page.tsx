@@ -1,444 +1,730 @@
 'use client';
+
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import { authFetch } from '@/lib/session';
+
+type Tone = 'critical' | 'high' | 'medium' | 'low' | 'info' | 'brand';
+
+const RISK: Record<string, { tone: Tone; label: string }> = {
+  CRITICAL: { tone: 'critical', label: 'Critical' },
+  HIGH: { tone: 'high', label: 'High' },
+  MEDIUM: { tone: 'medium', label: 'Medium' },
+  LOW: { tone: 'low', label: 'Low' },
+  UNKNOWN: { tone: 'info', label: 'Not determined' },
+  INCONCLUSIVE: { tone: 'info', label: 'Inconclusive' },
+};
+
+const SEVERITY_TONE: Record<string, Tone> = {
+  critical: 'critical',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+  info: 'info',
+};
+
+const GRADE_TONE: Record<string, Tone> = {
+  'A+': 'brand',
+  A: 'brand',
+  B: 'low',
+  C: 'medium',
+  D: 'high',
+  E: 'critical',
+  F: 'critical',
+  T: 'critical',
+  X: 'critical',
+};
+
+function Chip({
+  tone = 'info',
+  children,
+  mono = false,
+}: {
+  tone?: Tone;
+  children: React.ReactNode;
+  mono?: boolean;
+}) {
+  return <span className={`r-chip r-chip--${tone}${mono ? ' font-mono' : ''}`}>{children}</span>;
+}
+
+function Section({
+  title,
+  note,
+  children,
+  className = '',
+}: {
+  title: string;
+  note?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`mt-9 first:mt-0 ${className}`}>
+      <h2 className="r-section-title">{title}</h2>
+      {note && <p className="r-section-note">{note}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
 
 export default function ScanReportPage() {
   const { id } = useParams();
   const [scan, setScan] = useState<any>(null);
   const [orgName, setOrgName] = useState('');
   const [loading, setLoading] = useState(true);
-  const token = typeof window !== 'undefined' ? localStorage.getItem('ss_token') : null;
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!id || !token) return;
-    authFetch(`/api/scans/${id}`, { headers: { } })
+    if (!id) return;
+    authFetch(`/api/scans/${id}`)
       .then(async (res) => {
-        if (!res.ok) return;
+        if (!res.ok) throw new Error('Report unavailable');
         const data = await res.json();
         setScan(data.scan);
         setOrgName(data.organization?.name || '');
       })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
-  }, [id, token]);
+  }, [id]);
 
-  const printPDF = () => window.print();
-
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-subtle">Loading report...</div>;
-  if (!scan) return <div className="min-h-screen flex items-center justify-center text-subtle">Report not found</div>;
+  if (loading) {
+    return (
+      <div className="report-doc flex min-h-screen items-center justify-center bg-canvas text-sm text-subtle">
+        Loading report…
+      </div>
+    );
+  }
+  if (failed || !scan) {
+    return (
+      <div className="report-doc flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas text-sm text-subtle">
+        <p>Report not available for this scan.</p>
+        <Link href="/dashboard/scans" className="text-brandLight hover:underline">
+          Back to scans
+        </Link>
+      </div>
+    );
+  }
 
   const summary = scan.executiveSummary || {};
   const stats = scan.statistics || {};
-  const assets = scan.assets || [];
-  const cloudAssets = scan.cloudAssets || [];
+  const assets: any[] = scan.assets || [];
+  const cloudAssets: any[] = scan.cloudAssets || [];
   const dns = scan.dnsAnalysis || null;
 
+  // Findings used to be flattened without the host they belong to, so the table could only show
+  // "Port 443" and the reader could not tell which service the row described.
+  const findings = assets.flatMap((a: any) =>
+    (a.findings || []).map((f: any) => ({ ...f, host: a.subdomain, port: a.port, service: a.service }))
+  );
+  const webVulns = assets.flatMap((a: any) =>
+    (a.webVulns || []).map((v: any) => ({ ...v, host: a.subdomain, port: a.port }))
+  );
+  const reportedFindings = findings.filter((f: any) => f.severity !== 'info');
+
+  // The engine reports the same weakness once per endpoint (four cookie flags became four
+  // identical cards). Group by the finding itself and list the endpoints underneath so the
+  // reader sees each issue once instead of scrolling a wall of near-duplicates.
+  const vulnGroups: {
+    key: string;
+    severity: string;
+    type: string;
+    description: string;
+    confidence?: string;
+    endpoints: { host: string; port: number }[];
+  }[] = [];
+  for (const v of webVulns as any[]) {
+    const key = `${v.severity}|${v.type}|${v.description}`;
+    const existing = vulnGroups.find((g) => g.key === key);
+    if (existing) existing.endpoints.push({ host: v.host, port: v.port });
+    else
+      vulnGroups.push({
+        key,
+        severity: v.severity,
+        type: v.type,
+        description: v.description,
+        confidence: v.confidence,
+        endpoints: [{ host: v.host, port: v.port }],
+      });
+  }
+
+  // Discovered links often carry a cache buster (?1795748189), so the same path used to be
+  // printed four times. Compare on the path itself and flatten the query into a marker.
+  const pathLabel = (ep: string) => {
+    const path = ep.replace(/^https?:\/\/[^/]+/, '') || '/';
+    const [base] = path.split('?');
+    return base || '/';
+  };
+  const discoveredHosts = assets
+    .filter((a: any) => a.discoveredEndpoints?.length > 0)
+    .map((a: any) => {
+      const seen = new Set<string>();
+      const paths: string[] = [];
+      for (const ep of a.discoveredEndpoints as string[]) {
+        const label = pathLabel(ep);
+        if (seen.has(label)) continue;
+        seen.add(label);
+        paths.push(label);
+      }
+      return { id: a.id, subdomain: a.subdomain, port: a.port, paths };
+    });
+
   const severityCount = (severity: string) => {
-    let count = assets.reduce((acc: number, a: any) => acc + (a.findings || []).filter((f: any) => f.severity === severity).length, 0);
-    count += cloudAssets.filter((c: any) => c.severity === severity).length;
-    return count;
+    const web = findings.filter((f: any) => f.severity === severity).length;
+    const cloud = cloudAssets.filter((c: any) => c.severity === severity).length;
+    return web + cloud;
   };
 
-  const allWebVulns = assets.flatMap((a: any) => a.webVulns || []);
-  const allFindings = assets.flatMap((a: any) => a.findings || []);
+  const risk = RISK[summary.overallRisk] || RISK.UNKNOWN;
+  const score = Math.max(0, Math.min(100, Number(summary.riskScore) || 0));
+  const mix = (['critical', 'high', 'medium', 'low'] as const)
+    .map((s) => ({ s, n: severityCount(s) }))
+    .filter((x) => x.n > 0);
 
-  const gradeColor = (grade?: string) => {
-    if (!grade) return 'bg-panelAlt text-muted';
-    if (['A+','A'].includes(grade)) return 'bg-brand/12 text-brand';
-    if (grade === 'B') return 'bg-info/12 text-info';
-    if (grade === 'C') return 'bg-sev-medium/12 text-sev-medium';
-    if (grade === 'D') return 'bg-sev-high/12 text-sev-high';
-    return 'bg-sev-critical/12 text-sev-critical';
-  };
+  const generated = new Date(scan.completedAt || scan.createdAt);
+  const started = new Date(scan.createdAt);
+  const fmt = (d: Date) =>
+    d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  const kpis = [
+    { label: 'Subdomains', value: stats.totalSubdomains || 0 },
+    { label: 'Services', value: stats.totalAssets || 0 },
+    { label: 'Cloud', value: stats.totalCloudAssets || 0 },
+    { label: 'CVEs', value: stats.totalCVEs || 0 },
+    { label: 'Web vulns', value: stats.totalWebVulns || 0 },
+    { label: 'TLS', value: stats.sslIssues || 0 },
+  ];
+
+  const severityRows = (['critical', 'high', 'medium', 'low', 'info'] as const).map((s) => ({
+    key: s,
+    count: severityCount(s),
+    bar:
+      s === 'critical' ? 'bg-sev-critical' : s === 'high' ? 'bg-sev-high' : s === 'medium' ? 'bg-sev-medium' : s === 'low' ? 'bg-sev-low' : 'bg-lineStrong',
+  }));
+  const severityTotal = severityRows.reduce((n, r) => n + r.count, 0) || 1;
 
   return (
     <div className="report-doc min-h-screen bg-canvas text-body">
-      <div className="no-print mx-auto flex max-w-5xl justify-end px-8 pt-6 md:px-12">
-        <button
-          onClick={printPDF}
-          className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-[#04140C] transition hover:bg-[#3EE0A6]"
-        >
-          Download PDF
-        </button>
+      {/* Screen-only toolbar. `no-print` keeps it out of the PDF. */}
+      <div className="no-print sticky top-16 z-20 border-b border-line bg-canvas/85 backdrop-blur">
+        <div className="mx-auto flex max-w-[900px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href={`/dashboard/scans/${scan.id}`} className="text-[13px] text-muted transition-colors hover:text-heading">
+              ← Scan
+            </Link>
+            <span className="hidden text-lineStrong sm:inline" aria-hidden>
+              /
+            </span>
+            <span className="truncate font-mono text-[12.5px] text-heading">{scan.target}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-[11px] text-subtle sm:inline">A4 · ink-friendly</span>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="rounded-md bg-brand px-3.5 py-2 text-[13px] font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
+            >
+              Download PDF
+            </button>
+          </div>
+        </div>
       </div>
-      <div className="mx-auto max-w-5xl px-8 pb-12 pt-4 md:px-12">
-        <div className="mb-8 border-b border-lineStrong pb-6">
-          <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-brandLight">
-            Attack surface report
-          </div>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="text-[2.1rem] leading-none tracking-[-0.02em] text-heading">{scan.target || orgName || 'ShadowSurface'}</h1>
-              <p className="mt-2 text-sm text-muted">Attack surface intelligence report</p>
-              <p className="text-xs text-subtle mt-1">
-                Prepared by {process.env.NEXT_PUBLIC_OPERATOR_NAME || 'ShadowSurface Security'} &bull; Reporting period{' '}
-                {new Date(scan.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })}
+
+      <div className="r-doc-shell mx-auto max-w-[900px] px-4 py-7 sm:px-6 sm:py-9">
+        {/* Runs at the top of every printed page. */}
+        <div className="print-brand print-only">
+          <span>ShadowSurface · Attack surface report</span>
+          <span>{scan.target}</span>
+        </div>
+
+        <article className="r-sheet px-6 py-7 sm:px-10 sm:py-10">
+          <header className="border-b border-line pb-6">
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-brandLight">
+              Attack surface report
+            </p>
+            <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="text-[1.9rem] font-semibold leading-tight tracking-[-0.02em] text-heading">
+                  {scan.target || orgName || 'ShadowSurface'}
+                </h1>
+                <p className="mt-1.5 text-[13px] text-muted">
+                  {orgName ? `${orgName} · ` : ''}
+                  {scan.scanType ? `${scan.scanType.charAt(0).toUpperCase()}${scan.scanType.slice(1)} scan` : 'Scan'}
+                  {scan.durationSeconds ? ` · ${Math.round(scan.durationSeconds)}s` : ''}
+                </p>
+              </div>
+              <dl className="grid shrink-0 gap-1 text-right text-[11.5px] text-muted">
+                <div>
+                  <dt className="inline text-subtle">Report </dt>
+                  <dd className="inline font-mono text-heading">{String(scan.id).slice(0, 8)}</dd>
+                </div>
+                <div>
+                  <dt className="inline text-subtle">Started </dt>
+                  <dd className="inline">{fmt(started)}</dd>
+                </div>
+                <div>
+                  <dt className="inline text-subtle">Generated </dt>
+                  <dd className="inline">{fmt(generated)}</dd>
+                </div>
+              </dl>
+            </div>
+          </header>
+
+          {/* Risk + headline metrics read as one block, so the first screen answers "how bad is it". */}
+          <div className="r-avoid mt-6 grid gap-4 sm:grid-cols-[1.35fr_1fr]">
+            <div className="rounded-xl border border-line bg-panelAlt p-5">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Overall risk</p>
+              <div className="mt-1.5 flex items-baseline gap-3">
+                <span
+                  className={`text-[1.75rem] font-semibold leading-none ${
+                    risk.tone === 'critical'
+                      ? 'text-sev-critical'
+                      : risk.tone === 'high'
+                        ? 'text-sev-high'
+                        : risk.tone === 'medium'
+                          ? 'text-sev-medium'
+                          : risk.tone === 'low'
+                            ? 'text-sev-low'
+                            : 'text-body'
+                  }`}
+                >
+                  {risk.label}
+                </span>
+                <span className="r-num font-mono text-[12px] text-muted">{score}/100</span>
+              </div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" role="presentation">
+                <div
+                  className={`h-full rounded-full ${
+                    risk.tone === 'critical'
+                      ? 'bg-sev-critical'
+                      : risk.tone === 'high'
+                        ? 'bg-sev-high'
+                        : risk.tone === 'medium'
+                          ? 'bg-sev-medium'
+                          : risk.tone === 'low'
+                            ? 'bg-sev-low'
+                            : 'bg-lineStrong'
+                  }`}
+                  style={{ width: `${Math.max(score, 2)}%` }}
+                />
+              </div>
+              <p className="mt-3 text-[12px] text-muted">
+                {mix.length ? mix.map((m) => `${m.n} ${m.s}`).join(' · ') : 'No findings recorded'}
               </p>
             </div>
-            <div className="text-left text-sm text-muted sm:text-right">
-              <p>Report ID: <span className="font-mono text-heading">{scan.id}</span></p>
-              <p>Generated: {new Date(scan.completedAt || scan.createdAt).toLocaleString()}</p>
+
+            <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
+              {[
+                { label: 'Services', value: assets.length },
+                { label: 'Findings', value: reportedFindings.length + cloudAssets.length },
+                { label: 'Web vulns', value: webVulns.length },
+              ].map((m) => (
+                <div key={m.label} className="flex flex-col justify-center bg-panel px-3 py-4 text-center">
+                  <dd className="r-num font-mono text-[20px] leading-none text-heading">{m.value}</dd>
+                  <dt className="mt-1.5 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-muted">
+                    {m.label}
+                  </dt>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {/* A tinted warning slab used to out-shout the risk score, so the notice stays neutral and
+              only the heading carries weight. */}
+          {(scan.coverage?.inconclusive || (summary.scanLimitations?.length || 0) > 0) && (
+            <div className="r-avoid mt-4 rounded-xl border border-line bg-panelAlt p-4">
+              <p className="text-[12.5px] font-semibold text-heading">
+                {scan.coverage?.inconclusive
+                  ? 'No evidence collected — this is not a clean result'
+                  : 'Coverage limitation'}
+              </p>
+              {(summary.scanLimitations || []).map((l: string) => (
+                <p key={l} className="mt-1.5 text-[12px] leading-relaxed text-body">
+                  {l}
+                </p>
+              ))}
+              {scan.coverage && (
+                <p className="mt-2 font-mono text-[10.5px] text-subtle">
+                  {scan.coverage.resolvedSubdomains} resolved · {scan.coverage.scannedAssets} responding ·{' '}
+                  {scan.coverage.unreachable} unreachable
+                </p>
+              )}
             </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="md:col-span-2 bg-panelAlt border border-line rounded-xl p-6">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-muted mb-2">Target</h2>
-            <p className="text-2xl font-bold text-heading">{scan.target}</p>
-            <p className="text-sm text-muted mt-1">Scan type: {scan.scanType || 'Full'} &bull; Duration: {Math.round(scan.durationSeconds || 0)}s</p>
-          </div>
-          <div className={`rounded-xl p-6 text-center border-2 ${
-            summary.overallRisk === 'CRITICAL' ? 'bg-sev-critical/10 border-sev-critical/35 text-sev-critical' :
-            summary.overallRisk === 'HIGH' ? 'bg-sev-high/10 border-sev-high/35 text-sev-high' :
-            summary.overallRisk === 'MEDIUM' ? 'bg-sev-medium/10 border-sev-medium/35 text-sev-medium' :
-            summary.overallRisk === 'INCONCLUSIVE' ? 'bg-panelAlt border-lineStrong text-body' :
-            'bg-sev-low/10 border-sev-low/35 text-sev-low'
-          }`}>
-            <h2 className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">Overall risk</h2>
-            <p className="text-3xl font-extrabold">{summary.overallRisk || 'INCONCLUSIVE'}</p>
-            <p className="mt-1 text-[12.5px] text-muted">
-              {(() => {
-                // The headline label comes from the highest asset risk score, so it can read
-                // HIGH while no single high finding exists. Show the real mix underneath.
-                const mix = [
-                  { k: 'critical', n: severityCount('critical') },
-                  { k: 'high', n: severityCount('high') },
-                  { k: 'medium', n: severityCount('medium') },
-                  { k: 'low', n: severityCount('low') },
-                ].filter((p) => p.n > 0);
-                return mix.length ? mix.map((p) => `${p.n} ${p.k}`).join(' · ') : 'No findings recorded';
-              })()}
-            </p>
-            <p className="mt-0.5 font-mono text-[11.5px] text-muted">score {summary.riskScore || 0}/100</p>
-          </div>
-        </div>
-        {(scan.coverage?.inconclusive || (summary.scanLimitations?.length || 0) > 0) && (
-          <div className={`mb-8 rounded-xl border-2 p-5 ${scan.coverage?.inconclusive ? 'border-lineStrong bg-panelAlt' : 'border-warn/35 bg-warnSoft'}`}>
-            <p className="text-sm font-bold text-body mb-1">
-              {scan.coverage?.inconclusive ? 'No evidence collected — this is not a clean result' : 'Coverage limitation'}
-            </p>
-            {(summary.scanLimitations || []).map((l: string) => (
-              <p key={l} className="text-sm text-body mt-1">{l}</p>
+          )}
+
+          <dl className="mt-6 grid grid-cols-3 gap-y-4 border-y border-line py-4 sm:grid-cols-6">
+            {kpis.map((k) => (
+              <div key={k.label}>
+                <dd className={`r-num font-mono text-[17px] leading-none ${k.value > 0 ? 'text-heading' : 'text-muted'}`}>
+                  {k.value}
+                </dd>
+                <dt className="mt-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-muted">{k.label}</dt>
+              </div>
             ))}
-            {scan.coverage && (
-              <p className="text-xs text-muted mt-2">
-                Resolved subdomains: {scan.coverage.resolvedSubdomains} · Responding services: {scan.coverage.scannedAssets} · Unreachable: {scan.coverage.unreachable}
-              </p>
-            )}
-          </div>
-        )}
-        <div className="mb-8 grid grid-cols-3 gap-3 md:grid-cols-6">
-          {/* A zero is not a risk. Only colour a counter once it has something to report. */}
-          {[
-            { label: 'Subdomains', value: stats.totalSubdomains || 0, tone: 'text-heading' },
-            { label: 'Assets', value: stats.totalAssets || 0, tone: 'text-heading' },
-            { label: 'Cloud', value: stats.totalCloudAssets || 0, tone: 'text-info' },
-            { label: 'CVEs', value: stats.totalCVEs || 0, tone: 'text-sev-critical' },
-            { label: 'Web vulns', value: stats.totalWebVulns || 0, tone: 'text-sev-high' },
-            { label: 'SSL issues', value: stats.sslIssues || 0, tone: 'text-warn' },
-          ].map((s) => (
-            <div key={s.label} className="rounded-xl border border-line bg-panelAlt p-3 text-center">
-              <div className={`font-mono text-xl leading-none ${s.value > 0 ? s.tone : 'text-heading'}`}>{s.value}</div>
-              <div className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.05em] text-muted">{s.label}</div>
+          </dl>
+
+          <Section title="Severity distribution">
+            {/* One stacked bar reads faster than five near-empty rows and survives printing. */}
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-line">
+              {severityRows
+                .filter((r) => r.count > 0)
+                .map((r) => (
+                  <span
+                    key={r.key}
+                    className={r.bar}
+                    style={{ width: `${(r.count / severityTotal) * 100}%` }}
+                    title={`${r.count} ${r.key}`}
+                  />
+                ))}
             </div>
-          ))}
-        </div>
-        {(() => {
-          const rows = [
-            { label: 'Critical', count: severityCount('critical'), color: 'bg-sev-critical' },
-            { label: 'High', count: severityCount('high'), color: 'bg-sev-high' },
-            { label: 'Medium', count: severityCount('medium'), color: 'bg-sev-medium' },
-            { label: 'Low', count: severityCount('low'), color: 'bg-sev-low' },
-            { label: 'Info', count: severityCount('info'), color: 'bg-subtle' },
-          ];
-          const max = Math.max(...rows.map((r) => r.count), 1);
-          return (
-            <div className="mb-8 rounded-xl border border-line bg-panelAlt p-6">
-              <h2 className="mb-4 text-lg font-bold">Severity distribution</h2>
-              <div className="space-y-2.5">
-                {rows.map((r) => (
-                  <div key={r.label} className="flex items-center gap-3">
-                    <span className="w-[68px] shrink-0 text-[11px] uppercase tracking-[0.05em] text-muted">{r.label}</span>
-                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-line/60">
-                      <span
-                        className={`block h-full rounded-full ${r.color}`}
-                        style={{ width: `${(r.count / max) * 100}%` }}
-                      />
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              {severityRows.map((r) => (
+                <span key={r.key} className="flex items-center gap-2 text-[11.5px] text-muted">
+                  <span className={`h-2 w-2 rounded-full ${r.count > 0 ? r.bar : 'bg-lineStrong'}`} aria-hidden />
+                  <span className="capitalize">{r.key}</span>
+                  <span className={`r-num font-mono ${r.count > 0 ? 'text-heading' : 'text-subtle'}`}>{r.count}</span>
+                </span>
+              ))}
+            </div>
+          </Section>
+
+          {summary.threatActors?.length > 0 && (
+            <Section title="Likely threat actors">
+              <div className="flex flex-wrap gap-1.5">
+                {summary.threatActors.map((actor: string) => (
+                  <Chip key={actor} tone="high">
+                    {actor}
+                  </Chip>
+                ))}
+              </div>
+            </Section>
+          )}
+
+          {assets.length > 0 && (
+            <Section
+              title={`Discovered services (${assets.length})`}
+              note="Every responding endpoint. The port is part of the endpoint value, so a service is never listed without where it answers."
+            >
+              <div className="-mx-1 overflow-x-auto print:overflow-visible">
+                <table className="r-table">
+                  <thead>
+                    <tr>
+                      <th className="w-[24%]">Host</th>
+                      <th className="w-[13%]">Endpoint</th>
+                      <th className="hidden w-[13%] sm:table-cell">IP</th>
+                      <th className="hidden w-[20%] sm:table-cell">Stack</th>
+                      <th className="hidden w-[12%] sm:table-cell">WAF</th>
+                      <th className="hidden w-[8%] sm:table-cell">TLS</th>
+                      <th className="w-[6%] text-right">Risk</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {assets.map((a: any) => {
+                      const scheme = a.port === 443 || a.port === 8443 ? 'https' : a.port === 80 || a.port === 8080 ? 'http' : a.service || 'tcp';
+                      const stack: Array<{ name: string; version?: string | null }> = a.technologies?.length
+                        ? a.technologies
+                        : a.technology
+                          ? [{ name: a.technology, version: a.version }]
+                          : [];
+                      return (
+                        <tr key={a.id}>
+                          <td className="whitespace-nowrap">
+                            <span className="font-medium text-heading">{a.subdomain}</span>
+                            {a.cves?.length > 0 && (
+                              <span className="ml-1.5 align-middle">
+                                <Chip tone="critical">{a.cves.length} CVE</Chip>
+                              </span>
+                            )}
+                            {a.discoveredEndpoints?.length > 0 && (
+                              <div className="mt-1 text-[10.5px] text-subtle">
+                                {a.discoveredEndpoints.length} path{a.discoveredEndpoints.length === 1 ? '' : 's'}
+                              </div>
+                            )}
+                          </td>
+                          <td>
+                            <span className="r-endpoint">
+                              <b>{a.port}</b>
+                              <span>{scheme}</span>
+                            </span>
+                          </td>
+                          <td className="hidden font-mono text-[11.5px] text-muted sm:table-cell">{a.ip || '—'}</td>
+                          <td className="hidden sm:table-cell">
+                            {stack.length ? (
+                              <span className="flex flex-wrap gap-1">
+                                {stack.slice(0, 3).map((t) => (
+                                  <Chip key={`${t.name}-${t.version || ''}`} tone="info">
+                                    {t.name}
+                                    {t.version ? ` ${t.version}` : ''}
+                                  </Chip>
+                                ))}
+                                {stack.length > 3 && <span className="text-[10.5px] text-subtle">+{stack.length - 3}</span>}
+                              </span>
+                            ) : (
+                              <span className="text-subtle">—</span>
+                            )}
+                          </td>
+                          <td className="hidden sm:table-cell">{a.waf ? <span className="text-[11.5px] text-body">{a.waf}</span> : <span className="text-subtle">—</span>}</td>
+                          <td className="hidden sm:table-cell">
+                            {a.sslGrade ? (
+                              <Chip tone={GRADE_TONE[a.sslGrade] || 'info'} mono>
+                                {a.sslGrade}
+                              </Chip>
+                            ) : (
+                              <span className="text-subtle">—</span>
+                            )}
+                          </td>
+                          <td className="r-num text-right font-mono text-[12px]">{a.riskScore ?? 0}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {assets.some((a: any) => a.cves?.length > 0) && (
+                <p className="r-section-note">
+                  CVE matches come from detected component versions (banner and fingerprint). They indicate a
+                  component may be affected — no CVE was exploited during this scan.
+                </p>
+              )}
+            </Section>
+          )}
+
+          {assets.some((a: any) => a.discoveredEndpoints?.length > 0) && (
+            <Section
+              title="Discovered paths"
+              note="Same-origin links, forms and API routes found in fetched pages. Informational: entry points an attacker would inspect."
+            >
+              <div className="space-y-1.5">
+                {discoveredHosts.map((h) => (
+                  <div key={`ep-${h.id}`} className="r-avoid flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                    <span className="mr-1 font-mono text-[11.5px] text-heading">
+                      {h.subdomain}
+                      <span className="text-subtle">:{h.port}</span>
                     </span>
-                    <span className="w-8 text-right font-mono text-[12px] text-heading">{r.count}</span>
+                    {h.paths.slice(0, 12).map((path) => (
+                      <Chip key={path} mono>
+                        {path}
+                      </Chip>
+                    ))}
+                    {h.paths.length > 12 && (
+                      <span className="text-[10.5px] text-subtle">+{h.paths.length - 12}</span>
+                    )}
                   </div>
                 ))}
               </div>
-            </div>
-          );
-        })()}
-        {summary.threatActors && summary.threatActors.length > 0 && (
-          <div className="bg-sev-critical/10 border border-sev-critical/35 rounded-xl p-6 mb-8">
-            <h2 className="text-lg font-bold mb-3 text-sev-critical">Threat Actors Likely to Target This Surface</h2>
-            <div className="flex flex-wrap gap-2">
-              {summary.threatActors.map((actor: string, i: number) => (
-                <span key={i} className="px-3 py-1 rounded-full bg-sev-critical/12 text-sev-critical text-sm font-semibold border border-sev-critical/35">{actor}</span>
-              ))}
-            </div>
-          </div>
-        )}
-        {assets.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-lg font-bold mb-4">Discovered Assets ({assets.length})</h2>
-            <div className="overflow-x-auto border border-line rounded-xl">
-              <table className="w-full text-sm">
-                <thead className="bg-panelAlt">
-                  <tr className="text-left text-xs uppercase tracking-wider text-muted">
-                    <th className="px-4 py-3 font-bold">Subdomain</th>
-                    <th className="px-4 py-3 font-bold">IP</th>
-                    <th className="px-4 py-3 font-bold">Port</th>
-                    <th className="px-4 py-3 font-bold">Technology</th>
-                    <th className="px-4 py-3 font-bold">WAF</th>
-                    <th className="px-4 py-3 font-bold">SSL</th>
-                    <th className="px-4 py-3 font-bold">CVEs</th>
-                    <th className="px-4 py-3 font-bold">Paths</th>
-                    <th className="px-4 py-3 font-bold text-right">Risk</th>
+            </Section>
+          )}
+
+          {webVulns.length > 0 && (
+            <Section
+              title={`Web vulnerabilities (${webVulns.length})`}
+              note={
+                vulnGroups.length < webVulns.length
+                  ? `Grouped by issue: ${vulnGroups.length} distinct weakness${vulnGroups.length === 1 ? '' : 'es'} across ${webVulns.length} endpoints.`
+                  : undefined
+              }
+            >
+              <ul className="space-y-2">
+                {vulnGroups.map((v) => (
+                  <li key={v.key} className="r-avoid rounded-lg border border-line bg-panelAlt px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Chip tone={SEVERITY_TONE[v.severity] || 'info'}>{v.severity}</Chip>
+                      <span className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-body">
+                        {String(v.type || '').replace(/_/g, ' ')}
+                      </span>
+                      {v.confidence && <span className="text-[10.5px] text-subtle">confidence: {v.confidence}</span>}
+                      <span className="ml-auto font-mono text-[10.5px] text-subtle">
+                        {v.endpoints.length} endpoint{v.endpoints.length === 1 ? '' : 's'}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-body">{v.description}</p>
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {v.endpoints.map((e) => (
+                        <span key={`${e.host}-${e.port}`} className="r-endpoint">
+                          <b>{e.port}</b>
+                          <span>{e.host}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {reportedFindings.length > 0 && (
+            <Section title={`Security findings (${reportedFindings.length})`}>
+              <div className="-mx-1 overflow-x-auto print:overflow-visible">
+                <table className="r-table r-stack">
+                <thead>
+                  <tr>
+                    <th className="w-[88px]">Severity</th>
+                    <th className="w-[112px]">Check</th>
+                    <th className="w-[150px]">Endpoint</th>
+                    <th>Observation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
-                  {assets.map((a: any) => (
-                    <tr key={a.id} className="hover:bg-panelAlt">
-                      <td className="px-4 py-3 font-medium">{a.subdomain}</td>
-                      <td className="px-4 py-3 text-muted font-mono text-xs">{a.ip}</td>
-                      <td className="px-4 py-3"><span className="px-2 py-0.5 rounded bg-line text-body text-xs font-bold">{a.port}</span></td>
-                      <td className="px-4 py-3">
-                        {a.technologies?.length ? (
-                          <div className="flex flex-wrap gap-1">
-                            {a.technologies.slice(0, 4).map((t: any) => (
-                              <span key={`${t.name}-${t.version || ''}`} className="px-1.5 py-0.5 rounded bg-panelAlt text-body text-[10px] font-medium border border-line">
-                                {t.name}{t.version ? ` ${t.version}` : ''}
-                              </span>
-                            ))}
-                            {a.technologies.length > 4 && <span className="text-[10px] text-muted">+{a.technologies.length - 4}</span>}
-                          </div>
-                        ) : (a.technology ? `${a.technology} ${a.version || ''}` : '-')}
+                <tbody>
+                  {reportedFindings.map((f: any, i: number) => (
+                    <tr key={i}>
+                      <td>
+                        <Chip tone={SEVERITY_TONE[f.severity] || 'info'}>{f.severity}</Chip>
                       </td>
-                      <td className="px-4 py-3">{a.waf ? <span className="px-1.5 py-0.5 rounded bg-info/12 text-info text-[10px] font-bold">{a.waf}</span> : '-'}</td>
-                      <td className="px-4 py-3">{a.sslGrade ? <span className={`px-2 py-0.5 rounded text-xs font-bold ${gradeColor(a.sslGrade)}`}>{a.sslGrade}</span> : '-'}</td>
-                      <td className="px-4 py-3">
-                        {a.cves?.length > 0 ? (
-                          <div className="flex flex-wrap gap-1">
-                            {a.cves.slice(0, 3).map((cve: string) => {
-                              const d = (a.cveDetails || []).find((x: any) => x.id === cve);
-                              return (
-                                <span key={cve} className="px-1.5 py-0.5 rounded bg-sev-critical/12 text-sev-critical text-[10px] font-bold border border-sev-critical/35">
-                                  {cve}
-                                  {d?.component && <span className="font-normal opacity-80"> · {d.component}{d.version ? ` ${d.version}` : ''}</span>}
-                                </span>
-                              );
-                            })}
-                            {a.cves.length > 3 && <span className="text-[10px] text-muted">+{a.cves.length - 3}</span>}
-                          </div>
-                        ) : <span className="text-subtle">-</span>}
+                      <td className="text-[11.5px] uppercase tracking-[0.03em] text-muted">
+                        {String(f.type || '').replace(/_/g, ' ')}
                       </td>
-                      <td className="px-4 py-3">
-                        {a.discoveredEndpoints?.length > 0
-                          ? <span className="px-2 py-0.5 rounded bg-panelAlt text-body text-[10px] font-bold border border-line">{a.discoveredEndpoints.length} discovered</span>
-                          : <span className="text-subtle">-</span>}
+                      <td className="whitespace-nowrap font-mono text-[11.5px] text-body">
+                        {f.host}
+                        <span className="text-subtle">:{f.port}</span>
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${
-                          a.riskScore >= 70 ? 'bg-sev-critical/12 text-sev-critical' :
-                          a.riskScore >= 40 ? 'bg-sev-high/12 text-sev-high' :
-                          'bg-sev-low/12 text-sev-low'
-                        }`}>{a.riskScore}</span>
-                      </td>
+                      <td className="leading-relaxed">{f.description}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
-            {assets.some((a: any) => a.cves?.length > 0) && (
-              <p className="text-xs text-muted mt-2">
-                CVE matches come from detected component versions (banner/fingerprint). They indicate that a component may be affected — no CVE was exploited during this scan.
-              </p>
-            )}
-            {assets.some((a: any) => a.discoveredEndpoints?.length > 0) && (
-              <div className="mt-3 border border-line rounded-xl bg-panel p-4">
-                <h3 className="text-sm font-bold text-body mb-2">Discovered Endpoints</h3>
-                <p className="text-xs text-muted mb-3">Same-origin links, forms and API paths found in the fetched pages. Informational — these are entry points an attacker would inspect.</p>
-                <div className="space-y-3">
-                  {assets.filter((a: any) => a.discoveredEndpoints?.length > 0).map((a: any) => (
-                    <div key={`ep-${a.id}`}>
-                      <div className="text-xs font-semibold text-muted mb-1">{a.subdomain}:{a.port} <span className="text-subtle font-normal">({a.discoveredEndpoints.length})</span></div>
-                      <div className="flex flex-wrap gap-1">
-                        {a.discoveredEndpoints.slice(0, 12).map((ep: string) => (
-                          <span key={ep} className="px-1.5 py-0.5 rounded bg-panelAlt text-muted text-[10px] font-mono border border-line break-all">{ep.replace(/^https?:\/\/[^/]+/, '') || '/'}</span>
-                        ))}
-                        {a.discoveredEndpoints.length > 12 && <span className="text-[10px] text-muted">+{a.discoveredEndpoints.length - 12} more</span>}
+                </table>
+              </div>
+            </Section>
+          )}
+
+          {cloudAssets.length > 0 && (
+            <Section title={`Cloud misconfigurations (${cloudAssets.length})`}>
+              <ul className="space-y-2">
+                {cloudAssets.map((c: any) => (
+                  <li key={c.id} className="r-avoid flex items-start justify-between gap-4 rounded-lg border border-line bg-panelAlt px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">{c.provider}</p>
+                      <p className="truncate font-mono text-[12px] text-heading">{c.resourceId}</p>
+                      <p className="mt-0.5 text-[12px] text-body">{c.misconfigurations?.[0]?.description || ''}</p>
+                    </div>
+                    <Chip tone={SEVERITY_TONE[c.severity] || 'info'}>{c.severity}</Chip>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {assets.some((a: any) => a.sslInfo) && (
+            <Section title="TLS certificates">
+              <div className="-mx-1 overflow-x-auto print:overflow-visible">
+              <table className="r-table">
+                <thead>
+                  <tr>
+                    <th className="w-[22%]">Host</th>
+                    <th className="w-[11%]">Endpoint</th>
+                    <th className="w-[8%]">Grade</th>
+                    <th className="hidden w-[30%] sm:table-cell">Issuer</th>
+                    <th className="hidden w-[10%] sm:table-cell">Version</th>
+                    <th className="hidden w-[11%] sm:table-cell">Valid to</th>
+                    <th className="w-[8%] text-right">Days left</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {assets
+                    .filter((a: any) => a.sslInfo)
+                    .map((a: any) => (
+                      <tr key={`ssl-${a.id}`}>
+                        <td className="whitespace-nowrap font-medium text-heading">{a.subdomain}</td>
+                        <td>
+                          <span className="r-endpoint">
+                            <b>{a.port}</b>
+                            <span>tls</span>
+                          </span>
+                        </td>
+                        <td>{a.sslGrade ? <Chip tone={GRADE_TONE[a.sslGrade] || 'info'} mono>{a.sslGrade}</Chip> : <span className="text-subtle">—</span>}</td>
+                        <td className="hidden text-[11.5px] text-muted sm:table-cell">{a.sslInfo.issuer || '—'}</td>
+                        <td className="hidden whitespace-nowrap font-mono text-[11px] text-muted sm:table-cell">{a.sslInfo.tlsVersion || '—'}</td>
+                        <td className="hidden whitespace-nowrap text-[11.5px] text-muted sm:table-cell">
+                          {a.sslInfo.validTo ? new Date(a.sslInfo.validTo).toLocaleDateString('en-GB') : '—'}
+                        </td>
+                        <td className="text-right">
+                          {typeof a.sslInfo.daysRemaining === 'number' ? (
+                            <span
+                              className={`r-num font-mono text-[11.5px] ${
+                                a.sslInfo.daysRemaining < 7
+                                  ? 'text-sev-critical'
+                                  : a.sslInfo.daysRemaining < 30
+                                    ? 'text-sev-high'
+                                    : 'text-body'
+                              }`}
+                            >
+                              {a.sslInfo.daysRemaining}
+                            </span>
+                          ) : (
+                            <span className="text-subtle">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+                </table>
+              </div>
+            </Section>
+          )}
+
+          {dns && (
+            <Section title="DNS and email authentication">
+              <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
+                <div className="min-w-0 rounded-lg border border-line bg-panelAlt p-4">
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-muted">Email security</p>
+                  <dl className="mt-2 space-y-1.5 text-[12px]">
+                    {[
+                      { k: 'SPF', v: dns.spfPolicy, good: dns.spfPolicy === 'strict', bad: dns.spfPolicy && dns.spfPolicy !== 'strict' },
+                      { k: 'DMARC', v: dns.dmarcPolicy, good: dns.dmarcPolicy === 'reject', bad: dns.dmarcPolicy && dns.dmarcPolicy !== 'reject' },
+                      { k: 'DKIM', v: dns.dkimPresent === true ? 'detected' : null, good: dns.dkimPresent === true, bad: false },
+                    ].map((row) => (
+                      <div key={row.k} className="flex justify-between gap-3">
+                        <dt className="text-muted">{row.k}</dt>
+                        <dd className={`font-semibold ${row.good ? 'text-brand' : row.bad ? 'text-sev-medium' : 'text-subtle'}`}>
+                          {row.v || 'not determined'}
+                        </dd>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </dl>
+                </div>
+                <div className="min-w-0 rounded-lg border border-line bg-panelAlt p-4">
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-muted">Records</p>
+                  <ul className="mt-2 space-y-1">
+                    {(dns.records || []).slice(0, 8).map((r: any, i: number) => (
+                      <li key={i} className="flex min-w-0 gap-2 text-[11px]">
+                        <span className="w-9 shrink-0 font-mono text-muted">{r.type}</span>
+                        <span className="truncate text-body">{r.value}</span>
+                      </li>
+                    ))}
+                    {(dns.records || []).length === 0 && <li className="text-[11px] text-subtle">No records captured</li>}
+                  </ul>
                 </div>
               </div>
-            )}
-          </div>
-        )}
-        {allWebVulns.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-lg font-bold mb-4">Web Vulnerabilities ({allWebVulns.length})</h2>
-            <div className="space-y-2">
-              {allWebVulns.map((v: any, i: number) => (
-                <div key={i} className="bg-sev-high/10 border border-sev-high/35 rounded-lg px-4 py-3">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                      v.severity === 'critical' ? 'bg-sev-critical/12 text-sev-critical' :
-                      v.severity === 'high' ? 'bg-sev-high/12 text-sev-high' :
-                      v.severity === 'medium' ? 'bg-sev-medium/12 text-sev-medium' :
-                      'bg-info/12 text-info'
-                    }`}>{v.severity}</span>
-                    <span className="text-xs font-bold text-body uppercase">{v.type}</span>
-                    <span className="text-[10px] text-muted">({v.confidence})</span>
-                  </div>
-                  <p className="text-sm text-body">{v.description}</p>
-                  {v.url && <p className="text-xs text-muted font-mono mt-1">{v.url}</p>}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {allFindings.filter((f: any) => f.severity !== 'info').length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-lg font-bold mb-4">Security Findings ({allFindings.filter((f: any) => f.severity !== 'info').length})</h2>
-            <div className="overflow-x-auto border border-line rounded-xl">
-              <table className="w-full text-sm">
-                <thead className="bg-panelAlt">
-                  <tr className="text-left text-xs uppercase tracking-wider text-muted">
-                    <th className="px-4 py-3 font-bold">Type</th>
-                    <th className="px-4 py-3 font-bold">Severity</th>
-                    <th className="px-4 py-3 font-bold">Description</th>
-                    <th className="px-4 py-3 font-bold">Asset</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {allFindings.filter((f: any) => f.severity !== 'info').map((f: any, i: number) => (
-                    <tr key={i} className="hover:bg-panelAlt">
-                      <td className="px-4 py-3 text-xs font-bold text-muted uppercase">{f.type.replace(/_/g, ' ')}</td>
-                      <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          f.severity === 'critical' ? 'bg-sev-critical/12 text-sev-critical' :
-                          f.severity === 'high' ? 'bg-sev-high/12 text-sev-high' :
-                          f.severity === 'medium' ? 'bg-sev-medium/12 text-sev-medium' :
-                          'bg-info/12 text-info'
-                        }`}>{f.severity}</span>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-body">{f.description}</td>
-                      <td className="px-4 py-3 text-xs text-muted font-mono">{f.port ? `Port ${f.port}` : '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-        {cloudAssets.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-lg font-bold mb-4">Cloud Misconfigurations ({cloudAssets.length})</h2>
-            <div className="space-y-2">
-              {cloudAssets.map((c: any) => (
-                <div key={c.id} className="flex items-center justify-between bg-panelAlt border border-line rounded-lg px-4 py-3">
-                  <div>
-                    <span className="text-xs font-bold uppercase text-muted">{c.provider}</span>
-                    <p className="text-sm font-medium">{c.resourceId}</p>
-                    <p className="text-xs text-muted">{c.misconfigurations?.[0]?.description || ''}</p>
-                  </div>
-                  <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
-                    c.severity === 'critical' ? 'bg-sev-critical/12 text-sev-critical' :
-                    c.severity === 'high' ? 'bg-sev-high/12 text-sev-high' :
-                    'bg-sev-medium/12 text-sev-medium'
-                  }`}>{c.severity}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {assets.some((a: any) => a.sslInfo) && (
-          <div className="mb-8">
-            <h2 className="text-lg font-bold mb-4">SSL Certificates</h2>
-            <div className="overflow-x-auto border border-line rounded-xl">
-              <table className="w-full text-sm">
-                <thead className="bg-panelAlt">
-                  <tr className="text-left text-xs uppercase tracking-wider text-muted">
-                    <th className="px-4 py-3 font-bold">Subdomain</th>
-                    <th className="px-4 py-3 font-bold">Grade</th>
-                    <th className="px-4 py-3 font-bold">Issuer</th>
-                    <th className="px-4 py-3 font-bold">TLS Version</th>
-                    <th className="px-4 py-3 font-bold">Valid To</th>
-                    <th className="px-4 py-3 font-bold">Days Left</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {assets.filter((a: any) => a.sslInfo).map((a: any) => (
-                    <tr key={a.id} className="hover:bg-panelAlt">
-                      <td className="px-4 py-3 font-medium">{a.subdomain}</td>
-                      <td className="px-4 py-3">{a.sslGrade ? <span className={`px-2 py-0.5 rounded text-xs font-bold ${gradeColor(a.sslGrade)}`}>{a.sslGrade}</span> : '-'}</td>
-                      <td className="px-4 py-3 text-muted">{a.sslInfo.issuer || '-'}</td>
-                      <td className="px-4 py-3 text-xs font-mono">{a.sslInfo.tlsVersion || '-'}</td>
-                      <td className="px-4 py-3 text-muted text-xs">{a.sslInfo.validTo ? new Date(a.sslInfo.validTo).toLocaleDateString() : '-'}</td>
-                      <td className="px-4 py-3">
-                        {a.sslInfo.daysRemaining !== undefined ? (
-                          <span className={`px-2 py-0.5 rounded text-xs font-bold ${
-                            a.sslInfo.daysRemaining < 7 ? 'bg-sev-critical/12 text-sev-critical' :
-                            a.sslInfo.daysRemaining < 30 ? 'bg-sev-high/12 text-sev-high' :
-                            'bg-sev-low/12 text-sev-low'
-                          }`}>{a.sslInfo.daysRemaining} days</span>
-                        ) : '-'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-        {dns && (
-          <div className="mb-8">
-            <h2 className="text-lg font-bold mb-4">DNS Analysis</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div className="bg-panelAlt border border-line rounded-xl p-4">
-                <h3 className="text-xs font-bold uppercase text-muted mb-3">Email Security</h3>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm"><span className="text-muted">SPF Policy</span><span className={`font-bold ${!dns.spfPolicy ? 'text-muted' : dns.spfPolicy === 'strict' ? 'text-brand' : dns.spfPolicy === 'softfail' ? 'text-sev-medium' : 'text-sev-critical'}`}>{dns.spfPolicy || 'Not determined'}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-muted">DMARC Policy</span><span className={`font-bold ${!dns.dmarcPolicy ? 'text-muted' : dns.dmarcPolicy === 'reject' ? 'text-brand' : dns.dmarcPolicy === 'quarantine' ? 'text-sev-medium' : 'text-sev-critical'}`}>{dns.dmarcPolicy || 'Not determined'}</span></div>
-                  {/* DKIM selectors are provider-chosen: when none of the well-known selectors answer, the only honest value is "not determined". */}
-                  <div className="flex justify-between text-sm"><span className="text-muted">DKIM</span><span className={`font-bold ${dns.dkimPresent === true ? 'text-brand' : 'text-muted'}`}>{dns.dkimPresent === true ? 'Detected' : 'Not determined'}</span></div>
-                </div>
-              </div>
-              <div className="bg-panelAlt border border-line rounded-xl p-4">
-                <h3 className="text-xs font-bold uppercase text-muted mb-3">DNS Records</h3>
-                <div className="max-h-32 overflow-y-auto space-y-1">
-                  {(dns.records || []).slice(0, 10).map((r: any, i: number) => (
-                    <div key={i} className="flex gap-2 text-xs">
-                      <span className="px-1.5 py-0.5 rounded bg-line text-body font-bold">{r.type}</span>
-                      <span className="text-muted truncate">{r.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-        {summary.recommendations && summary.recommendations.length > 0 && (
-          <div className="bg-panelAlt border border-line rounded-xl p-6 mb-8">
-            <h2 className="text-lg font-bold mb-4">Recommendations</h2>
-            <ol className="list-decimal list-inside space-y-2">
-              {summary.recommendations.map((r: string, i: number) => (
-                <li key={i} className="text-sm text-body">{r}</li>
-              ))}
-            </ol>
-          </div>
-        )}
-        <div className="border-t border-line pt-6 text-center text-xs text-subtle">
-          <p>Generated by ShadowSurface — Attack Surface Intelligence Platform</p>
-          <p className="mt-1">&copy; {new Date().getFullYear()} ShadowSurface. Confidential.</p>
-        </div>
+            </Section>
+          )}
+
+          {summary.recommendations?.length > 0 && (
+            <Section title="Recommendations">
+              <ol className="space-y-2">
+                {summary.recommendations.map((r: string, i: number) => (
+                  <li key={i} className="r-avoid flex gap-3 text-[12.5px] leading-relaxed text-body">
+                    <span className="r-num mt-px font-mono text-[11px] text-brand">{String(i + 1).padStart(2, '0')}</span>
+                    <span>{r}</span>
+                  </li>
+                ))}
+              </ol>
+            </Section>
+          )}
+
+          <footer className="mt-10 border-t border-line pt-5">
+            <p className="text-[11px] text-subtle">
+              Generated by ShadowSurface — Attack Surface Intelligence Platform. Confidential; prepared for{' '}
+              {orgName || scan.target}. Black-box testing only: authenticated areas, business logic and social
+              engineering were not assessed, so a missing finding is not proof that a weakness does not exist.
+            </p>
+          </footer>
+        </article>
       </div>
-      <style jsx global>{`@media print { .no-print { display: none !important; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
+
+      {/* Repeats at the bottom of every printed page. */}
+      <div className="print-footer print-only">
+        <span>ShadowSurface · {scan.target}</span>
+        <span>Confidential · {String(scan.id).slice(0, 8)}</span>
+      </div>
     </div>
   );
 }
