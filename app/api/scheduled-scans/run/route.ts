@@ -17,9 +17,11 @@ export async function GET(req: Request) {
   // endpoint was a public way to run the scheduler. The in-process loop already covers
   // scheduled work, so an unconfigured manual trigger simply stays off.
   if (!secret) {
+    // 403 rather than 503: App Platform replaces an upstream 503 with its own error page, so
+    // a disabled-but-healthy endpoint would look like an outage to monitoring.
     return NextResponse.json(
       { error: 'Manual scheduler trigger is disabled (CRON_SECRET is not configured).' },
-      { status: 503 }
+      { status: 403 }
     );
   }
   if (incoming !== secret) {
