@@ -144,7 +144,15 @@ export async function refundRateLimit(key: string, windowSeconds: number): Promi
 
   try {
     const current = Number(await redis.get(redisKey)) || 0;
-    if (current > 0) await redis.decr(redisKey);
+    if (current > 0) {
+      // A plain DECR on a key that expired between the increment and the refund would
+      // create a permanent -1 key, so the counter always keeps the window's TTL.
+      const pipeline = redis.pipeline();
+      pipeline.decr(redisKey);
+      pipeline.expire(redisKey, windowSeconds);
+      const result = await pipeline.exec();
+      if ((Number(result?.[0]?.[1]) || 0) <= 0) await redis.del(redisKey);
+    }
   } catch {
     const entry = memoryBuckets.get(redisKey);
     if (entry && entry.reset > now && entry.count > 0) {

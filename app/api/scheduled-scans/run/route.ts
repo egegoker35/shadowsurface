@@ -13,7 +13,16 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const incoming = req.headers.get('x-cron-secret') || new URL(req.url).searchParams.get('secret');
-  if (secret && incoming !== secret) {
+  // Fail closed. Without CRON_SECRET the old condition disabled the check entirely, so the
+  // endpoint was a public way to run the scheduler. The in-process loop already covers
+  // scheduled work, so an unconfigured manual trigger simply stays off.
+  if (!secret) {
+    return NextResponse.json(
+      { error: 'Manual scheduler trigger is disabled (CRON_SECRET is not configured).' },
+      { status: 503 }
+    );
+  }
+  if (incoming !== secret) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
