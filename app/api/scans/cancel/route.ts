@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getUserFromRequest } from '@/lib/auth';
+import { getUserFromRequest, isReadOnly } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,6 +8,8 @@ export async function POST(req: NextRequest) {
   try {
     const user = await getUserFromRequest(req.headers);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // Cancelling a running scan stops work the organization paid for.
+    if (isReadOnly(user)) return NextResponse.json({ error: 'Read-only account' }, { status: 403 });
 
     const { searchParams } = new URL(req.url);
     const scanId = searchParams.get('id');
