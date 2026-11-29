@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: 'Top 10 Cloud Misconfigurations in 2025 | ShadowSurface',
   description: 'Public S3 buckets, open databases, exposed APIs — the most common cloud misconfigurations attackers exploit and how to prevent them.',
   keywords: ['cloud misconfiguration', 'S3 bucket', 'exposed database', 'cloud security', 'AWS security', 'GCS security'],
+  alternates: { canonical: '/blog/top-cloud-misconfigurations-2025' },
 };
 
 export default function BlogPost() {

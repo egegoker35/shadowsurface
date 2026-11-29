@@ -12,6 +12,7 @@ export const metadata = {
   title: 'Security & Trust — ShadowSurface',
   description:
     'How ShadowSurface protects customer data: encryption, access control, data retention, subprocessors, and how to report a vulnerability.',
+  alternates: { canonical: '/security' },
 };
 
 const CONTROLS: Array<{ title: string; body: string }> = [

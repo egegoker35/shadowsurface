@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: 'How Subdomain Takeovers Happen | ShadowSurface',
   description: 'Why dangling DNS records are one of the most common attack vectors and how to prevent subdomain takeover vulnerabilities.',
   keywords: ['subdomain takeover', 'dangling DNS', 'DNS security', 'attack vector', 'bug bounty'],
+  alternates: { canonical: '/blog/subdomain-takeover-guide' },
 };
 
 export default function BlogPost() {

@@ -1,5 +1,12 @@
+import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import MarketingFooter from '@/components/landing/MarketingFooter';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy | ShadowSurface',
+  description: 'What ShadowSurface collects, why it is collected, how long it is kept, and how to reach us about it.',
+  alternates: { canonical: '/privacy' },
+};
 
 export default function PrivacyPage() {
   return (

@@ -51,7 +51,10 @@ export const metadata = {
     description: 'Discover, monitor, and secure your external attack surface before attackers do.',
     images: ['/og.png'],
   },
-  alternates: { canonical: 'https://shadowsurface.app' },
+  // No site-wide canonical here. Setting one in the root layout makes every page that does
+  // not override it declare "I am a duplicate of the homepage", which is exactly what
+  // happened: /blog, every post, /contact and /security all pointed at the root, so search
+  // engines declined to index them. Canonicals belong on the individual pages.
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
   verification: {
     google: process.env.GOOGLE_SITE_VERIFICATION || undefined,

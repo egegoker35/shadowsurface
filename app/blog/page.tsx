@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: 'Blog | ShadowSurface - Attack Surface Management & Cloud Security',
   description: 'Read the latest insights on attack surface management, cloud security misconfigurations, subdomain takeovers, and CVE prioritization.',
   keywords: ['attack surface management blog', 'cloud security blog', 'subdomain takeover', 'CVE prioritization', 'cybersecurity insights'],
+  alternates: { canonical: '/blog' },
 };
 
 const posts = [

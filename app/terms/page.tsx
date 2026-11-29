@@ -1,5 +1,12 @@
+import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import MarketingFooter from '@/components/landing/MarketingFooter';
+
+export const metadata: Metadata = {
+  title: 'Terms of Service | ShadowSurface',
+  description: 'The terms that govern use of the ShadowSurface platform, including authorised scanning and acceptable use.',
+  alternates: { canonical: '/terms' },
+};
 
 export default function TermsPage() {
   return (

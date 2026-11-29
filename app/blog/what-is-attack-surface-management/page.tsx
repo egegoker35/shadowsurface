@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: 'What Is Attack Surface Management? | ShadowSurface',
   description: 'A complete guide to Attack Surface Management (ASM). Learn how continuous discovery, monitoring, and prioritization of external assets protects your organization.',
   keywords: ['attack surface management', 'ASM', 'external attack surface', 'asset discovery', 'cybersecurity'],
+  alternates: { canonical: '/blog/what-is-attack-surface-management' },
 };
 
 export default function BlogPost() {

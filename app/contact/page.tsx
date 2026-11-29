@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: 'Contact | ShadowSurface',
   description:
     'Talk to the operator behind ShadowSurface about a scan, a retainer or an enterprise deployment.',
+  alternates: { canonical: '/contact' },
 };
 
 const EMAIL = 'egegoker35@gmail.com';
