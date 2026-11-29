@@ -1698,19 +1698,62 @@ const CLOUD_PATTERNS = {
 
 
 // ─── Helper Functions ───────────────────────────────────────────────────────
+const MAX_REDIRECT_HOPS = 5;
+
+/**
+ * True only when every address a hostname resolves to is public.
+ *
+ * Redirects used to be followed automatically (`redirect: 'follow'`), so a scanned site
+ * could answer with `302 Location: http://169.254.169.254/...` and the scanner would fetch
+ * it from inside the network — and because response bodies are analysed into findings and
+ * evidence, the internal content could be printed in the customer's report. Each hop is now
+ * resolved and refused unless it is public.
+ */
+async function resolvesToPublicHost(hostname: string): Promise<boolean> {
+  const host = hostname.replace(/^\[|\]$/g, '');
+  if (/^[0-9.]+$/.test(host) || host.includes(':')) return !isPrivateIp(host);
+  try {
+    const [v4, v6] = await Promise.all([
+      resolve4(host).catch(() => [] as string[]),
+      resolve6(host).catch(() => [] as string[]),
+    ]);
+    const all = [...v4, ...v6];
+    return all.length > 0 && all.every((ip) => !isPrivateIp(ip));
+  } catch {
+    return false;
+  }
+}
+
 async function fetchURL(url: string, method: string = 'GET', headers?: Record<string, string>, body?: string, timeout = 30000): Promise<{ status: number; headers: Record<string, string>; body: string; redirectUrls: string[] }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
+  const redirectUrls: string[] = [];
+  let current = url;
   try {
-    const res = await fetch(url, { method, headers: { 'User-Agent': 'ShadowSurface-Scanner/3.0 (+https://shadowsurface.app)', 'Accept': '*/*', ...(headers || {}) }, body: body || undefined, signal: controller.signal, redirect: 'follow' });
-    clearTimeout(timer);
-    const bodyText = await res.text();
-    const hdrs: Record<string, string> = {};
-    res.headers.forEach((v, k) => { hdrs[k.toLowerCase()] = v; });
-    return { status: res.status, headers: hdrs, body: bodyText, redirectUrls: [] };
+    for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
+      const res = await fetch(current, { method, headers: { 'User-Agent': 'ShadowSurface-Scanner/3.0 (+https://shadowsurface.app)', 'Accept': '*/*', ...(headers || {}) }, body: body || undefined, signal: controller.signal, redirect: 'manual' });
+      const hdrs: Record<string, string> = {};
+      res.headers.forEach((v, k) => { hdrs[k.toLowerCase()] = v; });
+      const location = res.headers.get('location');
+      if (res.status >= 300 && res.status < 400 && location) {
+        const next = new URL(location, current).toString();
+        redirectUrls.push(next);
+        if (!(await resolvesToPublicHost(new URL(next).hostname))) {
+          // Report the redirect itself and stop; the private destination is never fetched.
+          return { status: res.status, headers: hdrs, body: '', redirectUrls };
+        }
+        current = next;
+        continue;
+      }
+      const bodyText = await res.text();
+      return { status: res.status, headers: hdrs, body: bodyText, redirectUrls };
+    }
+    // Too many hops: hand back an empty result rather than chase the chain further.
+    return { status: 0, headers: {}, body: '', redirectUrls };
   } catch {
+    return { status: 0, headers: {}, body: '', redirectUrls };
+  } finally {
     clearTimeout(timer);
-    return { status: 0, headers: {}, body: '', redirectUrls: [] };
   }
 }
 
