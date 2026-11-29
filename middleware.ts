@@ -9,6 +9,10 @@ export function middleware(req: NextRequest) {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   response.headers.set('X-DNS-Prefetch-Control', 'off');
+  // Stops another origin from keeping a window handle to the dashboard (tab-nabbing) and
+  // blocks legacy Flash/PDF cross-domain policy files.
+  response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  response.headers.set('X-Permitted-Cross-Domain-Policies', 'none');
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
 
   // Tightened CSP — removed unsafe-eval, kept unsafe-inline for Next.js client hydration

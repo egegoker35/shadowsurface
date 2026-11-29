@@ -52,6 +52,7 @@ export async function POST(req: NextRequest) {
     const token = await createToken({ userId: user.id, email: user.email, orgId: user.orgId });
     return NextResponse.json({ token, user: { id: user.id, email: user.email, verified: user.verified }, organization: user.org });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Internal error' }, { status: 500 });
+    console.error('[Login Error]', e?.message || e);
+    return NextResponse.json({ error: 'Sign-in failed. Please try again.' }, { status: 500 });
   }
 }

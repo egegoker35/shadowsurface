@@ -42,6 +42,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ token, success: true });
   } catch (e: any) {
     console.error('[AdminLogin Error]', e);
-    return NextResponse.json({ error: e.message || 'Login failed' }, { status: 500 });
+    return NextResponse.json({ error: 'Login failed' }, { status: 500 });
   }
 }

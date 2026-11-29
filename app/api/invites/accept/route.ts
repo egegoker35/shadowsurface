@@ -30,7 +30,8 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ valid: true, email: invite.email, organization: invite.org.name });
   } catch (e: any) {
-    return NextResponse.json({ valid: false, error: e.message || 'Internal error' }, { status: 500 });
+    console.error('[Invite Check]', e?.message || e);
+    return NextResponse.json({ valid: false, error: 'Internal error' }, { status: 500 });
   }
 }
 
@@ -93,6 +94,7 @@ export async function POST(req: NextRequest) {
     if (e?.code === 'P2002') {
       return NextResponse.json({ error: 'An account with this email already exists. Sign in instead.' }, { status: 409 });
     }
-    return NextResponse.json({ error: e.message || 'Internal error' }, { status: 500 });
+    console.error('[Invite Accept]', e?.message || e);
+    return NextResponse.json({ error: 'Could not accept the invitation' }, { status: 500 });
   }
 }

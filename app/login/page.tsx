@@ -18,7 +18,10 @@ export default function LoginPage() {
     if (params.get('expired')) setNotice('Your session ended. Sign in again to continue.');
     else if (params.get('auth')) setNotice('Sign in to open that page.');
     const next = params.get('next');
-    if (next && next.startsWith('/')) setNextPath(next);
+    // A leading '/' alone is not enough: '//evil.example' and '/\evil.example' are
+    // protocol-relative URLs, so the browser would leave the site right after a real login.
+    const isLocalPath = !!next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\');
+    if (isLocalPath) setNextPath(next!);
   }, []);
 
   const submit = async (e: React.FormEvent) => {
