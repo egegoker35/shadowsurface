@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(req: NextRequest) {
-  const response = NextResponse.next();
+// App Router handlers parse the whole JSON body before any schema check runs, so a public
+// endpoint would happily buffer a multi-megabyte payload from an unauthenticated caller.
+// Every mutating API request in this app is a small JSON document, so anything larger is
+// refused before it is parsed.
+const MAX_API_BODY_BYTES = 1_000_000;
 
+/** Every response leaving this app carries the same browser-facing protections. */
+function harden(response: NextResponse): NextResponse {
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -24,8 +29,18 @@ export function middleware(req: NextRequest) {
   response.headers.delete('x-do-request-id');
   response.headers.delete('x-powered-by');
   response.headers.delete('server');
-
   return response;
+}
+
+export function middleware(req: NextRequest) {
+  if (req.nextUrl.pathname.startsWith('/api/') && ['POST', 'PUT', 'PATCH'].includes(req.method)) {
+    const declared = Number(req.headers.get('content-length') || 0);
+    if (Number.isFinite(declared) && declared > MAX_API_BODY_BYTES) {
+      return harden(NextResponse.json({ error: 'Request body too large' }, { status: 413 }));
+    }
+  }
+
+  return harden(NextResponse.next());
 }
 
 export const config = {
