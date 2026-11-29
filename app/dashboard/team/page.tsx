@@ -9,6 +9,7 @@ export default function TeamPage() {
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState('');
   const [inviteError, setInviteError] = useState('');
+  const [inviteNotice, setInviteNotice] = useState('');
   const token = typeof window !== 'undefined' ? localStorage.getItem('ss_token') : null;
 
   const fetchInvites = async () => {
@@ -25,7 +26,13 @@ export default function TeamPage() {
     setInviteError('');
     const res = await authFetch('/api/invites', { method: 'POST', headers: { 'Content-Type': 'application/json', }, body: JSON.stringify({ email }) });
     if (res.ok) {
+      const data = await res.json().catch(() => ({}));
       setEmail('');
+      setInviteNotice(
+        data.emailSent
+          ? 'Invitation emailed. The link is also below if you want to send it yourself.'
+          : 'Invitation created, but the email could not be sent — copy the link below and share it directly.',
+      );
       fetchInvites();
     } else {
       // Seat limits and duplicate invitations are rejected here; without this the form
@@ -59,8 +66,8 @@ export default function TeamPage() {
           <div className="bg-panel border border-line rounded-xl p-6">
             <h2 className="text-lg font-semibold mb-1">Invite Member</h2>
             <p className="text-xs text-muted mb-4">
-              Create a single-use invitation link (valid for 7 days) and share it with your teammate. Email delivery is
-              not enabled yet, so the link is shown here for you to send.
+              We email a single-use invitation link (valid for 7 days) to your teammate. It is also shown here in case
+              you would rather send it yourself.
             </p>
             <form onSubmit={invite} className="space-y-3">
               <div>
@@ -72,6 +79,7 @@ export default function TeamPage() {
               </button>
             </form>
             {inviteError && <p className="mt-3 text-xs text-sev-critical leading-relaxed">{inviteError}</p>}
+            {inviteNotice && !inviteError && <p className="mt-3 text-xs text-muted leading-relaxed">{inviteNotice}</p>}
           </div>
         </div>
 

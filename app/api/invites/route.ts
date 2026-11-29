@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getUserFromRequest, isReadOnly } from '@/lib/auth';
+import { sendInviteEmail } from '@/lib/email';
 import crypto from 'crypto';
 import { effectivePlan } from '@/lib/plans';
 
@@ -69,7 +70,16 @@ export async function POST(req: NextRequest) {
     const invite = await prisma.invite.create({
       data: { email, token, role: 'user', expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), orgId: user.orgId },
     });
-    return NextResponse.json({ invite, link: `/invite/${invite.token}` });
+
+    // The invite exists even if mail fails, so the link is always returned and the UI can
+    // fall back to copy-and-send.
+    const emailSent = await sendInviteEmail(email, `/invite/${invite.token}`, org?.name || 'Your team')
+      .catch((e) => {
+        console.error('[Invites] email failed:', e?.message || e);
+        return false;
+      });
+
+    return NextResponse.json({ invite, link: `/invite/${invite.token}`, emailSent });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }

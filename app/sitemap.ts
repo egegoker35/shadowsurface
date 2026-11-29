@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/blog/top-cloud-misconfigurations-2025`, lastModified: new Date('2025-04-25'), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/blog/subdomain-takeover-guide`, lastModified: new Date('2025-04-20'), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/blog/cve-priority-matrix`, lastModified: new Date('2025-04-15'), changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${base}/security`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/contact`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.5 },
     { url: `${base}/login`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
     { url: `${base}/register`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },

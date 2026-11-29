@@ -48,6 +48,7 @@ export default function MarketingFooter() {
             Legal
           </div>
           <ul className="space-y-2 text-[13.5px]">
+            <li><Link href="/security" className="text-muted transition-colors hover:text-heading">Security</Link></li>
             <li><Link href="/privacy" className="text-muted transition-colors hover:text-heading">Privacy</Link></li>
             <li><Link href="/terms" className="text-muted transition-colors hover:text-heading">Terms</Link></li>
           </ul>

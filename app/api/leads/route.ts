@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { rateLimitByIP } from '@/lib/middleware/rateLimit';
 import { clientIp } from '@/lib/middleware/security';
+import { sendLeadNotification } from '@/lib/email';
 import { z } from 'zod';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +43,11 @@ export async function POST(req: NextRequest) {
     await prisma.lead.create({
       data: { name, email: email.toLowerCase(), plan, message: note || null },
     });
+
+    // Fire the notification after the row is stored: the lead is safe even if mail fails, and
+    // a mail outage must not turn a valid submission into an error for the visitor.
+    void sendLeadNotification({ name, email, company, plan, message })
+      .catch((e) => console.error('[Leads] notification failed:', e?.message || e));
 
     // The created row is not echoed back: a public form has no reason to learn database ids.
     return NextResponse.json({ success: true });

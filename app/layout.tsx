@@ -41,11 +41,15 @@ export const metadata = {
     url: 'https://shadowsurface.app',
     siteName: 'ShadowSurface',
     locale: 'en_US',
+    // Without an explicit image a shared link renders as a blank card in Slack, LinkedIn
+    // and X, which is the first thing a prospective buyer sees.
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'ShadowSurface — external attack surface monitoring' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'ShadowSurface - Cloud Attack Surface Intelligence',
     description: 'Discover, monitor, and secure your external attack surface before attackers do.',
+    images: ['/og.png'],
   },
   alternates: { canonical: 'https://shadowsurface.app' },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
