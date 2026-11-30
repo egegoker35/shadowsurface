@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const check = isAdmin(req.headers);
     if (!check.valid) return adminForbidden();
 
-    const { email, plan } = await req.json();
+    const { email, plan } = await req.json().catch(() => ({}));
     if (!email || !plan) return NextResponse.json({ error: 'email and plan required' }, { status: 400 });
 
     const normalizedEmail = email.toLowerCase().trim();

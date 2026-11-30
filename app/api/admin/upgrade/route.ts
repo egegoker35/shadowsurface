@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     const check = isAdmin(req.headers);
     if (!check.valid) return adminForbidden();
 
-    const { userId, plan } = await req.json();
+    const { userId, plan } = await req.json().catch(() => ({}));
     if (!userId || !plan) return NextResponse.json({ error: 'userId and plan required' }, { status: 400 });
     if (!['free', 'starter', 'professional', 'enterprise'].includes(plan)) {
       return NextResponse.json({ error: 'Unknown plan' }, { status: 400 });

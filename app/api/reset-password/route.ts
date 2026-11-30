@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 });
     }
 
-    const { token, password } = await req.json();
+    const { token, password } = await req.json().catch(() => ({}));
     if (!token || !password || password.length < 8) {
       return NextResponse.json({ error: 'Invalid token or password too short' }, { status: 400 });
     }

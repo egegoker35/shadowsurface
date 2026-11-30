@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
     const check = isAdmin(req.headers);
     if (!check.valid) return adminForbidden();
 
-    const { userId, role } = await req.json();
+    const { userId, role } = await req.json().catch(() => ({}));
     if (!userId || !role) {
       return NextResponse.json({ error: 'userId and role required' }, { status: 400 });
     }

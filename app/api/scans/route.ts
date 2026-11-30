@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     const plan = effectivePlan(org);
     const config = configForPlan(plan);
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const parsed = createSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: 'Invalid target' }, { status: 400 });
 

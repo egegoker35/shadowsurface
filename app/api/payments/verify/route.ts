@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 });
     }
 
-    const { txHash, email, plan } = await req.json();
+    const { txHash, email, plan } = await req.json().catch(() => ({}));
     if (!txHash || !email || !plan) {
       return NextResponse.json({ error: 'txHash, email, plan required' }, { status: 400 });
     }

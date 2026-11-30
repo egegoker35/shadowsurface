@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     const user = await getUserFromRequest(req.headers);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     if (isReadOnly(user)) return NextResponse.json({ error: 'Read-only account' }, { status: 403 });
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const { name, target, scanType, cron } = body;
     if (!name || !target || !scanType) return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
 

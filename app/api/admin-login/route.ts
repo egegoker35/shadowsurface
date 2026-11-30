@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
       return NextResponse.json({ error: 'Server misconfigured: admin credentials missing' }, { status: 503 });
     }
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const { email, password } = body || {};
 
     // Hash both sides before comparing: a plain !== leaks the length of the correct

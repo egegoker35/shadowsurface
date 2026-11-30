@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const user = await getUserFromRequest(req.headers);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     if (isReadOnly(user)) return NextResponse.json({ error: 'Read-only account' }, { status: 403 });
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const { name, permissions } = body;
     if (!name) return NextResponse.json({ error: 'Name required' }, { status: 400 });
     const key = 'ss_' + crypto.randomBytes(32).toString('hex');

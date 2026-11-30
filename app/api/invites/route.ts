@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     if (isReadOnly(user)) return NextResponse.json({ error: 'Read-only account' }, { status: 403 });
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const email = String(body?.email || '').toLowerCase().trim();
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       return NextResponse.json({ error: 'A valid email is required' }, { status: 400 });

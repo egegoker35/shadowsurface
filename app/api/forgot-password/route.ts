@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Too many password reset requests. Try again later.' }, { status: 429 });
     }
 
-    const { email } = await req.json();
+    const { email } = await req.json().catch(() => ({}));
     if (!email || typeof email !== 'string') {
       return NextResponse.json({ error: 'Email required' }, { status: 400 });
     }
