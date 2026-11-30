@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
-      console.error('[Register] Validation failed:', parsed.error.format());
+      console.error('[Register] Validation failed:', parsed.error.issues);
       return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
     }
     const { email: rawEmail, password, organizationName } = parsed.data;
