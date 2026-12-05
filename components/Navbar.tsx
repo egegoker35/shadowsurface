@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { LogoLockup } from '@/components/Logo';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clearSession } from '@/lib/session';
@@ -132,14 +133,8 @@ export default function Navbar() {
       }`}
     >
       <nav className="mx-auto flex h-14 max-w-[1140px] items-center justify-between gap-6 px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="ShadowSurface home">
-          <span aria-hidden className="grid h-[15px] w-[15px] grid-cols-2 gap-[2.5px]">
-            <span className="bg-heading" />
-            <span className="bg-brand" />
-            <span className="bg-brand/45" />
-            <span className="bg-heading/70" />
-          </span>
-          <span className="text-[14px] font-semibold tracking-[-0.015em] text-heading">ShadowSurface</span>
+        <Link href="/" className="shrink-0" aria-label="ShadowSurface home">
+          <LogoLockup />
         </Link>
 
         {/* The marketing links only exist for signed-out visitors. Keeping empty space for them

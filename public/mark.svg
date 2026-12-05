@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="ShadowSurface">
+  <!--
+    Four tiles are the surface: an inventory of internet-facing assets. One is lit, because a
+    scan's whole job is to tell you which single asset is the exposed one. Solid fills instead of
+    strokes so it survives a 16px favicon; no gradients so it prints and inverts cleanly.
+  -->
+  <rect x="2" y="2" width="12" height="12" rx="2" fill="#2E3830"/>
+  <rect x="18" y="2" width="12" height="12" rx="2" fill="#34D399"/>
+  <rect x="2" y="18" width="12" height="12" rx="2" fill="#2E3830"/>
+  <rect x="18" y="18" width="12" height="12" rx="2" fill="#2E3830"/>
+</svg>

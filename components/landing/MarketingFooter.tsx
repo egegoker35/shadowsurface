@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { LogoLockup } from '@/components/Logo';
+
 /**
  * Shared footer for every public page, so the blog, pricing and legal pages cannot drift away
  * from the landing page's navigation.
@@ -9,17 +11,7 @@ export default function MarketingFooter() {
     <footer className="border-t border-line px-6 pb-10 pt-12">
       <div className="mx-auto grid max-w-[1140px] grid-cols-2 gap-8 sm:grid-cols-4">
         <div className="col-span-2 sm:col-span-1">
-          <div className="flex items-center gap-2.5">
-            <span aria-hidden className="grid h-[14px] w-[14px] grid-cols-2 gap-[2.5px]">
-              <span className="bg-heading" />
-              <span className="bg-brand" />
-              <span className="bg-brand/45" />
-              <span className="bg-heading/70" />
-            </span>
-            <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-heading">
-              ShadowSurface
-            </span>
-          </div>
+          <LogoLockup size={14} textClass="text-[13.5px]" />
           <p className="mt-3 max-w-[16rem] text-[13px] leading-[1.6] text-muted">
             External attack surface management with an evidence trail behind every finding.
           </p>

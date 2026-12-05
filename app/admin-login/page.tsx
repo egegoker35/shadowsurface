@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { LogoMark } from '@/components/Logo';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
@@ -39,10 +40,8 @@ export default function AdminLoginPage() {
       <div className="relative w-full max-w-md px-6">
         <div className="bg-panel/80 backdrop-blur border border-line rounded-lg p-10 shadow-2xl shadow-black/40">
           <div className="flex flex-col items-center mb-8">
-            <div className="w-14 h-14 rounded-lg bg-brand flex items-center justify-center mb-4">
-              <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9.348 14.652a3.75 3.75 0 010-5.304m5.304 0a3.75 3.75 0 010 5.304m-7.425 2.121a6.75 6.75 0 010-9.546m9.546 0a6.75 6.75 0 010 9.546M12 12h.008v.008H12V12z" />
-              </svg>
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-line bg-canvas">
+              <LogoMark size={28} />
             </div>
             <h1 className="text-2xl font-semibold text-heading tracking-tight">Admin Console</h1>
             <p className="text-sm text-muted mt-1.5">ShadowSurface · Restricted access</p>
