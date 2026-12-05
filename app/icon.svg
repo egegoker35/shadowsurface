@@ -1,9 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
   <!-- Favicons are drawn on their own background: a transparent tile grid turns into four
-       floating squares in a browser tab, especially in light mode. -->
-  <rect width="32" height="32" rx="7" fill="#080A09"/>
-  <rect x="6" y="6" width="8.5" height="8.5" rx="1.4" fill="#44524A"/>
-  <rect x="17.5" y="6" width="8.5" height="8.5" rx="1.4" fill="#34D399"/>
-  <rect x="6" y="17.5" width="8.5" height="8.5" rx="1.4" fill="#44524A"/>
-  <rect x="17.5" y="17.5" width="8.5" height="8.5" rx="1.4" fill="#44524A"/>
+       floating squares in a browser tab, especially in light mode. The tiles are framed tight
+       (they cover ~73% of the canvas) because a 16px tab icon has no room for margins, and the
+       dim tiles sit at #44524A rather than the #2E3830 used on the site so that all four read
+       against a dark tab bar instead of dissolving into it. -->
+  <rect width="24" height="24" rx="5.5" fill="#080A09"/>
+  <rect x="3.2" y="3.2" width="8.2" height="8.2" rx="1.35" fill="#44524A"/>
+  <rect x="12.6" y="3.2" width="8.2" height="8.2" rx="1.35" fill="#34D399"/>
+  <rect x="3.2" y="12.6" width="8.2" height="8.2" rx="1.35" fill="#44524A"/>
+  <rect x="12.6" y="12.6" width="8.2" height="8.2" rx="1.35" fill="#44524A"/>
 </svg>
