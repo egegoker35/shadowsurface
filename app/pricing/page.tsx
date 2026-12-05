@@ -240,8 +240,8 @@ export default function PricingPage() {
               <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-warn" />
               <p className="text-[12.5px] leading-relaxed text-warn">
                 Online checkout is paused while the payment wallet is updated. Email{' '}
-                <a href="mailto:egegoker35@gmail.com" className="underline underline-offset-2">
-                  egegoker35@gmail.com
+                <a href="mailto:destek@shadowsurface.app" className="underline underline-offset-2">
+                  destek@shadowsurface.app
                 </a>{' '}
                 and the plan is activated manually.
               </p>
@@ -370,7 +370,7 @@ export default function PricingPage() {
                     <div className="bg-warnSoft border border-warn/25 rounded-xl p-4">
                       <p className="text-warn text-sm">
                         Online checkout is paused while the payment wallet is being reconfigured. Email{' '}
-                        <span className="font-bold">egegoker35@gmail.com</span> with the plan you want and your account will be activated manually.
+                        <span className="font-bold">destek@shadowsurface.app</span> with the plan you want and your account will be activated manually.
                       </p>
                     </div>
                   )}
@@ -378,7 +378,7 @@ export default function PricingPage() {
                   {USDT_ADDRESS_FORMAT_OK && (
                     <div className="bg-brandSoft border border-brand/20 rounded-xl p-4">
                       <p className="text-brandLight text-sm text-center">
-                        Enter the transaction hash on the next step to activate instantly. If it does not verify, email the hash to <span className="font-bold">egegoker35@gmail.com</span>.
+                        Enter the transaction hash on the next step to activate instantly. If it does not verify, email the hash to <span className="font-bold">destek@shadowsurface.app</span>.
                       </p>
                     </div>
                   )}
@@ -393,7 +393,7 @@ export default function PricingPage() {
                   </button>
                 ) : (
                   <a
-                    href={`mailto:egegoker35@gmail.com?subject=${encodeURIComponent(
+                    href={`mailto:destek@shadowsurface.app?subject=${encodeURIComponent(
                       `Plan activation: ${selectedPlan.name} (${selectedPlan.price}/month)`
                     )}&body=${encodeURIComponent(
                       `Name: ${form.name}\nCompany: ${form.company || '-'}\nEmail: ${form.email}\nPlan: ${selectedPlan.name}\n\nPlease activate this plan.`

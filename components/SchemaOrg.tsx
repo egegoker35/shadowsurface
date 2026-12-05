@@ -20,7 +20,7 @@ export default function SchemaOrg() {
         logo: 'https://shadowsurface.app/logo.svg',
         contactPoint: {
           '@type': 'ContactPoint',
-          email: 'egegoker35@gmail.com',
+          email: 'destek@shadowsurface.app',
           contactType: 'sales',
           availableLanguage: ['English', 'Turkish'],
         },

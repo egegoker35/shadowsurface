@@ -39,7 +39,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="text-xl font-semibold text-heading mb-2">5. Contact</h2>
-            <p>For privacy-related questions, contact us at <span className="text-brand">egegoker35@gmail.com</span>.</p>
+            <p>For privacy-related questions, contact us at <span className="text-brand">privacy@shadowsurface.app</span>.</p>
           </section>
         </div>
       </div>

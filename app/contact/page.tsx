@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/contact' },
 };
 
-const EMAIL = 'egegoker35@gmail.com';
+const EMAIL = 'destek@shadowsurface.app';
 
 const TOPICS = [
   {

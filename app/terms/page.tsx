@@ -44,7 +44,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-xl font-semibold text-heading mb-2">6. Contact</h2>
-            <p>For legal inquiries, contact <span className="text-brand">egegoker35@gmail.com</span>.</p>
+            <p>For legal inquiries, contact <span className="text-brand">legal@shadowsurface.app</span>.</p>
           </section>
         </div>
       </div>

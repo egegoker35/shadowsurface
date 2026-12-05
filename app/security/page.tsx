@@ -3,10 +3,9 @@ import Navbar from '@/components/Navbar';
 import MarketingFooter from '@/components/landing/MarketingFooter';
 
 // A published security contact that bounces is worse than an honest one: a researcher who
-// reports to a dead address gives up. Until an MX exists for the domain, this stays the
-// address that actually reaches a human; switch it to security@shadowsurface.app once
-// inbound mail is live.
-const SECURITY_EMAIL = 'egegoker35@gmail.com';
+// reports to a dead address gives up. Inbound mail for the domain is live (MX verified, all
+// aliases accept mail), so this is the address a researcher can actually reach.
+const SECURITY_EMAIL = 'security@shadowsurface.app';
 
 export const metadata = {
   title: 'Security & Trust — ShadowSurface',
