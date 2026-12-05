@@ -155,6 +155,11 @@ export default function PricingPage() {
   const [verifyError, setVerifyError] = useState('');
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [tempPassword, setTempPassword] = useState('');
+  // Card checkout is enabled by the server, not by a build-time flag, so adding the Stripe
+  // key later turns it on without a rebuild.
+  const [stripe, setStripe] = useState<{ enabled: boolean } | null>(null);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [notice, setNotice] = useState<{ kind: 'paid' | 'canceled'; text: string } | null>(null);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -164,6 +169,31 @@ export default function PricingPage() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [modalOpen]);
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/payments/stripe/config')
+      .then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((d) => alive && setStripe({ enabled: !!d.enabled }))
+      .catch(() => alive && setStripe({ enabled: false }));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Stripe sends the buyer back here, or to the dashboard when they were signed in.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('paid') === '1') {
+      setNotice({
+        kind: 'paid',
+        text:
+          'Payment received. Your plan activates within a few seconds — refresh the dashboard if it still shows the old plan. If this is a new account, check your email for a link to set your password.',
+      });
+    } else if (params.get('canceled') === '1') {
+      setNotice({ kind: 'canceled', text: 'Checkout cancelled. No payment was taken.' });
+    }
+  }, []);
 
   const openModal = (plan: any) => {
     setSelectedPlan(plan);
@@ -215,9 +245,40 @@ export default function PricingPage() {
     }
   };
 
+  const startCardCheckout = async () => {
+    if (!selectedPlan) return;
+    setCheckoutLoading(true);
+    setVerifyError('');
+    try {
+      const token = localStorage.getItem('ss_token');
+      const res = await fetch('/api/payments/stripe/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ plan: selectedPlan.planId, email: form.email }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.url) {
+        // Hosted Checkout: the card form is served by Stripe, never by this app.
+        window.location.href = data.url;
+        return;
+      }
+      setVerifyError(data.error || 'Card checkout is unavailable right now.');
+    } catch {
+      setVerifyError('Network error. Please try again.');
+    }
+    setCheckoutLoading(false);
+  };
+
   const copyText = (text: string) => {
     navigator.clipboard.writeText(text);
   };
+
+  // Null while the config request is in flight, so nothing claims checkout is closed before we know.
+  const cardReady = stripe?.enabled === true;
+  const checkoutClosed = stripe !== null && !cardReady && !USDT_ADDRESS_FORMAT_OK;
 
   return (
     <div className="min-h-screen bg-canvas text-body">
@@ -231,11 +292,36 @@ export default function PricingPage() {
           <h1 className="mb-4 text-[2.5rem]  leading-[1.08] tracking-[-0.02em]  sm:text-[3.1rem] font-semibold">
             Simple, transparent pricing
           </h1>
-          {USDT_ADDRESS_FORMAT_OK ? (
+          {notice && (
+            <div
+              role="status"
+              className={`mx-auto mb-8 flex max-w-2xl items-start gap-2.5 border px-4 py-3 text-left ${
+                notice.kind === 'paid' ? 'border-brand/25 bg-brandSoft' : 'border-line bg-panel'
+              }`}
+            >
+              <span
+                aria-hidden
+                className={`mt-1.5 h-1.5 w-1.5 shrink-0 ${notice.kind === 'paid' ? 'bg-brand' : 'bg-subtle'}`}
+              />
+              <p
+                className={`text-[12.5px] leading-relaxed ${
+                  notice.kind === 'paid' ? 'text-brandLight' : 'text-muted'
+                }`}
+              >
+                {notice.text}
+              </p>
+            </div>
+          )}
+
+          {cardReady || USDT_ADDRESS_FORMAT_OK ? (
             <p className="mx-auto mb-12 max-w-2xl text-lg text-muted">
-              Pay with crypto. No hidden fees. Cancel anytime.
+              {cardReady && USDT_ADDRESS_FORMAT_OK
+                ? 'Pay by card or crypto. No hidden fees. Cancel anytime.'
+                : cardReady
+                  ? 'Pay securely by card. No hidden fees. Cancel anytime.'
+                  : 'Pay with crypto. No hidden fees. Cancel anytime.'}
             </p>
-          ) : (
+          ) : checkoutClosed ? (
             <div className="mx-auto mb-10 flex max-w-xl items-start gap-2.5 border border-warn/25 bg-warnSoft px-4 py-3 text-left">
               <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-warn" />
               <p className="text-[12.5px] leading-relaxed text-warn">
@@ -246,6 +332,8 @@ export default function PricingPage() {
                 and the plan is activated manually.
               </p>
             </div>
+          ) : (
+            <div className="mb-12" />
           )}
 
           <h2 className="sr-only">Plans</h2>
@@ -286,9 +374,16 @@ export default function PricingPage() {
           </div>
 
           <div className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-2 text-subtle text-xs font-mono uppercase tracking-wider">
-            <span>Payment · USDT (TRC20)</span>
+            <span>
+              Payment ·{' '}
+              {cardReady && USDT_ADDRESS_FORMAT_OK
+                ? 'Card or USDT (TRC20)'
+                : cardReady
+                  ? 'Card (Stripe)'
+                  : 'USDT (TRC20)'}
+            </span>
             <span className="text-subtle">/</span>
-            <span>Activation · verified on-chain</span>
+            <span>{cardReady ? 'Activation · automatic' : 'Activation · verified on-chain'}</span>
             <span className="text-subtle">/</span>
             <span>Scope · external surface only</span>
           </div>
@@ -331,7 +426,7 @@ export default function PricingPage() {
                     <input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" placeholder="Acme Inc" />
                   </div>
                   <button type="submit" disabled={formSubmitting} className="w-full rounded-[3px] bg-brand py-3 font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6] disabled:opacity-50">
-                    {formSubmitting ? 'Processing...' : USDT_ADDRESS_FORMAT_OK ? 'Continue to Payment' : 'Continue'}
+                    {formSubmitting ? 'Processing...' : USDT_ADDRESS_FORMAT_OK || cardReady ? 'Continue to Payment' : 'Continue'}
                   </button>
                 </form>
               </>
@@ -347,7 +442,40 @@ export default function PricingPage() {
                   <p className="text-muted text-sm">{selectedPlan.name} — {selectedPlan.price}</p>
                 </div>
 
+                {verifyError && (
+                  <div className="mb-4 rounded-lg border border-danger/25 bg-dangerSoft px-3 py-2 text-sm text-danger">{verifyError}</div>
+                )}
+
                 <div className="space-y-4">
+                  {cardReady && (
+                    <div className="bg-canvas border border-line rounded-xl p-4">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold">Pay by card</span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">Stripe</span>
+                      </div>
+                      <p className="mb-3 text-xs leading-relaxed text-muted">
+                        {selectedPlan.price} for 30 days. One-time payment, no auto-renewal. You enter your card on Stripe&apos;s secure
+                        checkout page — it never reaches this site. The plan activates as soon as the payment is confirmed.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={startCardCheckout}
+                        disabled={checkoutLoading}
+                        className="w-full rounded-[3px] bg-brand py-3 font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6] disabled:opacity-50"
+                      >
+                        {checkoutLoading ? 'Redirecting to Stripe…' : `Pay ${selectedPlan.price} by card`}
+                      </button>
+                    </div>
+                  )}
+
+                  {cardReady && USDT_ADDRESS_FORMAT_OK && (
+                    <div className="flex items-center gap-3" aria-hidden>
+                      <span className="h-px flex-1 bg-line" />
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">or</span>
+                      <span className="h-px flex-1 bg-line" />
+                    </div>
+                  )}
+
                   {USDT_ADDRESS_FORMAT_OK ? (
                     <div className="bg-canvas border border-line rounded-xl p-4">
                       <div className="flex items-center gap-2 mb-3">
@@ -366,14 +494,14 @@ export default function PricingPage() {
                         <div className="flex justify-between"><span className="text-muted">Amount:</span><span className="text-heading">{selectedPlan.price} USDT</span></div>
                       </div>
                     </div>
-                  ) : (
+                  ) : !cardReady ? (
                     <div className="bg-warnSoft border border-warn/25 rounded-xl p-4">
                       <p className="text-warn text-sm">
                         Online checkout is paused while the payment wallet is being reconfigured. Email{' '}
                         <span className="font-bold">destek@shadowsurface.app</span> with the plan you want and your account will be activated manually.
                       </p>
                     </div>
-                  )}
+                  ) : null}
 
                   {USDT_ADDRESS_FORMAT_OK && (
                     <div className="bg-brandSoft border border-brand/20 rounded-xl p-4">
@@ -384,14 +512,16 @@ export default function PricingPage() {
                   )}
                 </div>
 
-                {USDT_ADDRESS_FORMAT_OK ? (
+                {USDT_ADDRESS_FORMAT_OK && (
                   <button
                     onClick={() => setStep('verify')}
                     className="mt-4 w-full rounded-[3px] bg-brand py-3 font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
                   >
                     I Have Paid — Verify Now
                   </button>
-                ) : (
+                )}
+
+                {!cardReady && !USDT_ADDRESS_FORMAT_OK && (
                   <a
                     href={`mailto:destek@shadowsurface.app?subject=${encodeURIComponent(
                       `Plan activation: ${selectedPlan.name} (${selectedPlan.price}/month)`

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { rateLimitByIP } from '@/lib/middleware/rateLimit';
-import { nextPeriodEnd } from '@/lib/plans';
+import { activatePaidPlan } from '@/lib/payments/activate';
 import { USDT_TRC20_ADDRESS, USDT_TRC20_CONTRACT, USDT_ADDRESS_STATUS } from '@/lib/usdt';
 import { clientIp } from '@/lib/middleware/security';
 
@@ -131,53 +131,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Find or create user
-    const normalizedEmail = String(email).toLowerCase().trim();
-    let user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-    let tempPassword: string | undefined;
-
-    if (!user) {
-      // Auto-create user and org. The buyer has no password yet, so one is issued once
-      // and returned to the checkout page; otherwise the success screen would lead to a
-      // login they cannot complete.
-      const { hashPassword } = await import('@/lib/auth');
-      tempPassword = crypto.randomBytes(9).toString('base64url');
-      const org = await prisma.organization.create({
-        data: { name: normalizedEmail.split('@')[0], plan, planStartedAt: new Date(), planExpiresAt: nextPeriodEnd(null) },
-      });
-      user = await prisma.user.create({
-        data: {
-          email: normalizedEmail,
-          passwordHash: await hashPassword(tempPassword),
-          verified: true,
-          orgId: org.id,
-        },
-      });
-    } else {
-      // Paying for the same plan again renews the period; switching plans starts a new one.
-      const current = await prisma.organization.findUnique({
-        where: { id: user.orgId },
-        select: { plan: true, planExpiresAt: true },
-      });
-      const renewal = current?.plan === plan && !!current?.planExpiresAt;
-      await prisma.organization.update({
-        where: { id: user.orgId },
-        data: {
-          plan,
-          planExpiresAt: nextPeriodEnd(renewal ? current!.planExpiresAt : null),
-          ...(renewal ? {} : { planStartedAt: new Date() }),
-        },
-      });
-    }
-
-    await prisma.payment.create({
-      data: { txHash, email: normalizedEmail, plan, amount },
+    // Account creation, renewal and the payment row all live in one helper so this path and
+    // the Stripe webhook cannot diverge. The helper is idempotent on the transaction hash.
+    const activation = await activatePaidPlan({
+      email: String(email),
+      plan,
+      amount,
+      reference: txHash,
     });
+
+    if (activation.status === 'duplicate') {
+      return NextResponse.json({ error: 'This transaction has already been used' }, { status: 400 });
+    }
 
     return NextResponse.json({
       success: true,
       message: `Payment verified! ${plan} plan activated.`,
-      tempPassword,
+      // Shown once on the success screen when this payment created the account.
+      tempPassword: activation.tempPassword,
     });
   } catch (e: any) {
     console.error('[Payment Verify]', e);

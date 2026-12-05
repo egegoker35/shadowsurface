@@ -112,6 +112,28 @@ export async function sendPasswordResetEmail(email: string, token: string): Prom
   });
 }
 
+export async function sendPlanActivatedEmail(
+  email: string,
+  plan: string,
+  setPasswordUrl?: string
+): Promise<boolean> {
+  const label = plan.charAt(0).toUpperCase() + plan.slice(1);
+  const accountBlock = setPasswordUrl
+    ? `<p>Your account is ready. Choose a password to sign in:</p>
+      ${button(setPasswordUrl, 'Set your password')}
+      <p style="color:#6b7280;font-size:12px;">Or copy this link: <a href="${setPasswordUrl}">${setPasswordUrl}</a></p>
+      <p style="color:#9ca3af;font-size:12px;">This link expires in 1 hour and works once.</p>`
+    : `<p>Sign in and keep scanning at <a href="${baseUrl()}/login">${baseUrl()}/login</a>.</p>`;
+  return sendEmail({
+    to: email,
+    subject: `Your ShadowSurface ${label} plan is active`,
+    html: layout('Payment received — your plan is active', `
+      <p>Your <strong>${label}</strong> plan is active for the next 30 days.</p>
+      ${accountBlock}
+      <p style="color:#9ca3af;font-size:12px;">Questions? Reply to this email or write to destek@shadowsurface.app.</p>`),
+  });
+}
+
 export async function sendInviteEmail(to: string, inviteLink: string, orgName: string): Promise<boolean> {
   const url = `${baseUrl()}${inviteLink}`;
   return sendEmail({

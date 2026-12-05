@@ -62,7 +62,16 @@ export default function DashboardPage() {
   useEffect(() => {
     if (token) { fetchDashboard(); fetchScans(); }
     const p = searchParams.get('payment');
-    if (p === 'success') setPaymentMsg('Payment successful! Your plan has been upgraded.');
+    if (p === 'success') {
+      setPaymentMsg('Payment successful! Your plan has been upgraded.');
+      // Stripe redirects the moment the card is charged; the webhook that grants the plan can
+      // land a moment later, so read the plan again instead of showing a stale one.
+      const t = setTimeout(() => {
+        fetchDashboard();
+        fetchScans();
+      }, 3000);
+      return () => clearTimeout(t);
+    }
     if (p === 'failed') setPaymentMsg('Payment failed. Please try again or contact support.');
   }, [token, searchParams, fetchDashboard, fetchScans]);
 
