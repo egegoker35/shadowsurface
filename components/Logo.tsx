@@ -6,6 +6,10 @@
  * rather than strokes so the mark still reads at 16px, and no gradients so it survives print,
  * a light background and a favicon at the same time.
  *
+ * The three dim tiles are #44524A rather than the #2E3830 used for panels: at navbar size three
+ * tiles that sit a shade off the background stop reading as tiles at all, and the mark collapses
+ * into one floating green square. The mark has to stay legible before it can be subtle.
+ *
  * Inline SVG instead of an <img>: the navbar renders on every page, and this keeps it out of the
  * critical request chain with no layout shift.
  */
@@ -21,10 +25,10 @@ export function LogoMark({ size = 16, className = '' }: { size?: number; classNa
       focusable="false"
       className={`shrink-0 ${className}`}
     >
-      <rect x="2" y="2" width="12" height="12" rx="2" fill="#2E3830" />
+      <rect x="2" y="2" width="12" height="12" rx="2" fill="#44524A" />
       <rect x="18" y="2" width="12" height="12" rx="2" fill="#34D399" />
-      <rect x="2" y="18" width="12" height="12" rx="2" fill="#2E3830" />
-      <rect x="18" y="18" width="12" height="12" rx="2" fill="#2E3830" />
+      <rect x="2" y="18" width="12" height="12" rx="2" fill="#44524A" />
+      <rect x="18" y="18" width="12" height="12" rx="2" fill="#44524A" />
     </svg>
   );
 }

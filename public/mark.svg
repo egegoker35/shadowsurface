@@ -3,9 +3,12 @@
     Four tiles are the surface: an inventory of internet-facing assets. One is lit, because a
     scan's whole job is to tell you which single asset is the exposed one. Solid fills instead of
     strokes so it survives a 16px favicon; no gradients so it prints and inverts cleanly.
+
+    The dim tiles are #44524A, not the #2E3830 used for panel borders: three tiles a shade off the
+    background stop reading as tiles at navbar size, leaving one green square with no idea behind it.
   -->
-  <rect x="2" y="2" width="12" height="12" rx="2" fill="#2E3830"/>
+  <rect x="2" y="2" width="12" height="12" rx="2" fill="#44524A"/>
   <rect x="18" y="2" width="12" height="12" rx="2" fill="#34D399"/>
-  <rect x="2" y="18" width="12" height="12" rx="2" fill="#2E3830"/>
-  <rect x="18" y="18" width="12" height="12" rx="2" fill="#2E3830"/>
+  <rect x="2" y="18" width="12" height="12" rx="2" fill="#44524A"/>
+  <rect x="18" y="18" width="12" height="12" rx="2" fill="#44524A"/>
 </svg>

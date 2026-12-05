@@ -5,8 +5,8 @@
   -->
   <rect width="64" height="64" rx="15" fill="#0D110E"/>
   <rect x="0.5" y="0.5" width="63" height="63" rx="14.5" stroke="#2E3830"/>
-  <rect x="15" y="15" width="14" height="14" rx="3" fill="#2E3830"/>
+  <rect x="15" y="15" width="14" height="14" rx="3" fill="#44524A"/>
   <rect x="35" y="15" width="14" height="14" rx="3" fill="#34D399"/>
-  <rect x="15" y="35" width="14" height="14" rx="3" fill="#2E3830"/>
-  <rect x="35" y="35" width="14" height="14" rx="3" fill="#2E3830"/>
+  <rect x="15" y="35" width="14" height="14" rx="3" fill="#44524A"/>
+  <rect x="35" y="35" width="14" height="14" rx="3" fill="#44524A"/>
 </svg>
