@@ -9,9 +9,10 @@ const PLAN_STYLES: Record<string, string> = {
 };
 
 /**
- * On-chain payments are financial records: they are shown, not edited. Each row links to
- * the transaction on TronScan so the amount and recipient can be checked independently
- * of this dashboard.
+ * Payments are financial records: they are shown, not edited. An on-chain row links to the
+ * transaction on TronScan so the amount and recipient can be checked independently of this
+ * dashboard; a card row has no public explorer, so it shows the Stripe checkout reference
+ * instead of a link that would lead nowhere.
  */
 export default function PaymentsTable({
   payments,
@@ -33,7 +34,7 @@ export default function PaymentsTable({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
         <div>
           <h3 className="text-sm font-semibold text-heading">Payments</h3>
-          <p className="mt-0.5 text-xs text-muted">Verified USDT (TRC20) transfers</p>
+          <p className="mt-0.5 text-xs text-muted">Card (Stripe) and verified USDT (TRC20) payments</p>
         </div>
         <span className="rounded-md border border-brand/35 bg-brand/10 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-brand">
           {total} total
@@ -68,15 +69,26 @@ export default function PaymentsTable({
                 </td>
                 <td className="px-6 py-3.5 font-mono text-brand">${Number(p.amount || 0).toLocaleString()}</td>
                 <td className="px-6 py-3.5">
-                  <a
-                    href={`https://tronscan.org/#/transaction/${p.txHash}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-[11px] text-info hover:text-info underline decoration-info/40 underline-offset-2"
-                    title={p.txHash}
-                  >
-                    {String(p.txHash).slice(0, 10)}…{String(p.txHash).slice(-6)}
-                  </a>
+                  {String(p.txHash || '').startsWith('stripe:') ? (
+                    <span className="inline-flex items-center gap-2" title={p.txHash}>
+                      <span className="rounded-[3px] border border-info/35 bg-info/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-info">
+                        Card
+                      </span>
+                      <span className="font-mono text-[11px] text-muted">
+                        {String(p.txHash).replace('stripe:', '').slice(0, 12)}…
+                      </span>
+                    </span>
+                  ) : (
+                    <a
+                      href={`https://tronscan.org/#/transaction/${p.txHash}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-[11px] text-info hover:text-info underline decoration-info/40 underline-offset-2"
+                      title={p.txHash}
+                    >
+                      {String(p.txHash).slice(0, 10)}…{String(p.txHash).slice(-6)}
+                    </a>
+                  )}
                 </td>
                 <td className="px-6 py-3.5 text-xs text-muted">
                   {new Date(p.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}

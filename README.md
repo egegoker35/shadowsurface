@@ -8,16 +8,17 @@ Production: <https://shadowsurface.app> (DigitalOcean App Platform, app `44f41a7
 
 ## Capabilities
 
-- **Subdomain discovery** — DNS brute force over a 2,200-entry wordlist plus Certificate
+- **Subdomain discovery** — DNS brute force over a 176-entry wordlist plus Certificate
   Transparency logs. Every name is parsed and matched on a label boundary, so lookalike
   domains and email addresses from CT feeds are rejected.
 - **Port scanning** — 407 common TCP ports, capped per plan. Banner, service and TLS
   metadata are collected from open ports.
 - **Web analysis** — security headers, cookie flags, TLS certificate and protocol grading,
   WAF fingerprinting, technology and version detection, path probes for admin panels and
-  exposed configuration/backup files, and bounded injection checks (SQLi, XSS, open
-  redirect, LFI) that only report on a demonstrated behavioral difference.
-- **CVE mapping** — observed product and version matched against 450+ CVE records that were
+  exposed configuration/backup files, and bounded injection checks (error-based SQL
+  injection, reflected XSS, command injection, CORS) that only report on a demonstrated
+  behavioral difference against a baseline response.
+- **CVE mapping** — observed product and version matched against 474 CVE records that were
   individually checked against their MITRE entries. Components without a detected version
   produce no CVE findings.
 - **Cloud storage exposure** — S3, GCS and Azure Blob access checks that confirm a bucket
@@ -37,12 +38,12 @@ Production: <https://shadowsurface.app> (DigitalOcean App Platform, app `44f41a7
   seat limits, monitoring and per-plan quotas.
 - **Admin console** — `/admin-login` → `/admin`. Real counts from aggregate queries, paginated
   search across users/scans/leads/payments, plan assignment with billing periods, temporary
-  password issuance, scan detail with assets and findings, read-only payment records linked to
-  TronScan, and revenue by month and plan.
+  password issuance, scan detail with assets and findings, read-only card and on-chain payment
+  records, and revenue by month and plan.
 
 ## Stack
 
-- Next.js 14 (App Router) + Tailwind CSS
+- Next.js 16 (App Router) + React 19 + Tailwind CSS
 - PostgreSQL + Prisma (`connection_limit` set per instance to protect the database's slots)
 - Redis for rate limiting and the scan queue
 - DigitalOcean App Platform: two 1-vCPU instances behind the platform load balancer, deployed
@@ -86,18 +87,32 @@ deploying; the build itself only regenerates the client.
 | `EMAIL_FROM` | Optional | Sender address. Must belong to a domain verified in Resend |
 | `NEXT_PUBLIC_OPERATOR_NAME` | Optional | Name printed on the report as "Prepared by" |
 | `NEXT_PUBLIC_USDT_TRC20_ADDRESS` | Optional | USDT (TRC20) wallet for plan payments. Validated as Base58Check; checkout is paused when invalid |
+| `STRIPE_SECRET_KEY` | Optional | Enables card checkout. `sk_`/`rk_` key; a restricted key needs Checkout Sessions write |
+| `STRIPE_WEBHOOK_SECRET` | Optional | `whsec_…` signing secret for `/api/payments/stripe/webhook` |
 
 ## Billing
 
-Plans are sold per month and paid in USDT (TRC20). The recipient wallet is a single
+Plans are sold per month. Two payment methods are supported, and both end in the same
+`activatePaidPlan()` call so the resulting account state cannot differ.
+
+**Card (Stripe).** `POST /api/payments/stripe/checkout` builds a hosted Checkout Session
+with `mode=payment` for a single 30-day period; the browser sends only a plan id, never an
+amount, and the price is read from `lib/payments/stripePlan.ts`. Card data is entered on
+Stripe's page, so it never reaches this application. Access is granted only by
+`checkout.session.completed` (or `async_payment_succeeded`) on the signed webhook, which
+verifies the signature over the raw body and re-checks that the amount charged matches the
+plan. `Payment.txHash` stores `stripe:<session id>`, so a redelivered event is a no-op
+rather than a second activation. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, then
+register `https://<APP_URL>/api/payments/stripe/webhook` in the Stripe dashboard for those
+two events.
+
+**USDT (TRC20).** The recipient wallet is a single
 constant (`lib/usdtAddress.ts`, overridable with `NEXT_PUBLIC_USDT_TRC20_ADDRESS`) and is
 checked as a Base58Check Tron address before any money is accepted. `POST /api/payments/verify` reads the
 transfer from TronScan (`trc20TransferInfo`), checks recipient, amount, token contract and
 that the transaction has not been used before, then activates the plan for one 30-day
 period. Renewing an active plan extends the current end date. An organization whose paid
 period has lapsed keeps its data and falls back to the free tier.
-
-There is no card processor integration.
 
 ## Email
 
@@ -131,6 +146,9 @@ accepted as `Authorization: Bearer ss_...` or `X-API-Key` on scan endpoints.
 | GET/POST/DELETE | `/api/domains` | Yes | Claimed domains and their verification tokens |
 | POST | `/api/domains/verify` | Yes | Check the TXT record and mark the domain verified |
 | POST | `/api/payments/verify` | Yes | Verify a USDT transfer and activate a plan |
+| GET | `/api/payments/stripe/config` | No | Whether card checkout is enabled, plus the server-side plan prices |
+| POST | `/api/payments/stripe/checkout` | Optional | Create a Stripe hosted Checkout Session for one 30-day period |
+| POST | `/api/payments/stripe/webhook` | Stripe | Signed webhook; the only path that grants access for a card payment |
 | GET | `/api/health` | No | Database, Redis and queue health |
 | POST | `/api/admin-login` | No | Admin console token (rate limited) |
 | GET | `/api/admin?section=...` | Admin | Console data: overview, users, scans, scan, leads, payments, revenue |

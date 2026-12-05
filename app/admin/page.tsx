@@ -13,7 +13,7 @@ const TAB_META: Record<string, { title: string; subtitle: string }> = {
   scans: { title: 'Scans', subtitle: 'Every scan, searchable and paginated' },
   users: { title: 'Users', subtitle: 'Accounts, roles, plans and billing period' },
   leads: { title: 'Leads', subtitle: 'Pricing enquiries awaiting review' },
-  payments: { title: 'Payments', subtitle: 'On-chain USDT transfers, linked to TronScan' },
+  payments: { title: 'Payments', subtitle: 'Card (Stripe) and on-chain USDT payments' },
   revenue: { title: 'Revenue', subtitle: 'Monthly and per-plan totals' },
 };
 

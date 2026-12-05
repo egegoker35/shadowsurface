@@ -116,8 +116,21 @@ function SystemChecks({ config }: { config?: any }) {
       ok: !!payments.valid,
       detail: payments.valid
         ? `Recipient ${payments.address}`
-        : `Recipient address is invalid (${payments.reason || 'unknown reason'}) - checkout is paused`,
+        : `Recipient address is invalid (${payments.reason || 'unknown reason'}) - USDT checkout is paused`,
     });
+
+    if (payments.card) {
+      const card = payments.card;
+      rows.push({
+        label: 'Card payments',
+        ok: !!card.enabled && !!card.webhook,
+        detail: !card.enabled
+          ? 'No Stripe secret key - the pricing page hides the card option and asks buyers to email instead'
+          : !card.webhook
+            ? 'Stripe key is set but the webhook signing secret is missing - a card payment would be taken and never activate a plan'
+            : 'Stripe hosted Checkout; plans activate only from the signed webhook',
+      });
+    }
   }
 
   if (email) {
