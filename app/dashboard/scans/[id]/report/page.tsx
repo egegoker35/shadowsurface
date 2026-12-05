@@ -74,6 +74,11 @@ export default function ScanReportPage() {
   const [orgName, setOrgName] = useState('');
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  // Share state lives here rather than in a child: the link is created once per report and the
+  // toolbar needs to show the busy/ready/error outcome in place.
+  const [shareBusy, setShareBusy] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
+  const [shareNote, setShareNote] = useState('');
 
   useEffect(() => {
     if (!id) return;
@@ -203,6 +208,32 @@ export default function ScanReportPage() {
   }));
   const severityTotal = severityRows.reduce((n, r) => n + r.count, 0) || 1;
 
+  /** Creates (or reuses) the public link and puts it on the clipboard. */
+  const shareReport = async () => {
+    if (shareBusy || !scan?.id) return;
+    setShareBusy(true);
+    setShareNote('');
+    try {
+      const res = await authFetch(`/api/scans/${scan.id}/share`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        setShareNote(data.error || 'Could not create a link');
+        return;
+      }
+      setShareUrl(data.url);
+      try {
+        await navigator.clipboard.writeText(data.url);
+        setShareNote(data.reused ? 'Link copied (existing link)' : 'Link copied · valid 30 days');
+      } catch {
+        setShareNote('Link ready — copy it from the box below');
+      }
+    } catch {
+      setShareNote('Network error');
+    } finally {
+      setShareBusy(false);
+    }
+  };
+
   return (
     <div className="report-doc min-h-screen bg-canvas text-body">
       {/* Screen-only toolbar. `no-print` keeps it out of the PDF. */}
@@ -221,6 +252,14 @@ export default function ScanReportPage() {
             <span className="hidden text-[11px] text-subtle sm:inline">A4 · ink-friendly</span>
             <button
               type="button"
+              onClick={shareReport}
+              disabled={shareBusy}
+              className="rounded-md border border-lineStrong px-3.5 py-2 text-[13px] font-medium text-heading transition-colors hover:border-brand/60 disabled:opacity-50"
+            >
+              {shareBusy ? 'Creating…' : 'Share link'}
+            </button>
+            <button
+              type="button"
               onClick={() => window.print()}
               className="rounded-md bg-brand px-3.5 py-2 text-[13px] font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
             >
@@ -228,6 +267,19 @@ export default function ScanReportPage() {
             </button>
           </div>
         </div>
+        {(shareUrl || shareNote) && (
+          <div className="mx-auto max-w-[900px] px-4 pb-3 sm:px-6">
+            {shareUrl && (
+              <input
+                readOnly
+                value={shareUrl}
+                onFocus={(e) => e.currentTarget.select()}
+                className="w-full rounded-md border border-line bg-panel px-3 py-2 font-mono text-[11.5px] text-heading"
+              />
+            )}
+            {shareNote && <p className="mt-1.5 text-[11.5px] text-muted">{shareNote}</p>}
+          </div>
+        )}
       </div>
 
       <div className="r-doc-shell mx-auto max-w-[900px] px-4 py-7 sm:px-6 sm:py-9">

@@ -61,8 +61,26 @@ model Scan {
   createdBy     User?    @relation("CreatedBy", fields: [createdById], references: [id])
   assets        Asset[]
   cloudAssets   CloudAsset[]
+  // Public, unguessable links handed to prospects. A report is only ever reachable through
+  // one of these; the dashboard route stays behind auth.
+  shareLinks    ShareLink[]
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+model ShareLink {
+  id        String   @id @default(cuid())
+  // 16 random bytes, base64url. Long enough that guessing is not a threat model.
+  token     String   @unique
+  scanId    String
+  scan      Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  orgId     String
+  views     Int      @default(0)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([scanId])
 }
 
 model Asset {
