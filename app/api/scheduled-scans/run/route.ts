@@ -32,6 +32,7 @@ export async function GET(req: Request) {
     const jobs = await runDueScheduledScans();
     return NextResponse.json({ executed: jobs.filter((j) => j.status === 'started').length, jobs });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Scheduler failed' }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

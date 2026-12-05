@@ -30,6 +30,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ organization: updated });
   } catch (e: any) {
     console.error('[Admin Toggle Verification]', e);
-    return NextResponse.json({ error: e.message || 'Failed' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

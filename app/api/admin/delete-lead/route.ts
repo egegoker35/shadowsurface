@@ -24,6 +24,7 @@ export async function DELETE(req: NextRequest) {
     if (deleted.count === 0) return NextResponse.json({ error: 'Lead not found' }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (e: any) {
-    return NextResponse.json({ error: e?.message || 'Failed' }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

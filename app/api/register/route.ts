@@ -34,6 +34,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ token: jwt, user: { id: user.id, email: user.email, verified: user.verified }, organization: org });
   } catch (e: any) {
     console.error('[Register API Error]', e);
-    return NextResponse.json({ error: e.message || 'Internal error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

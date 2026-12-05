@@ -2,12 +2,12 @@
 const nextConfig = {
   // Do not advertise the framework in every response.
   poweredByHeader: false,
-  experimental: {
-    serverComponentsExternalPackages: ['bcryptjs'],
-    // Required on Next 14 to run instrumentation.ts, which starts the
-    // in-process scheduled-scan loop at server boot.
-    instrumentationHook: true,
-  },
+  // Moved out of `experimental` in Next 15: native modules like bcryptjs must not be
+  // bundled for the server runtime.
+  serverExternalPackages: ['bcryptjs'],
+  // Turbopack otherwise walks upward and finds a lockfile outside the repository, which
+  // makes it warn and can change module resolution. Pin it to this project.
+  turbopack: { root: __dirname },
   images: {
     unoptimized: true,
   },

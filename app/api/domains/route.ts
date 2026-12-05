@@ -29,7 +29,8 @@ export async function GET(req: NextRequest) {
       requireDomainVerification: org?.requireDomainVerification ?? false,
     });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
 
@@ -63,7 +64,8 @@ export async function POST(req: NextRequest) {
       domain: { ...created, recordName: verificationRecordName(created.domain) },
     });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
 
@@ -77,6 +79,7 @@ export async function DELETE(req: NextRequest) {
     await prisma.domain.deleteMany({ where: { id, orgId: user.orgId } });
     return NextResponse.json({ success: true });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

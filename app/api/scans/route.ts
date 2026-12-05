@@ -134,7 +134,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ scanId: scan.id, status: 'running', message: 'Scan started. This may take 5-30 minutes depending on target size.' });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Scan failed' }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
 
@@ -149,6 +150,7 @@ export async function GET(req: NextRequest) {
     });
     return NextResponse.json({ scans }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Failed' }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

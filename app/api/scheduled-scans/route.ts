@@ -25,7 +25,8 @@ export async function GET(req: NextRequest) {
     const items = await prisma.scheduledScan.findMany({ where: { orgId: user.orgId }, orderBy: { createdAt: 'desc' } });
     return NextResponse.json({ scheduledScans: items });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
 
@@ -74,7 +75,8 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ scheduledScan: item });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
 
@@ -89,6 +91,7 @@ export async function DELETE(req: NextRequest) {
     await prisma.scheduledScan.deleteMany({ where: { id, orgId: user.orgId } });
     return NextResponse.json({ success: true });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

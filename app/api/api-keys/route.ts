@@ -12,7 +12,8 @@ export async function GET(req: NextRequest) {
     const items = await prisma.apiKey.findMany({ where: { orgId: user.orgId }, orderBy: { createdAt: 'desc' } });
     return NextResponse.json({ apiKeys: items.map((k) => ({ ...k, keyHash: undefined, prefix: 'ss_••••••••' })) });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
 
@@ -31,7 +32,8 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ apiKey: key, name });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
 
@@ -46,6 +48,7 @@ export async function DELETE(req: NextRequest) {
     await prisma.apiKey.deleteMany({ where: { id, orgId: user.orgId } });
     return NextResponse.json({ success: true });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

@@ -32,13 +32,14 @@ function averageRisk(assets: AssetRow[]): number {
 
 const SEVERITY_RANK: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+// Next 15+ passes params as a Promise; awaiting keeps this identical to the sibling route.
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await getUserFromRequest(req.headers);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const current = await prisma.scan.findFirst({
-      where: { id: params.id, orgId: user.orgId },
+      where: { id: (await params).id, orgId: user.orgId },
       include: { assets: true, cloudAssets: true },
     });
     if (!current) return NextResponse.json({ error: 'Scan not found' }, { status: 404 });
@@ -150,6 +151,6 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     });
   } catch (e: any) {
     console.error('[Scan Diff]', e);
-    return NextResponse.json({ error: e.message || 'Failed' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

@@ -30,6 +30,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, message: 'Scan cancelled' });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Failed' }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

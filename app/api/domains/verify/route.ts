@@ -48,6 +48,7 @@ export async function POST(req: NextRequest) {
       domain: { ...updated, recordName: verificationRecordName(updated.domain) },
     });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

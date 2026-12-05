@@ -23,6 +23,7 @@ export async function GET(req: NextRequest) {
     }));
     return NextResponse.json({ scans: withCounts });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Internal error' }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

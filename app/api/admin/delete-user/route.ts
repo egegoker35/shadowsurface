@@ -38,6 +38,6 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ success: true, workspaceDeleted: true });
   } catch (e: any) {
     console.error('[Admin Delete User]', e);
-    return NextResponse.json({ error: e.message || 'Failed' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

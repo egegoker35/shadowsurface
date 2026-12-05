@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getUserFromRequest } from '@/lib/auth';
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+// Next 15 turned dynamic route params into a Promise; reading them without await throws at
+// runtime, so the handler awaits before use.
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const user = await getUserFromRequest(req.headers);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    const scan = await prisma.scan.findFirst({ where: { id: params.id, orgId: user.orgId }, include: { assets: true, cloudAssets: true } });
+    const scan = await prisma.scan.findFirst({ where: { id, orgId: user.orgId }, include: { assets: true, cloudAssets: true } });
     if (!scan) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
     // The dashboard reads fields that only exist in the persisted engine result
@@ -39,6 +42,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     });
     return NextResponse.json({ scan: merged, organization: { name: org?.name || '' } });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Internal error' }, { status: 500 });
+    console.error('[API]', e?.message || e);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
