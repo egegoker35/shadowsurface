@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { isAdmin, adminForbidden } from '@/lib/adminAuth';
 import { USDT_TRC20_ADDRESS, USDT_ADDRESS_STATUS } from '@/lib/usdt';
 import { stripeConfigured, stripeWebhookConfigured } from '@/lib/payments/stripe';
+import { paddleCheckoutReady, paddleWebhookConfigured } from '@/lib/payments/paddle';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -239,7 +240,15 @@ export async function GET(req: NextRequest) {
           address: USDT_TRC20_ADDRESS,
           valid: USDT_ADDRESS_STATUS.valid,
           reason: USDT_ADDRESS_STATUS.reason || null,
-          card: { enabled: stripeConfigured, webhook: stripeWebhookConfigured },
+          // Cards run through Paddle in production; Stripe stays as a documented fallback. The
+          // dashboard used to report Stripe alone, so a working Paddle deployment showed a red
+          // "no Stripe secret key" row while checkout was in fact fine. Report whichever
+          // processor is actually reachable, and which one it is.
+          card: {
+            provider: paddleCheckoutReady ? 'paddle' : stripeConfigured ? 'stripe' : 'none',
+            enabled: paddleCheckoutReady || stripeConfigured,
+            webhook: paddleCheckoutReady ? paddleWebhookConfigured : stripeWebhookConfigured,
+          },
         },
         email: (() => {
           const from = process.env.EMAIL_FROM || '';

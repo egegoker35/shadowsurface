@@ -121,14 +121,17 @@ function SystemChecks({ config }: { config?: any }) {
 
     if (payments.card) {
       const card = payments.card;
+      // Named from what the server actually resolved, so this row cannot claim Stripe while Paddle
+      // is the processor that would receive the money.
+      const name = card.provider === 'paddle' ? 'Paddle' : card.provider === 'stripe' ? 'Stripe' : 'Card';
       rows.push({
         label: 'Card payments',
         ok: !!card.enabled && !!card.webhook,
         detail: !card.enabled
-          ? 'No Stripe secret key - the pricing page hides the card option and asks buyers to email instead'
+          ? `No ${name === 'Card' ? 'card processor' : name} credentials - the pricing page hides the card option and asks buyers to email instead`
           : !card.webhook
-            ? 'Stripe key is set but the webhook signing secret is missing - a card payment would be taken and never activate a plan'
-            : 'Stripe hosted Checkout; plans activate only from the signed webhook',
+            ? `${name} is configured but its notification signing secret is missing - a card payment would be taken and never activate a plan`
+            : `${name} hosted checkout; plans activate only from the signed notification`,
       });
     }
   }

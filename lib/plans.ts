@@ -30,7 +30,7 @@ export function configForPlan(plan?: string | null): PlanConfig {
 }
 
 /**
- * Plans are sold per month, so access has to end when the month does.
+ * A paid plan is one 30-day period charged once, so access has to end when that period does.
  *
  * Before this, a single payment granted the plan forever: there was no expiry field,
  * no renewal and no downgrade. An organization whose paid period has lapsed falls back

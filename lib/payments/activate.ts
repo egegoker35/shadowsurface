@@ -1,10 +1,11 @@
 /**
  * Activating a paid plan, in one place.
  *
- * Both payment paths (on-chain USDT verification and the Stripe webhook) end with the same
- * three effects: find or create the buyer's account, move the organization's plan forward,
- * and record the payment exactly once. Keeping that in a single helper means the two paths
- * cannot drift apart — they previously would have, since the USDT route owned the only copy.
+ * Every payment path (on-chain USDT verification, the Paddle notification endpoint and the
+ * Stripe webhook kept as a fallback) ends with the same three effects: find or create the
+ * buyer's account, move the organization's plan forward, and record the payment exactly once.
+ * Keeping that in a single helper means the paths cannot drift apart — they previously would
+ * have, since the USDT route owned the only copy.
  *
  * Idempotency is enforced by the unique constraint on Payment.txHash plus the duplicate check
  * below, because payment providers deliver the same event more than once.
@@ -32,7 +33,11 @@ export async function activatePaidPlan(opts: {
   email: string;
   plan: string;
   amount: number;
-  /** Unique payment reference: `stripe:<session id>` or the on-chain transaction hash. */
+  /**
+   * Unique payment reference, which is also the idempotency key: `paddle:<transaction id>`,
+   * `stripe:<session id>`, or an on-chain transaction hash. A second delivery of the same
+   * event must not grant a second period, and this string is what stops it.
+   */
   reference: string;
   stripeCustomerId?: string | null;
 }): Promise<ActivationOutcome> {
