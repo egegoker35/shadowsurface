@@ -4,18 +4,18 @@ import type { Metadata } from 'next';
 import MarketingFooter from '@/components/landing/MarketingFooter';
 
 export const metadata: Metadata = {
-  title: 'Blog | ShadowSurface - Attack Surface Management & Cloud Security',
-  description: 'Read the latest insights on attack surface management, cloud security misconfigurations, subdomain takeovers, and CVE prioritization.',
-  keywords: ['attack surface management blog', 'cloud security blog', 'subdomain takeover', 'CVE prioritization', 'cybersecurity insights'],
+  title: 'Blog | ShadowSurface - External Exposure & Cloud Security',
+  description: 'Notes on external exposure, cloud security misconfigurations, dangling DNS and CVE prioritisation — written from the asset owner side.',
+  keywords: ['external exposure', 'asset visibility', 'cloud security blog', 'subdomain takeover', 'CVE prioritisation', 'security notes'],
   alternates: { canonical: '/blog' },
 };
 
 const posts = [
   {
     slug: 'what-is-attack-surface-management',
-    title: 'What Is Attack Surface Management?',
+    title: 'What Is External Exposure Management?',
     date: '2025-04-28',
-    excerpt: 'A complete guide to understanding your external attack surface and why continuous monitoring matters.',
+    excerpt: 'A complete guide to understanding what your own domain exposes, and why continuous review matters.' ,
     tag: 'Primer',
     dot: 'bg-brand',
     label: 'text-brandLight',
@@ -24,7 +24,7 @@ const posts = [
     slug: 'top-cloud-misconfigurations-2025',
     title: 'Top 10 Cloud Misconfigurations in 2025',
     date: '2025-04-25',
-    excerpt: 'Public S3 buckets, open databases, and exposed APIs — how attackers find your weakest links.',
+    excerpt: 'Public S3 buckets, open databases and exposed APIs: the assets most often reachable from outside without anyone intending it.' ,
     tag: 'Cloud',
     dot: 'bg-info',
     label: 'text-info',
@@ -33,7 +33,7 @@ const posts = [
     slug: 'subdomain-takeover-guide',
     title: 'How Subdomain Takeovers Happen',
     date: '2025-04-20',
-    excerpt: 'Why dangling DNS records are one of the most common attack vectors and how to prevent them.',
+    excerpt: 'Why dangling DNS records are one of the most common ways a domain ends up pointing somewhere it should not, and how to prevent it.' ,
     tag: 'DNS',
     dot: 'bg-warn',
     label: 'text-warn',

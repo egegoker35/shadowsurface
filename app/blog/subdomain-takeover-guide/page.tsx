@@ -156,7 +156,7 @@ export default function BlogPost() {
             <Link href="/" className="text-brand underline decoration-brand/40 underline-offset-2"> free scan</Link> includes DNS
             and CNAME analysis for the apex and its immediate children. For the discovery side more
             broadly, see
-            <Link href="/blog/what-is-attack-surface-management" className="text-brand underline decoration-brand/40 underline-offset-2"> what attack surface management covers</Link>.
+            <Link href="/blog/what-is-attack-surface-management" className="text-brand underline decoration-brand/40 underline-offset-2"> what external exposure management covers</Link>.
           </p>
         </div>
       </article>

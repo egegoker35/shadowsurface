@@ -11,8 +11,8 @@ import MarketingFooter from '@/components/landing/MarketingFooter';
 
 const FAQS = [
   {
-    q: 'What does an external attack surface scan cover?',
-    a: 'It starts from a single domain and works outward: subdomains from certificate transparency logs and DNS, the services listening on each host, the software and version behind each service, the CVEs that affect those versions, and any cloud storage or admin interface left reachable. Everything is derived from the internet side — the same view an attacker has.',
+    q: 'What does a scan actually cover?',
+    a: 'It starts from a domain you have proven you own and works outward: subdomains from certificate transparency logs and DNS, the services listening on each host, the software and version behind each service, the CVEs that affect those versions, and any cloud storage or admin interface left reachable. Everything is derived from the internet side only — the same view any outside observer already has. Nothing is exploited, no credentials are tested, and no data is read.',
   },
   {
     q: 'How are subdomains discovered?',
@@ -222,17 +222,17 @@ export default function LandingPage() {
                 <span className="absolute inset-0 animate-ping rounded-full bg-brand/60 motion-reduce:animate-none" />
                 <span className="relative h-1.5 w-1.5 rounded-full bg-brand" />
               </span>
-              External attack surface management
+              External exposure visibility
             </p>
 
             <h1 className="mt-6 max-w-[560px] text-balance text-[38px] font-semibold leading-[1.05] tracking-[-0.04em] text-heading sm:text-[46px] lg:text-[50px]">
-              Map your attack surface before someone else does.
+              See everything you have exposed to the internet.
             </h1>
 
             <p className="mt-6 max-w-[520px] text-[15.5px] leading-[1.7] text-body sm:text-[16.5px]">
-              ShadowSurface resolves every name under your domain, fingerprints the service behind
-              each one and matches CVEs to the exact version it found. Every finding keeps the
-              request and response that produced it.
+              ShadowSurface resolves every name under a domain you own, fingerprints the service
+              behind each one and matches CVEs to the exact version it found. Every finding keeps the
+              request and response that produced it, so nothing has to be taken on trust.
             </p>
 
             <form
@@ -250,6 +250,7 @@ export default function LandingPage() {
                 value={target}
                 onChange={(e) => setTarget(e.target.value)}
                 placeholder="yourcompany.com"
+                aria-describedby="scan-authorisation"
                 autoComplete="off"
                 spellCheck={false}
                 className="h-11 flex-1 rounded-md border border-line bg-panel px-3.5 text-left font-mono text-[13.5px] text-heading placeholder:text-subtle focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/20"
@@ -262,6 +263,18 @@ export default function LandingPage() {
                 {loading ? 'Scanning…' : 'Run free scan'}
               </button>
             </form>
+
+            {/* Two things belong next to the box that takes a domain name: whose domain may be
+                scanned, and how the paid product proves that before it scans anything. Saying it
+                only in the Terms leaves the page looking like a scanner anyone can point at any
+                host, which is both a real abuse risk and the first thing a payment provider asks
+                about. */}
+            <p id="scan-authorisation" className="mt-3 max-w-[500px] text-[12px] leading-relaxed text-subtle">
+              Scan a domain you own or are authorised to test. In the dashboard, ownership is proven
+              with a DNS TXT record before any scan runs — a domain that fails that check is never
+              scanned. Read-only observation only: no exploitation, no credential testing, no access
+              to anyone&apos;s data.
+            </p>
 
             <p className="mt-3 text-[12.5px] text-subtle">
               Three scans per 30 minutes · no account · read-only probes

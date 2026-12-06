@@ -76,7 +76,7 @@ function layout(title: string, body: string): string {
   <h2 style="color:#111827;margin:8px 0 16px;font-size:20px;">${title}</h2>
   ${body}
   <p style="color:#9ca3af;font-size:12px;margin-top:28px;border-top:1px solid #e5e7eb;padding-top:12px;">
-    ShadowSurface — external attack surface monitoring.<br/>
+    ShadowSurface — external exposure visibility.<br/>
     <a href="${baseUrl()}" style="color:#059669;">${baseUrl().replace(/^https?:\/\//, '')}</a>
   </p>
 </div>`;
@@ -140,7 +140,7 @@ export async function sendInviteEmail(to: string, inviteLink: string, orgName: s
     to,
     subject: `${orgName} invited you to ShadowSurface`,
     html: layout('You have been invited', `
-      <p><strong>${orgName}</strong> invited you to their ShadowSurface workspace, where you can see the team's external attack surface, scans and reports.</p>
+      <p><strong>${orgName}</strong> invited you to their ShadowSurface workspace, where you can see the team's internet-facing assets, scans and reports.</p>
       ${button(url, 'Accept invitation')}
       <p style="color:#6b7280;font-size:12px;">Or copy this link: <a href="${url}">${url}</a></p>
       <p style="color:#9ca3af;font-size:12px;">This invitation expires in 7 days and works once. If you were not expecting it, ignore this email.</p>`),

@@ -8,9 +8,9 @@ import LandingClient from '@/components/landing/LandingClient';
  * happens to say — inheriting is what previously made every page point at the homepage.
  */
 export const metadata: Metadata = {
-  title: 'ShadowSurface - Cloud Attack Surface Intelligence Platform',
+  title: 'ShadowSurface - External Exposure Visibility Platform',
   description:
-    'Discover, monitor, and secure your external attack surface with automated subdomain enumeration, port scanning, CVE mapping, and cloud misconfiguration detection.',
+    'See what your own domain exposes to the internet: subdomain discovery, service and port review, TLS and header checks, CVE matching and cloud misconfiguration detection — read-only, and only on domains you have verified you own.',
   alternates: { canonical: '/' },
 };
 

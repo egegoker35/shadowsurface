@@ -3470,7 +3470,7 @@ function generateRecommendations(assets: DiscoveredAsset[], cloudAssets: CloudAs
   if (dnsInfo?.dkimPresent === false) recs.push('Enable DKIM signing for outbound email authentication');
   if (dnsInfo?.subdomainTakeover?.length) recs.push('Remove dangling CNAME records pointing to deleted cloud resources');
   if (cloudAssets.some(c=>c.severity==='critical')) recs.push('Fix critical cloud misconfigurations (open S3 buckets, Firebase DBs, Docker/Kube APIs)');
-  if (assets.some(a=>a.waf===null && (a.webVulns?.length||0)>0)) recs.push('Deploy a WAF to mitigate web application attack surface');
+  if (assets.some(a=>a.waf===null && (a.webVulns?.length||0)>0)) recs.push('Deploy a WAF to reduce exposure of the web application layer');
   if (assets.some(a=>!a.headers['strict-transport-security'])) recs.push('Enable HSTS on all HTTPS endpoints');
   if (!recs.length) recs.push('Regularly review and update dependencies; perform quarterly penetration tests');
   return recs.slice(0,12);
@@ -3487,7 +3487,7 @@ function generateThreatActors(assets: DiscoveredAsset[]): { actors: string[]; mi
   const hasDockerKube = assets.some(a=>[2375,2376,6443].includes(a.port));
   const hasExploit = assets.some(a=>a.exploitAvailable);
   if (hasCritical && hasExploit) { actors.push('Advanced Persistent Threats (APTs) leveraging known CVEs with public exploits'); mitre.push('TA0001-Initial Access','TA0002-Execution'); }
-  if (hasWeb) { actors.push('Web application attackers (SQL injection, XSS, SSRF specialists)'); mitre.push('TA0001-Initial Access','TA0040-Impact'); }
+  if (hasWeb) { actors.push('External actors exploiting web application flaws (injection, XSS, SSRF)'); mitre.push('TA0001-Initial Access','TA0040-Impact'); }
   if (hasDB) { actors.push('Data exfiltration groups targeting exposed databases'); mitre.push('TA0009-Collection','TA0010-Exfiltration'); }
   if (hasRDP) { actors.push('Ransomware operators exploiting RDP access'); mitre.push('TA0001-Initial Access','TA0040-Impact'); }
   if (hasSSH) { actors.push('Cryptojacking / botnet operators targeting weak SSH credentials'); mitre.push('TA0001-Initial Access','TA0002-Execution'); }
@@ -3624,7 +3624,7 @@ export class ScannerEngine {
     this.scanResult.statistics={ totalSubdomains:Object.keys(subdomains).length, totalAssets:assets.length, totalCloudAssets:0, criticalFindings:countCriticalFindings(assets), highRiskCount:assets.filter(a=>a.riskScore>=70&&a.riskScore<85).length, mediumRiskCount:assets.filter(a=>a.riskScore>=40&&a.riskScore<70).length, lowRiskCount:assets.filter(a=>a.riskScore<40).length, infoCount:countInfoFindings(assets), totalCVEs:new Set(assets.flatMap(a=>a.cves)).size, totalWebVulns:assets.reduce((s,a)=>s+(a.webVulns?.length||0),0), sslIssues:assets.filter(a=>a.sslGrade&&(['D','E','F','T','X'] as any[]).includes(a.sslGrade)).length, totalExploits:assets.filter(a=>a.exploitAvailable).length, weakSSLCount:assets.filter(a=>a.sslGrade==='F'||a.sslGrade==='T'||a.sslGrade==='X').length, missingHeaderCount:countMissingHeaders(assets), exposedDBCount:assets.filter(a=>a.findings.some(f=>f.type==='exposed_database')).length, exposedAdminCount:countExposedAdmin(assets) };
     const maxPortRisk = Math.max(...assets.map(a=>a.riskScore),0);
     const portThreats = assets.filter(a=>a.findings.length>0 || (a.webVulns && a.webVulns.length>0)).length;
-    this.scanResult.executiveSummary={ overallRisk:riskLabel(maxPortRisk), riskScore:maxPortRisk, criticalFindings:countCriticalFindings(assets), attackSurfaceSize:assets.length, scanLimitations:['Black-box, unauthenticated testing only — authenticated areas, business logic and social engineering were not assessed.','Findings cover only the checks that ran; a missing finding is not proof that a weakness does not exist.'], recommendations:['Run full scan for CVE and cloud checks'], threatActors:portThreats>0?['Opportunistic attackers','Reconnaissance groups']:['None identified'], mitreTactics:['TA0043-Reconnaissance'] };
+    this.scanResult.executiveSummary={ overallRisk:riskLabel(maxPortRisk), riskScore:maxPortRisk, criticalFindings:countCriticalFindings(assets), attackSurfaceSize:assets.length, scanLimitations:['Black-box, unauthenticated testing only — authenticated areas, business logic and social engineering were not assessed.','Findings cover only the checks that ran; a missing finding is not proof that a weakness does not exist.'], recommendations:['Run full scan for CVE and cloud checks'], threatActors:portThreats>0?['Opportunistic external actors','Reconnaissance groups']:['None identified'], mitreTactics:['TA0043-Reconnaissance'] };
     this.applyCoverage(this.scanResult.statistics?.totalSubdomains || 0);
     return this.scanResult;
   }

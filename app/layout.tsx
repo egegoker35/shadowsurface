@@ -27,28 +27,28 @@ const mono = localFont({
   fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
 });
 export const metadata = {
-  title: 'ShadowSurface - Cloud Attack Surface Intelligence Platform',
-  description: 'Discover, monitor, and secure your external attack surface with automated subdomain enumeration, port scanning, CVE mapping, and cloud misconfiguration detection.',
-  keywords: ['attack surface management', 'EASM', 'cybersecurity', 'cloud security', 'subdomain enumeration', 'port scanning', 'CVE', 'cloud misconfiguration', 'vulnerability scanner', 'external attack surface'],
+  title: 'ShadowSurface - External Exposure Visibility Platform',
+  description: 'See what your own domain exposes to the internet: subdomain discovery, service and port review, TLS and header checks, CVE matching and cloud misconfiguration detection — read-only, and only on domains you have verified you own.',
+  keywords: ['external exposure management', 'asset visibility', 'cybersecurity', 'cloud security', 'subdomain enumeration', 'port scanning', 'CVE', 'cloud misconfiguration', 'security posture', 'internet-facing assets'],
   authors: [{ name: 'ShadowSurface' }],
   creator: 'ShadowSurface',
   publisher: 'ShadowSurface',
   metadataBase: new URL('https://shadowsurface.app'),
   openGraph: {
-    title: 'ShadowSurface - Cloud Attack Surface Intelligence',
-    description: 'Discover, monitor, and secure your external attack surface before attackers do. Automated subdomain, port, CVE, and cloud scanning.',
+    title: 'ShadowSurface - External Exposure Visibility',
+    description: 'See what your own domain exposes to the internet. Read-only scanning, verified ownership, evidence behind every finding.',
     type: 'website',
     url: 'https://shadowsurface.app',
     siteName: 'ShadowSurface',
     locale: 'en_US',
     // Without an explicit image a shared link renders as a blank card in Slack, LinkedIn
     // and X, which is the first thing a prospective buyer sees.
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'ShadowSurface — external attack surface monitoring' }],
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'ShadowSurface — external exposure visibility' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ShadowSurface - Cloud Attack Surface Intelligence',
-    description: 'Discover, monitor, and secure your external attack surface before attackers do.',
+    title: 'ShadowSurface - External Exposure Visibility',
+    description: 'See what your own domain exposes to the internet.',
     images: ['/og.png'],
   },
   // No site-wide canonical here. Setting one in the root layout makes every page that does
@@ -72,7 +72,7 @@ const jsonLd = {
     { '@type': 'Offer', price: '499', priceCurrency: 'USD', priceValidUntil: '2026-12-31', name: 'Professional Plan' },
     { '@type': 'Offer', price: '1999', priceCurrency: 'USD', priceValidUntil: '2026-12-31', name: 'Enterprise Plan' },
   ],
-  description: 'Cloud Attack Surface Intelligence platform with automated subdomain enumeration, port scanning, CVE mapping, and cloud misconfiguration detection.',
+  description: 'External exposure visibility platform with automated subdomain discovery, service review, CVE mapping, and cloud misconfiguration detection. Read-only, ownership-verified.',
   url: 'https://shadowsurface.app',
   logo: 'https://shadowsurface.app/logo.svg',
 };

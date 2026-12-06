@@ -4,10 +4,10 @@ import type { Metadata } from 'next';
 import MarketingFooter from '@/components/landing/MarketingFooter';
 
 export const metadata: Metadata = {
-  title: 'What Is Attack Surface Management? | ShadowSurface',
+  title: 'What Is External Exposure Management? | ShadowSurface',
   description:
-    'A working guide to Attack Surface Management: how discovery actually works, why certificate transparency logs and DNS dictionaries behave differently, what wildcard DNS does to a scan, and where ASM stops and vulnerability management begins.',
-  keywords: ['attack surface management', 'ASM', 'external attack surface', 'asset discovery', 'cybersecurity', 'subdomain enumeration', 'certificate transparency'],
+    'A working guide to external exposure management: how discovery actually works, why certificate transparency logs and DNS dictionaries behave differently, what wildcard DNS does to a scan, and where inventory stops and vulnerability management begins.',
+  keywords: ['external exposure management', 'asset discovery', 'asset inventory', 'cybersecurity', 'subdomain enumeration', 'certificate transparency'],
   alternates: { canonical: '/blog/what-is-attack-surface-management' },
 };
 
@@ -18,19 +18,19 @@ export default function BlogPost() {
       <article className="pt-32 pb-20 px-4 max-w-3xl mx-auto">
         <p className="text-xs text-subtle mb-2">November 29, 2026 · 9 min read</p>
         <h1 className="text-[2.1rem] leading-[1.12] tracking-[-0.03em] mb-6 font-semibold">
-          What Is Attack Surface Management?
+          What Is External Exposure Management?
         </h1>
         <div className="prose prose-invert prose-slate max-w-none">
           <p className="text-body leading-relaxed mb-4">
-            Attack Surface Management is the practice of continuously discovering what an organization
-            exposes to the internet, working out what each thing is, and deciding which exposures matter
-            before an attacker does. The output is not a screenshot of a dashboard. It is a maintained
-            inventory that stays correct as infrastructure changes.
+            External exposure management is the practice of continuously discovering what an organisation
+            publishes to the internet, working out what each thing is, and deciding which of it should be
+            reachable at all. The output is not a screenshot of a dashboard. It is a maintained inventory
+            that stays correct as infrastructure changes.
           </p>
           <p className="text-body leading-relaxed mb-4">
             The word that carries most of the weight is <em>continuously</em>. A penetration test is a
-            photograph. An ASM program is a time series. Most breaches that begin from the outside start
-            on something that was not on anybody&rsquo;s list — a staging host from a project that ended
+            photograph. An exposure programme is a time series. Most incidents that begin from the outside
+            start on something that was not on anybody&rsquo;s list — a staging host from a project that ended
             two years ago, a subdomain pointed at a cloud service nobody cancelled, an admin panel on a
             high port that was opened &ldquo;just for the demo&rdquo;.
           </p>
@@ -119,13 +119,13 @@ export default function BlogPost() {
             that keeps output usable: no finding without the response that produced it.
           </p>
 
-          <h2 className="text-xl font-bold mt-8 mb-3">Where ASM ends and vulnerability management begins</h2>
+          <h2 className="text-xl font-bold mt-8 mb-3">Where inventory ends and vulnerability management begins</h2>
           <p className="text-body leading-relaxed mb-4">
             The two disciplines are often sold together and are not the same thing.
           </p>
           <ul className="list-disc list-inside text-body space-y-2 mb-4">
             <li>
-              <strong>ASM asks:</strong> what exists, what is it, and is it supposed to be reachable?
+              <strong>Inventory asks:</strong> what exists, what is it, and is it supposed to be reachable?
             </li>
             <li>
               <strong>Vulnerability management asks:</strong> of the things that exist, which are
@@ -133,7 +133,7 @@ export default function BlogPost() {
             </li>
           </ul>
           <p className="text-body leading-relaxed mb-4">
-            A pure ASM tool will tell you a host runs an old Tomcat. It will not necessarily tell you
+            A pure inventory tool will tell you a host runs an old Tomcat. It will not necessarily tell you
             whether that version is reachable from the internet in a way that matters. Conversely, a
             vulnerability scanner pointed at a subnet tells you nothing about the subdomain that resolves
             outside it. The useful product sits between them: inventory first, then map advisories only to
@@ -171,7 +171,7 @@ export default function BlogPost() {
 
           <h2 className="text-xl font-bold mt-8 mb-3">A realistic starting scope</h2>
           <p className="text-body leading-relaxed mb-4">
-            Teams often delay because they believe ASM means the whole estate at once. It does not. Start
+            Teams often delay because they believe this means the whole estate at once. It does not. Start
             with the apex domain, let certificate logs fill in the history, and accept that the first
             scan will be wrong in both directions — it will miss hosts and it will include things you
             forgot you owned. That is normal and it is the point: the first scan is a baseline, not a

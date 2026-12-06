@@ -25,7 +25,7 @@ export const revalidate = 0;
 // A shared report is private to whoever holds the link. Indexing it would publish a customer's
 // infrastructure to search engines, so every page under /r is excluded at the tag level too.
 export const metadata: Metadata = {
-  title: 'Attack surface report · ShadowSurface',
+  title: 'External exposure report · ShadowSurface',
   robots: { index: false, follow: false, nocache: true },
 };
 

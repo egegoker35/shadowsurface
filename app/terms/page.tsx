@@ -16,7 +16,10 @@ export default function TermsPage() {
       <div className="max-w-3xl mx-auto pt-32 pb-20 px-4">
         <h1 className="text-[2.1rem]  leading-[1.12] tracking-[-0.03em]  mb-6 font-semibold">Terms of Service</h1>
         <div className="space-y-6 text-body leading-relaxed">
-          <p>Last updated: {new Date().toLocaleDateString()}</p>
+          {/* A fixed date, not `new Date()`: the previous line re-dated the document on every
+              request, so the Terms claimed to have been revised daily and a reader had no way to
+              know which version they had agreed to. */}
+          <p>Last updated: 6 December 2026</p>
 
           <section>
             <h2 className="text-xl font-semibold text-heading mb-2">1. Acceptance of Terms</h2>
@@ -25,7 +28,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-xl font-semibold text-heading mb-2">2. Use of Service</h2>
-            <p>ShadowSurface is an attack surface management platform. You may only scan domains and IP addresses that you own or have explicit written authorization to test. Unauthorized scanning of third-party assets is strictly prohibited.</p>
+            <p>ShadowSurface is an external exposure visibility platform: it reports what a domain you control makes visible to the public internet. You may only scan domains and IP addresses that you own or have explicit written authorization to test. Unauthorized scanning of third-party assets is strictly prohibited, and the service enforces this by requiring a DNS ownership record before a domain is scanned.</p>
             <p className="mt-2">Scans are external and non-intrusive: they read what the target exposes to the internet and do not attempt to exploit it. They are not a penetration test and do not replace one.</p>
           </section>
 

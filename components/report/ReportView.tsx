@@ -117,7 +117,7 @@ export function ReportView({ data }: { data: ReportData }) {
 
           <header className="border-b border-line pb-6">
             <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-brandLight">
-              Attack surface report
+              External exposure report
             </p>
             <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">

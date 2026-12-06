@@ -13,7 +13,7 @@ import type { Metadata } from 'next';
 import { ReportView, deriveRisk, type ReportFinding, type ReportService } from '@/components/report/ReportView';
 
 export const metadata: Metadata = {
-  title: 'Sample attack surface report · ShadowSurface',
+  title: 'Sample external exposure report · ShadowSurface',
   description:
     'An example ShadowSurface report on a fictional domain: what a scan finds, how each finding is worded, and the evidence behind it.',
   alternates: { canonical: '/sample-report' },

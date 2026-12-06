@@ -14,7 +14,7 @@ export default function MarketingFooter() {
         <div className="col-span-2 sm:col-span-1">
           <LogoLockup size={14} textClass="text-[13.5px]" />
           <p className="mt-3 max-w-[16rem] text-[13px] leading-[1.6] text-muted">
-            External attack surface management with an evidence trail behind every finding.
+            External exposure visibility with an evidence trail behind every finding.
           </p>
         </div>
         <div>

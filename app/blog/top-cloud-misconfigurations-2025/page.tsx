@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import MarketingFooter from '@/components/landing/MarketingFooter';
 
 export const metadata: Metadata = {
-  title: 'Top Cloud Misconfigurations Attackers Actually Find | ShadowSurface',
+  title: 'Top Cloud Misconfigurations That Expose Data | ShadowSurface',
   description:
     'The ten cloud misconfigurations that show up in real external assessments — how each one is discovered from the internet, how to verify it yourself, and what the fix looks like.',
   keywords: ['cloud misconfiguration', 'S3 bucket', 'exposed database', 'cloud security', 'AWS security', 'GCS security', 'public snapshot'],
@@ -18,12 +18,12 @@ export default function BlogPost() {
       <article className="pt-32 pb-20 px-4 max-w-3xl mx-auto">
         <p className="text-xs text-subtle mb-2">November 29, 2026 · 10 min read</p>
         <h1 className="text-[2.1rem] leading-[1.12] tracking-[-0.03em] mb-6 font-semibold">
-          Top Cloud Misconfigurations Attackers Actually Find
+          Top Cloud Misconfigurations That Expose Data
         </h1>
         <div className="prose prose-invert prose-slate max-w-none">
           <p className="text-body leading-relaxed mb-4">
             Misconfiguration lists tend to be written from the inside, by people looking at a console.
-            Attackers do not have the console. They have a browser, a DNS resolver and patience. This list
+            An outsider does not have the console. They have a browser, a DNS resolver and patience. This list
             is written from that side: for each mistake, what it looks like from outside, how it is found,
             how you can confirm it in a minute, and what the fix actually is.
           </p>
@@ -129,8 +129,8 @@ export default function BlogPost() {
           <p className="text-body leading-relaxed mb-4">
             <code>/swagger</code>, <code>/openapi.json</code>, <code>/graphql</code> with introspection
             enabled, <code>/actuator/env</code>. These are not vulnerabilities by themselves; they are
-            maps. A GraphQL endpoint with introspection on tells an attacker every field and mutation
-            without a single guess.
+            maps. A GraphQL endpoint with introspection on publishes every field and mutation, with no
+            guessing required.
           </p>
           <p className="text-body leading-relaxed mb-4">
             <strong>Confirm:</strong> request the path and see whether a schema is returned.
@@ -159,9 +159,10 @@ export default function BlogPost() {
             VPN.
           </p>
           <p className="text-body leading-relaxed mb-4">
-            That split is why ASM and cloud posture management are complements rather than substitutes. The
-            external view tells you what an attacker can reach today; the internal view tells you what they
-            would find if they got one credential.
+            That split is why external exposure review and cloud posture management are complements rather
+            than substitutes. The
+            external view tells you what is reachable today; the internal view tells you what an attacker
+            would reach after one stolen credential.
           </p>
           <p className="text-body leading-relaxed mb-4">
             Run the outside half first. It is cheaper, it needs no agent or role, and it finds the things
