@@ -123,6 +123,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true, status: 'duplicate' });
     }
 
+    // One line per activation, with the payment it came from and the period it produced. Payment
+    // support questions are "why does this account expire then", and without this the answer had
+    // to be reconstructed from the transaction list and guesswork.
+    console.info(
+      '[Billing] plan activated',
+      JSON.stringify({
+        reference: `paddle:${transaction.id}`,
+        email,
+        plan,
+        amount: transaction.total / 100,
+        created: result.created,
+        expiresAt: result.expiresAt,
+      })
+    );
+
     // Mail failure must not fail the webhook: the plan is already active, and a 5xx would make
     // Paddle retry an event that has nothing left to do.
     try {
@@ -145,6 +160,7 @@ export async function POST(req: NextRequest) {
       plan,
       label: PLAN_PRICES[plan]?.name,
       created: result.created,
+      expiresAt: result.expiresAt,
     });
   } catch (e: any) {
     console.error('[Paddle] activation failed:', e?.message || e);

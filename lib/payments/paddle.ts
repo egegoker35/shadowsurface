@@ -13,7 +13,7 @@
  * This file must never be imported from a client component — it reads a secret API key.
  */
 import crypto from 'crypto';
-import { PLAN_PRICES, isPaidPlan, type PlanPrice } from './catalog';
+import { PLAN_PRICES, amountCents, isPaidPlan, type PlanPrice } from './catalog';
 
 const apiKey = (process.env.PADDLE_API_KEY || '').trim();
 
@@ -55,10 +55,10 @@ export const paddleCheckoutReady = paddleConfigured && paddleClientToken().lengt
  * a price carries the currency and the billing cycle, and Paddle will not let it be changed
  * after creation without replacing it entirely.
  */
-const PRICE_ENV: Record<string, string | undefined> = {
-  starter: process.env.PADDLE_PRICE_STARTER,
-  professional: process.env.PADDLE_PRICE_PROFESSIONAL,
-  enterprise: process.env.PADDLE_PRICE_ENTERPRISE,
+const PRICE_ENV: Record<string, string> = {
+  starter: 'PADDLE_PRICE_STARTER',
+  professional: 'PADDLE_PRICE_PROFESSIONAL',
+  enterprise: 'PADDLE_PRICE_ENTERPRISE',
 };
 
 /** Paddle price ids look like `pri_01h...`. */
@@ -68,7 +68,9 @@ function looksLikePriceId(value: string | undefined | null): boolean {
 
 export function paddlePriceId(plan: string): string | null {
   if (!isPaidPlan(plan)) return null;
-  const value = PRICE_ENV[plan];
+  // Read per call rather than at import time: the same build runs against sandbox and live price
+  // ids, and the mapping has to follow the process environment, not the module's load order.
+  const value = process.env[PRICE_ENV[plan]];
   return looksLikePriceId(value) ? value!.trim() : null;
 }
 
@@ -188,12 +190,20 @@ export async function fetchPaddleTransaction(transactionId: string): Promise<Pad
   };
 }
 
-/** Which plan a set of Paddle price ids belongs to, or null when none of them is ours. */
+/**
+ * Which plan a set of Paddle price ids belongs to, or null when none of them is ours.
+ *
+ * A transaction can carry more than one line item, and the buyer is entitled to the best of them.
+ * Matching the first plan in catalog order would hand an enterprise customer a starter plan if a
+ * stray starter line ever slipped into the same transaction, so the most valuable match wins.
+ */
 export function planForPriceIds(priceIds: string[]): string | null {
   const wanted = new Set(priceIds.map((p) => p.trim()));
+  let best: string | null = null;
   for (const plan of Object.keys(PLAN_PRICES)) {
     const id = paddlePriceId(plan);
-    if (id && wanted.has(id)) return plan;
+    if (!id || !wanted.has(id)) continue;
+    if (best === null || (amountCents(plan) ?? 0) > (amountCents(best) ?? 0)) best = plan;
   }
-  return null;
+  return best;
 }

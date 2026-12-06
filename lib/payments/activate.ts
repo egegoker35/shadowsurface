@@ -23,6 +23,8 @@ export type ActivationOutcome =
       /** True when this payment created the account, so the caller can send a set-password link. */
       created: boolean;
       tempPassword?: string;
+      /** When the paid period ends. Logged by the caller so a plan's lifetime is explainable. */
+      expiresAt: string;
     }
   | { status: 'duplicate'; email: string };
 
@@ -50,6 +52,7 @@ export async function activatePaidPlan(opts: {
     const outcome = await prisma.$transaction(async (tx) => {
       let created = false;
       let orgId: string;
+      let expiresAt: Date;
 
       const existingUser = await tx.user.findUnique({
         where: { email },
@@ -57,12 +60,13 @@ export async function activatePaidPlan(opts: {
       });
 
       if (!existingUser) {
+        expiresAt = nextPeriodEnd(null);
         const org = await tx.organization.create({
           data: {
             name: email.split('@')[0] || 'workspace',
             plan: opts.plan,
             planStartedAt: new Date(),
-            planExpiresAt: nextPeriodEnd(null),
+            planExpiresAt: expiresAt,
             ...(customerId ? { stripeCustomerId: customerId } : {}),
           },
           select: { id: true },
@@ -81,11 +85,12 @@ export async function activatePaidPlan(opts: {
         // Paying for the same plan again extends the current period; switching plans starts
         // a fresh one. Without this, a renewal would shorten the time the customer paid for.
         const renewal = current?.plan === opts.plan && !!current?.planExpiresAt;
+        expiresAt = nextPeriodEnd(renewal ? current!.planExpiresAt : null);
         await tx.organization.update({
           where: { id: orgId },
           data: {
             plan: opts.plan,
-            planExpiresAt: nextPeriodEnd(renewal ? current!.planExpiresAt : null),
+            planExpiresAt: expiresAt,
             ...(renewal ? {} : { planStartedAt: new Date() }),
             ...(customerId ? { stripeCustomerId: customerId } : {}),
           },
@@ -96,7 +101,7 @@ export async function activatePaidPlan(opts: {
         data: { txHash: opts.reference, email, plan: opts.plan, amount: opts.amount },
       });
 
-      return { created, orgId };
+      return { created, orgId, expiresAt: expiresAt!.toISOString() };
     });
 
     return {
@@ -104,6 +109,7 @@ export async function activatePaidPlan(opts: {
       email,
       plan: opts.plan,
       orgId: outcome.orgId,
+      expiresAt: outcome.expiresAt,
       created: outcome.created,
       ...(outcome.created ? { tempPassword } : {}),
     };

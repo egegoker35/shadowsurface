@@ -5,6 +5,9 @@ import crypto from 'crypto';
 import {
   looksLikeApiKey,
   verifyPaddleSignature,
+  paddlePriceId,
+  paddleSellablePlans,
+  planForPriceIds,
   PADDLE_SIGNATURE_TOLERANCE_SECONDS,
 } from '../lib/payments/paddle';
 import { PLAN_PRICES, amountCents, isPaidPlan } from '../lib/payments/catalog';
@@ -109,4 +112,74 @@ test('the catalog is the single source of the amount', () => {
   assert.equal(amountCents('enterprise'), 199900);
   assert.equal(amountCents('free'), null);
   assert.equal(isPaidPlan('__proto__'), false);
+});
+
+// The price ids below are the sandbox prices this product actually sells. They are public values
+// (the browser receives them through /api/payments/paddle/config), and pinning them in a test is
+// what proves a real transaction is mapped to the plan the customer bought rather than a guess.
+const SANDBOX_PRICE = {
+  starter: 'pri_01m95hwjbhtdy546vy9k1qmjb6',
+  professional: 'pri_01m95hzvtzt5pe3adt4njc674d',
+  enterprise: 'pri_01m95j0zh2mq8bqpzk0ak8tasp',
+};
+
+test('each configured price id resolves to its own plan', () => {
+  process.env.PADDLE_PRICE_STARTER = SANDBOX_PRICE.starter;
+  process.env.PADDLE_PRICE_PROFESSIONAL = SANDBOX_PRICE.professional;
+  process.env.PADDLE_PRICE_ENTERPRISE = SANDBOX_PRICE.enterprise;
+  try {
+    for (const [plan, priceId] of Object.entries(SANDBOX_PRICE)) {
+      assert.equal(paddlePriceId(plan), priceId, plan);
+      assert.equal(planForPriceIds([priceId]), plan, plan);
+    }
+    // The config endpoint advertises exactly what the webhook can activate; a plan missing from
+    // this list is one a customer can pay for but never receive.
+    assert.deepEqual(
+      paddleSellablePlans().map((p) => p.id).sort(),
+      ['enterprise', 'professional', 'starter']
+    );
+  } finally {
+    delete process.env.PADDLE_PRICE_STARTER;
+    delete process.env.PADDLE_PRICE_PROFESSIONAL;
+    delete process.env.PADDLE_PRICE_ENTERPRISE;
+  }
+});
+
+test('a price id we did not create grants nothing', () => {
+  process.env.PADDLE_PRICE_STARTER = SANDBOX_PRICE.starter;
+  try {
+    assert.equal(planForPriceIds(['pri_01someoneelsesprice000000']), null);
+    assert.equal(planForPriceIds([]), null);
+    // Another tenant's price must not match by prefix either.
+    assert.equal(planForPriceIds(['pri_01m95hwjbhtdy546vy9k1qmjb']), null);
+  } finally {
+    delete process.env.PADDLE_PRICE_STARTER;
+  }
+});
+
+test('a transaction carrying several plans grants the most valuable one', () => {
+  process.env.PADDLE_PRICE_STARTER = SANDBOX_PRICE.starter;
+  process.env.PADDLE_PRICE_PROFESSIONAL = SANDBOX_PRICE.professional;
+  process.env.PADDLE_PRICE_ENTERPRISE = SANDBOX_PRICE.enterprise;
+  try {
+    assert.equal(
+      planForPriceIds([SANDBOX_PRICE.starter, SANDBOX_PRICE.enterprise]),
+      'enterprise'
+    );
+    assert.equal(planForPriceIds([SANDBOX_PRICE.starter, SANDBOX_PRICE.professional]), 'professional');
+  } finally {
+    delete process.env.PADDLE_PRICE_STARTER;
+    delete process.env.PADDLE_PRICE_PROFESSIONAL;
+    delete process.env.PADDLE_PRICE_ENTERPRISE;
+  }
+});
+
+test('a placeholder in the environment is not treated as a price', () => {
+  process.env.PADDLE_PRICE_STARTER = 'pri_paste_your_price_here';
+  try {
+    assert.equal(paddlePriceId('starter'), null);
+    assert.equal(planForPriceIds(['pri_paste_your_price_here']), null);
+  } finally {
+    delete process.env.PADDLE_PRICE_STARTER;
+  }
 });
