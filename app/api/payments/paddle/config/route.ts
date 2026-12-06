@@ -4,6 +4,7 @@ import {
   paddleApiBase,
   paddleCheckoutReady,
   paddleClientToken,
+  paddleIsLive,
   paddlePriceId,
   paddleSellablePlans,
 } from '@/lib/payments/paddle';
@@ -31,6 +32,10 @@ export async function GET() {
       provider: 'paddle',
       currency: BILLING_CURRENCY,
       sandbox: paddleApiBase().includes('sandbox'),
+      // Surfaced so the page can say why the button is absent instead of leaving a buyer to guess.
+      // Sandbox keys here are a deployment mistake, not a configuration choice: they would let any
+      // visitor activate a paid plan with Paddle's published test card.
+      reason: ready && plans.length > 0 ? null : !paddleIsLive ? 'sandbox-keys' : 'not-configured',
       clientToken: ready ? paddleClientToken() : '',
       prices: plans.map((p) => ({
         plan: p.id,

@@ -30,6 +30,21 @@ export function looksLikeApiKey(key: string | undefined | null): boolean {
 
 export const paddleConfigured = looksLikeApiKey(apiKey);
 
+/**
+ * Whether the configured key is a live one.
+ *
+ * This gates the checkout, not the API. A sandbox key in production is worse than no key: the
+ * checkout opens, Paddle's test card is publicly documented, and the notification endpoint grants a
+ * real plan when it completes. Anyone who found the pricing page could take the $1,999 plan for
+ * free with 4242 4242 4242 4242. Sandbox is for verification before launch, never for a live site.
+ */
+export function looksLikeLiveKey(key: string | undefined | null): boolean {
+  if (!key) return false;
+  return /^pdl_live_/.test(key.trim());
+}
+
+export const paddleIsLive = looksLikeLiveKey(apiKey);
+
 /** Receiving webhooks needs its own secret, which Paddle issues per notification destination. */
 export const paddleWebhookConfigured = (process.env.PADDLE_WEBHOOK_SECRET || '').trim().length > 10;
 
@@ -48,7 +63,8 @@ export function paddleClientToken(): string {
   return (process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || '').trim();
 }
 
-export const paddleCheckoutReady = paddleConfigured && paddleClientToken().length > 10;
+export const paddleCheckoutReady =
+  paddleConfigured && paddleIsLive && paddleClientToken().length > 10;
 
 /**
  * Plan id -> Paddle price id. Prices are created in the Paddle dashboard, not through the API:

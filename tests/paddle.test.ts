@@ -4,6 +4,7 @@ import crypto from 'crypto';
 
 import {
   looksLikeApiKey,
+  looksLikeLiveKey,
   verifyPaddleSignature,
   paddlePriceId,
   paddleSellablePlans,
@@ -96,6 +97,22 @@ test('an empty secret never verifies', () => {
     nowSeconds: ts,
   });
   assert.equal(result.ok, false);
+});
+
+test('only a live key may open a checkout', () => {
+  // A sandbox key in production is an open door: Paddle publishes its test card, and completing a
+  // sandbox transaction fires the same signed notification that grants a real plan.
+  assert.equal(looksLikeLiveKey('pdl_live_apikey_01h8abcdefghij'), true);
+  for (const notLive of [
+    'pdl_sdbx_apikey_01h8abcdefghij',
+    'pdl_sandbox_apikey_01h8abcdefghij',
+    '',
+    undefined,
+    null,
+    'sk_live_abc12345',
+  ]) {
+    assert.equal(looksLikeLiveKey(notLive), false, String(notLive));
+  }
 });
 
 test('api keys are recognised by prefix', () => {
