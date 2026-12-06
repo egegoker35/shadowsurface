@@ -553,6 +553,13 @@ export default function PricingPage() {
                         <span className="text-sm font-semibold">Pay by card</span>
                         <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">{cardProvider}</span>
                       </div>
+                      {paddle?.sandbox && (
+                        <p className="mb-3 rounded-[3px] border border-lineStrong px-3 py-2 text-xs leading-relaxed text-muted">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">Test mode</span>{' '}
+                          — this checkout runs on {cardProvider}&apos;s sandbox. Test cards only: a real card is never
+                          charged here.
+                        </p>
+                      )}
                       <p className="mb-3 text-xs leading-relaxed text-muted">
                         {selectedPlan.price} for 30 days. One-time payment, no auto-renewal, and a 14-day money-back
                         guarantee — see the <Link href="/refund" className="underline underline-offset-2">refund policy</Link>. You
