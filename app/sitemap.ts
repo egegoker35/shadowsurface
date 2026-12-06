@@ -27,5 +27,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/contact`, lastModified: new Date(CHANGED.legal), changeFrequency: 'yearly', priority: 0.5 },
     { url: `${base}/privacy`, lastModified: new Date(CHANGED.legal), changeFrequency: 'yearly', priority: 0.3 },
     { url: `${base}/terms`, lastModified: new Date(CHANGED.legal), changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${base}/refund`, lastModified: new Date(CHANGED.legal), changeFrequency: 'yearly', priority: 0.3 },
   ];
 }

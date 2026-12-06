@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import MarketingFooter from '@/components/landing/MarketingFooter';
 
@@ -25,6 +26,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-heading mb-2">2. Use of Service</h2>
             <p>ShadowSurface is an attack surface management platform. You may only scan domains and IP addresses that you own or have explicit written authorization to test. Unauthorized scanning of third-party assets is strictly prohibited.</p>
+            <p className="mt-2">Scans are external and non-intrusive: they read what the target exposes to the internet and do not attempt to exploit it. They are not a penetration test and do not replace one.</p>
           </section>
 
           <section>
@@ -33,8 +35,10 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-heading mb-2">4. Payment</h2>
-            <p>Payments are processed via USDT (TRC20) cryptocurrency. All sales are final. Plan upgrades are activated after payment verification.</p>
+            <h2 className="text-xl font-semibold text-heading mb-2">4. Plans, Payment and Refunds</h2>
+            <p>A paid plan is a single 30-day period, charged once. It does not renew automatically, no card is stored for future charges, and the account returns to the Free plan when the period ends unless another period is purchased.</p>
+            <p className="mt-2">Card payments are processed by Paddle, which acts as the merchant of record: it appears on your statement, calculates and remits any sales tax or VAT due, and issues the invoice. Crypto payments are accepted in USDT (TRC20) and are settled on-chain.</p>
+            <p className="mt-2">A plan is activated only after the payment is confirmed — by the payment provider for card payments, or after on-chain verification for crypto. Refunds are governed by the <Link href="/refund" className="text-brandLight underline underline-offset-2">Refund &amp; Cancellation Policy</Link>, which includes a 14-day money-back guarantee on a first purchase and the statutory withdrawal right for consumers in the EU, EEA and UK.</p>
           </section>
 
           <section>
@@ -43,8 +47,13 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-heading mb-2">6. Contact</h2>
-            <p>For legal inquiries, contact <span className="text-brand">legal@shadowsurface.app</span>.</p>
+            <h2 className="text-xl font-semibold text-heading mb-2">6. Changes to These Terms</h2>
+            <p>Material changes are announced on this page and, for account holders, by email before they take effect. Continuing to use the service after a change means the updated terms apply.</p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-heading mb-2">7. Contact</h2>
+            <p>For legal inquiries, contact <span className="text-brand">legal@shadowsurface.app</span>. For billing, <span className="text-brand">billing@shadowsurface.app</span>.</p>
           </section>
         </div>
       </div>

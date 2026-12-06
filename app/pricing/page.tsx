@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import { USDT_TRC20_ADDRESS, USDT_ADDRESS_FORMAT_OK } from '@/lib/usdtAddress';
 import MarketingFooter from '@/components/landing/MarketingFooter';
@@ -158,6 +159,15 @@ export default function PricingPage() {
   // Card checkout is enabled by the server, not by a build-time flag, so adding the Stripe
   // key later turns it on without a rebuild.
   const [stripe, setStripe] = useState<{ enabled: boolean } | null>(null);
+  // Paddle is the primary card provider (it can onboard a business registered in Türkiye, which
+  // Stripe cannot). Its checkout is an overlay, not a redirect, so the browser also needs the
+  // public client token and the price ids created in the Paddle dashboard.
+  const [paddle, setPaddle] = useState<{
+    enabled: boolean;
+    clientToken: string;
+    sandbox: boolean;
+    prices: Array<{ plan: string; priceId: string | null; amount: number; name: string }>;
+  } | null>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [notice, setNotice] = useState<{ kind: 'paid' | 'canceled'; text: string } | null>(null);
 
@@ -176,6 +186,20 @@ export default function PricingPage() {
       .then((r) => (r.ok ? r.json() : { enabled: false }))
       .then((d) => alive && setStripe({ enabled: !!d.enabled }))
       .catch(() => alive && setStripe({ enabled: false }));
+    fetch('/api/payments/paddle/config')
+      .then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((d) =>
+        alive &&
+        setPaddle({
+          enabled: !!d.enabled,
+          clientToken: String(d.clientToken || ''),
+          sandbox: !!d.sandbox,
+          prices: Array.isArray(d.prices) ? d.prices : [],
+        })
+      )
+      .catch(
+        () => alive && setPaddle({ enabled: false, clientToken: '', sandbox: false, prices: [] })
+      );
     return () => {
       alive = false;
     };
@@ -245,11 +269,67 @@ export default function PricingPage() {
     }
   };
 
+  /**
+   * Opens Paddle's checkout overlay. Returns true when Paddle handled the click.
+   *
+   * Paddle.js is loaded on demand: most visitors to this page only read the prices, and putting a
+   * third-party script in the critical path for them buys nothing.
+   */
+  const openPaddleCheckout = async (planId: string): Promise<boolean> => {
+    if (!paddle?.enabled) return false;
+
+    const price = paddle.prices.find((p) => p.plan === planId);
+    if (!price?.priceId) {
+      setVerifyError('This plan is not available for card payment yet.');
+      return true;
+    }
+
+    if (!(window as any).Paddle) {
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Paddle.js failed to load'));
+        document.head.appendChild(script);
+      });
+    }
+
+    const Paddle = (window as any).Paddle;
+    Paddle.Initialize({
+      token: paddle.clientToken,
+      ...(paddle.sandbox ? { environment: 'sandbox' } : {}),
+    });
+    Paddle.Checkout.open({
+      items: [{ priceId: price.priceId, quantity: 1 }],
+      ...(form.email ? { customer: { email: form.email } } : {}),
+      // The webhook reads the plan back from the price id, not from here; customData is what lets
+      // the confirmation email reach the buyer who typed an address the account does not have yet.
+      customData: { plan: planId, email: form.email },
+      settings: { successUrl: `${window.location.origin}/pricing?paid=1` },
+    });
+    return true;
+  };
+
   const startCardCheckout = async () => {
     if (!selectedPlan) return;
     setCheckoutLoading(true);
     setVerifyError('');
     try {
+      if (paddle?.enabled) {
+        try {
+          const handled = await openPaddleCheckout(selectedPlan.planId);
+          if (handled) {
+            // The overlay stays open over this page, so there is no navigation to wait for.
+            setCheckoutLoading(false);
+            return;
+          }
+        } catch {
+          setVerifyError('Could not open the card checkout. Please try again.');
+          setCheckoutLoading(false);
+          return;
+        }
+      }
+
       const token = localStorage.getItem('ss_token');
       const res = await fetch('/api/payments/stripe/checkout', {
         method: 'POST',
@@ -277,7 +357,10 @@ export default function PricingPage() {
   };
 
   // Null while the config request is in flight, so nothing claims checkout is closed before we know.
-  const cardReady = stripe?.enabled === true;
+  const cardReady = paddle?.enabled === true || stripe?.enabled === true;
+  // Whose checkout the button opens — the copy names the provider, and Paddle and Stripe are not
+  // interchangeable to a buyer reading their statement.
+  const cardProvider = paddle?.enabled ? 'Paddle' : 'Stripe';
   const checkoutClosed = stripe !== null && !cardReady && !USDT_ADDRESS_FORMAT_OK;
 
   return (
@@ -451,11 +534,13 @@ export default function PricingPage() {
                     <div className="bg-canvas border border-line rounded-xl p-4">
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold">Pay by card</span>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">Stripe</span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">{cardProvider}</span>
                       </div>
                       <p className="mb-3 text-xs leading-relaxed text-muted">
-                        {selectedPlan.price} for 30 days. One-time payment, no auto-renewal. You enter your card on Stripe&apos;s secure
-                        checkout page — it never reaches this site. The plan activates as soon as the payment is confirmed.
+                        {selectedPlan.price} for 30 days. One-time payment, no auto-renewal, and a 14-day money-back
+                        guarantee — see the <Link href="/refund" className="underline underline-offset-2">refund policy</Link>. You
+                        enter your card on {cardProvider}&apos;s secure checkout, never on this site. The plan activates as soon as
+                        the payment is confirmed.
                       </p>
                       <button
                         type="button"
@@ -463,7 +548,7 @@ export default function PricingPage() {
                         disabled={checkoutLoading}
                         className="w-full rounded-[3px] bg-brand py-3 font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6] disabled:opacity-50"
                       >
-                        {checkoutLoading ? 'Redirecting to Stripe…' : `Pay ${selectedPlan.price} by card`}
+                        {checkoutLoading ? 'Opening checkout…' : `Pay ${selectedPlan.price} by card`}
                       </button>
                     </div>
                   )}

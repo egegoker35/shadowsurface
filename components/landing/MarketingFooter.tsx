@@ -43,6 +43,9 @@ export default function MarketingFooter() {
             <li><Link href="/security" className="text-muted transition-colors hover:text-heading">Security</Link></li>
             <li><Link href="/privacy" className="text-muted transition-colors hover:text-heading">Privacy</Link></li>
             <li><Link href="/terms" className="text-muted transition-colors hover:text-heading">Terms</Link></li>
+            {/* Required by the payment provider: a buyer has to be able to find the refund terms
+                before paying, not only after. */}
+            <li><Link href="/refund" className="text-muted transition-colors hover:text-heading">Refunds</Link></li>
           </ul>
         </div>
       </div>
