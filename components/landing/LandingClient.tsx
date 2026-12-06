@@ -268,16 +268,16 @@ export default function LandingPage() {
                 scanned, and how the paid product proves that before it scans anything. Saying it
                 only in the Terms leaves the page looking like a scanner anyone can point at any
                 host, which is both a real abuse risk and the first thing a payment provider asks
-                about. */}
-            <p id="scan-authorisation" className="mt-3 max-w-[500px] text-[12px] leading-relaxed text-subtle">
-              Scan a domain you own or are authorised to test. In the dashboard, ownership is proven
-              with a DNS TXT record before any scan runs — a domain that fails that check is never
-              scanned. Read-only observation only: no exploitation, no credential testing, no access
-              to anyone&apos;s data.
-            </p>
+                about.
 
-            <p className="mt-3 text-[12.5px] text-subtle">
-              Three scans per 30 minutes · no account · read-only probes
+                The scan limit used to sit in its own paragraph directly below this one. Two
+                stacked blocks of grey ran to eight lines on a 390px screen and pushed the
+                sign-up links toward the fold, so the limit now rides along in the same block. */}
+            <p id="scan-authorisation" className="mt-3 max-w-[500px] text-[12px] leading-relaxed text-subtle">
+              Scan a domain you own or are authorised to test. Ownership is proven with a DNS TXT
+              record before any scan runs — a domain that fails that check is never scanned. Read-only
+              observation only: no exploitation, no credential testing, no access to anyone&apos;s data.
+              Three scans per 30 minutes, no account needed.
             </p>
             {error && <p className="mt-3 text-[13px] text-danger">{error}</p>}
 
