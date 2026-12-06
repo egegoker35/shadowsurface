@@ -5,11 +5,15 @@ import Navbar from '@/components/Navbar';
 import { USDT_TRC20_ADDRESS, USDT_ADDRESS_FORMAT_OK } from '@/lib/usdtAddress';
 import MarketingFooter from '@/components/landing/MarketingFooter';
 
+// `unit` and `note` replace the old `/month` suffix. A paid plan here is one 30-day period charged
+// once, and the refund policy says so in as many words — a price label reading "/month" promises a
+// recurring subscription that does not exist, which is both a support ticket and a refund claim.
 const plans = [
   {
     name: 'Free',
     price: '$0',
-    period: '/month',
+    unit: '',
+    note: 'No card needed',
     planId: 'free',
     description: 'Explore before you commit.',
     features: [
@@ -28,7 +32,8 @@ const plans = [
   {
     name: 'Starter',
     price: '$99',
-    period: '/month',
+    unit: 'USD',
+    note: 'One-time · 30 days',
     planId: 'starter',
     description: 'For small teams getting started.',
     features: [
@@ -46,7 +51,8 @@ const plans = [
   {
     name: 'Professional',
     price: '$499',
-    period: '/month',
+    unit: 'USD',
+    note: 'One-time · 30 days',
     planId: 'professional',
     description: 'For security teams that need deeper intel.',
     features: [
@@ -65,7 +71,8 @@ const plans = [
   {
     name: 'Enterprise',
     price: '$1,999',
-    period: '/month',
+    unit: 'USD',
+    note: 'One-time · 30 days',
     planId: 'enterprise',
     description: 'For MSSPs and large orgs that need scale.',
     features: [
@@ -83,36 +90,48 @@ const plans = [
   },
 ];
 
-// One accent per tier. The bar, the plan name and the tick marks carry the hue; the body copy
-// stays neutral so the cards are still readable side by side.
-const PLAN_ACCENT: Record<string, { bar: string; name: string; check: string; card: string; cta: string }> = {
+// One accent, not four. The previous scheme gave each tier its own button colour — green, blue,
+// grey, amber — which reads as four competing primary actions. Amber was worse than busy: it is the
+// warning colour, so the most expensive plan looked like a caution. Here green belongs to the plan
+// being recommended, paid tiers are neutral outlines, and Free is deliberately the quietest so the
+// eye lands on the decision that matters.
+const PLAN_ACCENT: Record<
+  string,
+  { bar: string; name: string; check: string; card: string; cta: string; recommended: boolean }
+> = {
   free: {
-    bar: 'bg-brand/25',
-    name: 'text-heading/60',
-    check: 'text-subtle',
+    bar: 'bg-line',
+    name: 'text-subtle',
+    check: 'text-subtle/80',
     card: 'border-line hover:border-lineStrong',
-    cta: 'border border-lineStrong text-heading hover:border-lineStrong',
+    // Not muted. A free signup is the lowest-friction action on this page; a greyed button reads as
+    // "unavailable", which is the opposite of what it does.
+    cta: 'border border-lineStrong text-heading hover:border-brand/50 hover:text-brandLight',
+    recommended: false,
   },
   starter: {
-    bar: 'bg-info',
-    name: 'text-info',
-    check: 'text-info',
-    card: 'border-line hover:border-info/40',
-    cta: 'border border-info/40 bg-info/10 text-heading hover:bg-info/15',
+    bar: 'bg-lineStrong',
+    name: 'text-heading',
+    check: 'text-brandLight',
+    card: 'border-line hover:border-lineStrong',
+    cta: 'border border-lineStrong text-heading hover:border-brand/50 hover:text-brandLight',
+    recommended: false,
   },
   professional: {
     bar: 'bg-brand',
     name: 'text-brandLight',
     check: 'text-brandLight',
     card: 'border-brand/50 ring-1 ring-brand/15 hover:border-brand/70',
-    cta: 'bg-brand hover:bg-[#3EE0A6] text-[#04140C]',
+    cta: 'bg-brand text-[#04140C] hover:bg-[#3EE0A6]',
+    recommended: true,
   },
   enterprise: {
-    bar: 'bg-warn',
-    name: 'text-warn',
-    check: 'text-warn',
-    card: 'border-line hover:border-warn/40',
-    cta: 'bg-warn text-[#1A1206] hover:brightness-110',
+    bar: 'bg-lineStrong',
+    name: 'text-heading',
+    check: 'text-brandLight',
+    card: 'border-line hover:border-lineStrong',
+    cta: 'border border-lineStrong text-heading hover:border-brand/50 hover:text-brandLight',
+    recommended: false,
   },
 };
 
@@ -443,14 +462,36 @@ export default function PricingPage() {
               return (
               <div key={plan.name} className={`relative flex h-full flex-col overflow-hidden rounded-[3px] border bg-panel p-5 pt-6 text-left transition-colors ${acc.card}`}>
                 <span aria-hidden className={`absolute inset-x-0 top-0 h-[2px] ${acc.bar}`} />
-                <h3 className={`text-sm font-bold mb-1 uppercase tracking-wider ${acc.name}`}>{plan.name}</h3>
-                <div className="text-2xl font-bold mb-1">{plan.price}<span className="text-xs font-normal text-muted">{plan.period}</span></div>
-                <p className="text-muted text-xs mb-3 leading-relaxed">{plan.description}</p>
+                {acc.recommended && (
+                  <span className="absolute right-3 top-3 border border-brand/40 bg-brandSoft px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-brandLight">
+                    Recommended
+                  </span>
+                )}
+                <h3 className={`mb-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] ${acc.name}`}>
+                  {plan.name}
+                </h3>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-[2.1rem] font-semibold leading-none tracking-[-0.03em] text-heading">
+                    {plan.price}
+                  </span>
+                  {plan.unit && <span className="text-[11px] text-subtle">{plan.unit}</span>}
+                </div>
+                <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.12em] text-subtle">{plan.note}</p>
+                {/* Two lines of room even when the copy is shorter: otherwise the feature lists start at a
+                    different height in each card, and a row that does not line up across columns reads as
+                    sloppy on a page whose whole job is side-by-side comparison. */}
+                <p className="mb-4 mt-3 text-[12.5px] leading-relaxed text-muted sm:min-h-[41px]">
+                  {plan.description}
+                </p>
                 <ul className="space-y-1.5 text-xs text-body">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2"><Tick className={acc.check} /><span>{f}</span></li>
                   ))}
                 </ul>
+                {/* The spacer sits above the excluded list, not below it, so the excluded rows and the
+                    buttons share one baseline across the four cards. Anchoring them to the top instead
+                    leaves the dividers stepping down the row. */}
+                <div className="flex-1" />
                 {plan.unavailable.length > 0 && (
                   <ul className="mt-3 space-y-1 border-t border-line pt-3 text-xs text-subtle">
                     {plan.unavailable.map((f) => (
@@ -458,7 +499,6 @@ export default function PricingPage() {
                     ))}
                   </ul>
                 )}
-                <div className="flex-1" />
                 <div className="pt-4">
                   {plan.planId === 'free' ? (
                     <a href="/register" className={`block w-full rounded-[3px] py-2 text-center text-sm font-semibold transition-colors ${acc.cta}`}>Sign Up Free</a>
@@ -473,13 +513,23 @@ export default function PricingPage() {
             })}
           </div>
 
-          <div className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-2 text-subtle text-xs font-mono uppercase tracking-wider">
+          {/* States the one thing a "$499/month" label left ambiguous: what happens on day 31. */}
+          <p className="mx-auto mt-10 max-w-2xl text-[12.5px] leading-relaxed text-muted">
+            After the 30 days end, the account returns to the Free plan. Nothing renews automatically and no card is
+            stored. A first purchase can be refunded within 14 days — see the{' '}
+            <Link href="/refund" className="text-brandLight underline underline-offset-2">
+              refund policy
+            </Link>
+            .
+          </p>
+
+          <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-subtle text-xs font-mono uppercase tracking-wider">
             <span>
               Payment ·{' '}
               {cardReady && USDT_ADDRESS_FORMAT_OK
                 ? 'Card or USDT (TRC20)'
                 : cardReady
-                  ? 'Card (Stripe)'
+                  ? `Card (${cardProvider})`
                   : 'USDT (TRC20)'}
             </span>
             <span className="text-subtle">/</span>
@@ -510,20 +560,22 @@ export default function PricingPage() {
             {step === 'form' && (
               <>
                 <h2 className="mb-1 text-[1.6rem]  leading-tight tracking-[-0.01em]  font-semibold">{selectedPlan.name} plan</h2>
-                <p className="text-muted text-sm mb-6">{selectedPlan.price} / month</p>
-                {verifyError && <div className="text-danger bg-dangerSoft border border-danger/25 rounded-lg px-3 py-2 text-sm mb-3">{verifyError}</div>}
+                <p className="text-muted text-sm mb-6">
+                  {selectedPlan.price} · 30 days of access, charged once
+                </p>
+                {verifyError && <div className="text-danger bg-dangerSoft border border-danger/25 rounded-[3px] px-3 py-2 text-sm mb-3">{verifyError}</div>}
                 <form onSubmit={submitLead} className="space-y-4">
                   <div>
                     <label className="block text-sm text-muted mb-1">Full Name *</label>
-                    <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" placeholder="John Doe" />
+                    <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required className="w-full px-4 py-3 rounded-[3px] bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" placeholder="John Doe" />
                   </div>
                   <div>
                     <label className="block text-sm text-muted mb-1">Email *</label>
-                    <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" placeholder="john@company.com" />
+                    <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required className="w-full px-4 py-3 rounded-[3px] bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" placeholder="john@company.com" />
                   </div>
                   <div>
                     <label className="block text-sm text-muted mb-1">Company</label>
-                    <input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" placeholder="Acme Inc" />
+                    <input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className="w-full px-4 py-3 rounded-[3px] bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading" placeholder="Acme Inc" />
                   </div>
                   <button type="submit" disabled={formSubmitting} className="w-full rounded-[3px] bg-brand py-3 font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6] disabled:opacity-50">
                     {formSubmitting ? 'Processing...' : USDT_ADDRESS_FORMAT_OK || cardReady ? 'Continue to Payment' : 'Continue'}
@@ -543,12 +595,12 @@ export default function PricingPage() {
                 </div>
 
                 {verifyError && (
-                  <div className="mb-4 rounded-lg border border-danger/25 bg-dangerSoft px-3 py-2 text-sm text-danger">{verifyError}</div>
+                  <div className="mb-4 rounded-[3px] border border-danger/25 bg-dangerSoft px-3 py-2 text-sm text-danger">{verifyError}</div>
                 )}
 
                 <div className="space-y-4">
                   {cardReady && (
-                    <div className="bg-canvas border border-line rounded-xl p-4">
+                    <div className="bg-canvas border border-line rounded-[3px] p-4">
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold">Pay by card</span>
                         <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">{cardProvider}</span>
@@ -586,7 +638,7 @@ export default function PricingPage() {
                   )}
 
                   {USDT_ADDRESS_FORMAT_OK ? (
-                    <div className="bg-canvas border border-line rounded-xl p-4">
+                    <div className="bg-canvas border border-line rounded-[3px] p-4">
                       <div className="flex items-center gap-2 mb-3">
                         <span className="text-lg">₿</span>
                         <span className="font-semibold text-sm">USDT (TRC20)</span>
@@ -604,7 +656,7 @@ export default function PricingPage() {
                       </div>
                     </div>
                   ) : !cardReady ? (
-                    <div className="bg-warnSoft border border-warn/25 rounded-xl p-4">
+                    <div className="bg-warnSoft border border-warn/25 rounded-[3px] p-4">
                       <p className="text-warn text-sm">
                         Online checkout is paused while the payment wallet is being reconfigured. Email{' '}
                         <span className="font-bold">destek@shadowsurface.app</span> with the plan you want and your account will be activated manually.
@@ -613,7 +665,7 @@ export default function PricingPage() {
                   ) : null}
 
                   {USDT_ADDRESS_FORMAT_OK && (
-                    <div className="bg-brandSoft border border-brand/20 rounded-xl p-4">
+                    <div className="bg-brandSoft border border-brand/20 rounded-[3px] p-4">
                       <p className="text-brandLight text-sm text-center">
                         Enter the transaction hash on the next step to activate instantly. If it does not verify, email the hash to <span className="font-bold">destek@shadowsurface.app</span>.
                       </p>
@@ -633,7 +685,7 @@ export default function PricingPage() {
                 {!cardReady && !USDT_ADDRESS_FORMAT_OK && (
                   <a
                     href={`mailto:destek@shadowsurface.app?subject=${encodeURIComponent(
-                      `Plan activation: ${selectedPlan.name} (${selectedPlan.price}/month)`
+                      `Plan activation: ${selectedPlan.name} (${selectedPlan.price}, 30 days)`
                     )}&body=${encodeURIComponent(
                       `Name: ${form.name}\nCompany: ${form.company || '-'}\nEmail: ${form.email}\nPlan: ${selectedPlan.name}\n\nPlease activate this plan.`
                     )}`}
@@ -655,12 +707,12 @@ export default function PricingPage() {
                   <p className="text-muted text-sm">Enter your transaction hash (TxID) from TronScan</p>
                 </div>
                 <form onSubmit={verifyPayment} className="space-y-4">
-                  {verifyError && <div className="text-danger bg-dangerSoft border border-danger/25 rounded-lg px-3 py-2 text-sm">{verifyError}</div>}
+                  {verifyError && <div className="text-danger bg-dangerSoft border border-danger/25 rounded-[3px] px-3 py-2 text-sm">{verifyError}</div>}
                   <div>
                     <label className="block text-sm text-muted mb-1">Transaction Hash (TxID) *</label>
-                    <input value={txHash} onChange={(e) => setTxHash(e.target.value)} required placeholder="abcd1234..." className="w-full px-4 py-3 rounded-lg bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading font-mono text-sm" />
+                    <input value={txHash} onChange={(e) => setTxHash(e.target.value)} required placeholder="abcd1234..." className="w-full px-4 py-3 rounded-[3px] bg-canvas border border-lineStrong focus:outline-none focus:ring-2 focus:ring-brand/25 text-heading font-mono text-sm" />
                   </div>
-                  <button type="submit" disabled={verifyLoading} className="w-full py-3 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold disabled:opacity-50 transition-colors">
+                  <button type="submit" disabled={verifyLoading} className="w-full py-3 rounded-[3px] bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold disabled:opacity-50 transition-colors">
                     {verifyLoading ? 'Verifying...' : 'Verify & Activate'}
                   </button>
                   <button type="button" onClick={() => setStep('payment')} className="w-full py-2 text-muted text-sm hover:text-heading transition-colors">
@@ -678,7 +730,7 @@ export default function PricingPage() {
                 <h2 className="text-[1.8rem] font-normal tracking-[-0.01em] text-brandLight">Payment verified</h2>
                 <p className="text-muted text-sm mt-2">Your {selectedPlan?.name} plan is now active.</p>
                 {tempPassword && (
-                  <div className="mt-4 text-left bg-canvas border border-line rounded-xl p-4">
+                  <div className="mt-4 text-left bg-canvas border border-line rounded-[3px] p-4">
                     <p className="text-xs text-muted mb-1">One-time password for {form.email}</p>
                     <div className="flex items-center justify-between gap-3">
                       <code className="font-mono text-brandLight text-sm break-all">{tempPassword}</code>
@@ -687,7 +739,7 @@ export default function PricingPage() {
                     <p className="text-[11px] text-subtle mt-2">Sign in with this password and change it in Settings. It is shown only once.</p>
                   </div>
                 )}
-                <a href="/login" className="mt-6 inline-block px-6 py-2.5 rounded-lg bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold">Go to Dashboard</a>
+                <a href="/login" className="mt-6 inline-block px-6 py-2.5 rounded-[3px] bg-brand hover:bg-[#3EE0A6] text-[#04140C] font-semibold">Go to Dashboard</a>
               </div>
             )}
           </div>
