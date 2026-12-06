@@ -398,11 +398,13 @@ export default function PricingPage() {
 
           {cardReady || USDT_ADDRESS_FORMAT_OK ? (
             <p className="mx-auto mb-12 max-w-2xl text-lg text-muted">
+              {/* A plan is one 30-day period, charged once — there is nothing to cancel, and
+                  saying otherwise invites a support request and a refund claim. */}
               {cardReady && USDT_ADDRESS_FORMAT_OK
-                ? 'Pay by card or crypto. No hidden fees. Cancel anytime.'
+                ? 'Pay by card or crypto. No hidden fees, no auto-renewal.'
                 : cardReady
-                  ? 'Pay securely by card. No hidden fees. Cancel anytime.'
-                  : 'Pay with crypto. No hidden fees. Cancel anytime.'}
+                  ? 'Pay securely by card. No hidden fees, no auto-renewal.'
+                  : 'Pay with crypto. No hidden fees, no auto-renewal.'}
             </p>
           ) : checkoutClosed ? (
             <div className="mx-auto mb-10 flex max-w-xl items-start gap-2.5 border border-warn/25 bg-warnSoft px-4 py-3 text-left">

@@ -20,8 +20,24 @@ function harden(response: NextResponse): NextResponse {
   response.headers.set('X-Permitted-Cross-Domain-Policies', 'none');
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
 
-  // Tightened CSP — removed unsafe-eval, kept unsafe-inline for Next.js client hydration
-  response.headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://apilist.tronscanapi.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';");
+  // Tightened CSP — no unsafe-eval, unsafe-inline kept for Next.js client hydration.
+  //
+  // Paddle's checkout is a script from cdn.paddle.com that mounts its payment form in an iframe on
+  // its own origin, and it talks to its API from the browser. Without these three entries the
+  // page loads, the button is clickable, and nothing happens: the script is silently blocked and
+  // no error reaches the user. Prices and card entry stay inside Paddle's frame, so this grants no
+  // more than the checkout itself needs.
+  response.headers.set(
+    'Content-Security-Policy',
+    "default-src 'self'; " +
+      "script-src 'self' 'unsafe-inline' https://cdn.paddle.com; " +
+      "style-src 'self' 'unsafe-inline'; " +
+      "img-src 'self' data: https:; " +
+      "font-src 'self' data: https://paddle.com https://*.paddle.com; " +
+      "connect-src 'self' https://apilist.tronscanapi.com https://paddle.com https://*.paddle.com; " +
+      "frame-src https://paddle.com https://*.paddle.com; " +
+      "frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+  );
 
   // Strip infrastructure-identifying headers added by hosting provider
   response.headers.delete('x-do-app-origin');
