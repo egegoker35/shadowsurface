@@ -122,7 +122,9 @@ const PLAN_ACCENT: Record<
     name: 'text-brandLight',
     check: 'text-brandLight',
     card: 'border-brand/50 ring-1 ring-brand/15 hover:border-brand/70',
-    cta: 'bg-brand text-[#04140C] hover:bg-[#3EE0A6]',
+    // The transparent border is not decoration: every other CTA carries a 1px border, and without
+    // one this button renders 2px shorter, so the row of buttons no longer shares a baseline.
+    cta: 'border border-transparent bg-brand text-[#04140C] hover:bg-[#3EE0A6]',
     recommended: true,
   },
   enterprise: {
@@ -444,7 +446,7 @@ export default function PricingPage() {
             <div className="mx-auto mb-10 flex max-w-xl items-start gap-2.5 border border-warn/25 bg-warnSoft px-4 py-3 text-left">
               <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-warn" />
               <p className="text-[12.5px] leading-relaxed text-warn">
-                Online checkout is paused while the payment wallet is updated. Email{' '}
+                Online checkout is temporarily unavailable. Email{' '}
                 <a href="mailto:destek@shadowsurface.app" className="underline underline-offset-2">
                   destek@shadowsurface.app
                 </a>{' '}
@@ -530,12 +532,22 @@ export default function PricingPage() {
                 ? 'Card or USDT (TRC20)'
                 : cardReady
                   ? `Card (${cardProvider})`
-                  : 'USDT (TRC20)'}
+                  : USDT_ADDRESS_FORMAT_OK
+                    ? 'USDT (TRC20)'
+                    : /* Nothing works: the strip used to fall through to "USDT (TRC20)" here, advertising
+                         a method the checkout above has just refused to offer. */
+                      'Invoice by email'}
             </span>
             <span className="text-subtle">/</span>
-            <span>{cardReady ? 'Activation · automatic' : 'Activation · verified on-chain'}</span>
+            <span>
+              {cardReady
+                ? 'Activation · automatic'
+                : USDT_ADDRESS_FORMAT_OK
+                  ? 'Activation · verified on-chain'
+                  : 'Activation · manual review'}
+            </span>
             <span className="text-subtle">/</span>
-            <span>Scope · external surface only</span>
+            <span>Scope · external exposure only</span>
           </div>
           <p className="mt-4 text-center text-[10px] text-subtle">Every finding is reported with the request and response that produced it.</p>
         </div>
@@ -658,7 +670,7 @@ export default function PricingPage() {
                   ) : !cardReady ? (
                     <div className="bg-warnSoft border border-warn/25 rounded-[3px] p-4">
                       <p className="text-warn text-sm">
-                        Online checkout is paused while the payment wallet is being reconfigured. Email{' '}
+                        Online checkout is temporarily unavailable. Email{' '}
                         <span className="font-bold">destek@shadowsurface.app</span> with the plan you want and your account will be activated manually.
                       </p>
                     </div>
