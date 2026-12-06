@@ -30,13 +30,15 @@ function harden(response: NextResponse): NextResponse {
   response.headers.set(
     'Content-Security-Policy',
     "default-src 'self'; " +
-      "script-src 'self' 'unsafe-inline' https://cdn.paddle.com; " +
-      // The SDK pulls its own stylesheet from the same CDN. Without style-src the script loads and
-      // the checkout opens with no styling at all — readable in a screenshot, unusable in a
-      // browser, and the card fields end up invisible against the page.
-      "style-src 'self' 'unsafe-inline' https://cdn.paddle.com; " +
+      // A wildcard rather than cdn.paddle.com: sandbox traffic loads the same assets from
+      // sandbox-cdn.paddle.com, and a policy that names only the live host works in production and
+      // fails in sandbox — the worst possible split.
+      "script-src 'self' 'unsafe-inline' https://*.paddle.com; " +
+      // The SDK pulls its own stylesheet from that CDN. Without style-src the script loads and the
+      // checkout opens with no styling at all — readable in a screenshot, unusable in a browser.
+      "style-src 'self' 'unsafe-inline' https://*.paddle.com; " +
       "img-src 'self' data: https:; " +
-      "font-src 'self' data: https://cdn.paddle.com https://paddle.com https://*.paddle.com; " +
+      "font-src 'self' data: https://*.paddle.com; " +
       "connect-src 'self' https://apilist.tronscanapi.com https://paddle.com https://*.paddle.com; " +
       "frame-src https://paddle.com https://*.paddle.com; " +
       "frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
