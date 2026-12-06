@@ -26,9 +26,9 @@ export default function BlogPost() {
             control, and somebody else claims that service. The domain is yours. The content is not.
           </p>
           <p className="text-body leading-relaxed mb-4">
-            It is one of the few vulnerability classes where the attacker needs no exploit at all. There is
-            no payload, no memory corruption, no injection. The misconfiguration <em>is</em> the
-            vulnerability, and the exploitation is registering an account.
+            It is one of the few vulnerability classes where nothing has to be broken into. There is no
+            payload, no memory corruption, no injection. The misconfiguration <em>is</em> the weakness, and
+            the whole attack consists of registering an account.
           </p>
 
           <h2 className="text-xl font-bold mt-8 mb-3">The mechanic, step by step</h2>
@@ -46,12 +46,12 @@ export default function BlogPost() {
               <code> status.example.com</code> return the provider&rsquo;s &ldquo;no such app&rdquo; page.
             </li>
             <li>
-              An attacker creates a new app with that exact name — providers allocate names first-come,
+              Somebody else creates a new app with that exact name — providers allocate names first-come,
               first-served — and the record now resolves to infrastructure they control.
             </li>
           </ol>
           <p className="text-body leading-relaxed mb-4">
-            From that point, <code>status.example.com</code> serves attacker content from a domain your
+            From that point, <code>status.example.com</code> serves third-party content from a domain your
             customers trust and your certificate covers.
           </p>
 
@@ -115,7 +115,7 @@ export default function BlogPost() {
             </li>
             <li>
               <strong>Dangling NS delegation</strong> — the worst variant. If a subdomain is delegated to
-              nameservers you no longer control, the attacker controls the entire subtree, not one name.
+              nameservers you no longer control, a third party controls the entire subtree, not one name.
             </li>
             <li>
               <strong>A records to released IPs</strong> — less common, but a released elastic IP can be

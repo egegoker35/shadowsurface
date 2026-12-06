@@ -161,8 +161,8 @@ export default function BlogPost() {
           <p className="text-body leading-relaxed mb-4">
             That split is why external exposure review and cloud posture management are complements rather
             than substitutes. The
-            external view tells you what is reachable today; the internal view tells you what an attacker
-            would reach after one stolen credential.
+            external view tells you what is reachable today; the internal view tells you what an outside
+            party would reach after one stolen credential.
           </p>
           <p className="text-body leading-relaxed mb-4">
             Run the outside half first. It is cheaper, it needs no agent or role, and it finds the things
