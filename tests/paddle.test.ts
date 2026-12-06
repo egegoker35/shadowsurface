@@ -11,6 +11,7 @@ import {
   PADDLE_SIGNATURE_TOLERANCE_SECONDS,
 } from '../lib/payments/paddle';
 import { PLAN_PRICES, amountCents, isPaidPlan } from '../lib/payments/catalog';
+import { paddleSourceVerdict } from '../lib/payments/paddleIps';
 
 const SECRET = 'pdl_ntfset_test_secret_value';
 
@@ -181,5 +182,55 @@ test('a placeholder in the environment is not treated as a price', () => {
     assert.equal(planForPriceIds(['pri_paste_your_price_here']), null);
   } finally {
     delete process.env.PADDLE_PRICE_STARTER;
+  }
+});
+
+// The address gate is a filter, not an authentication mechanism: it exists to drop traffic that
+// obviously is not Paddle before the HMAC runs. Its most important property is the direction of
+// its failure. Rejecting a real notification costs a customer their plan; accepting a forged one
+// costs nothing, because the signature check still has to pass.
+const PADDLE_RANGES = ['34.237.20.0/24', '52.0.0.0/8', '2600:1f18::/32'];
+
+test('an address inside a published range is allowed', () => {
+  assert.equal(paddleSourceVerdict('34.237.20.7', PADDLE_RANGES), 'allowed');
+  assert.equal(paddleSourceVerdict('52.10.20.30', PADDLE_RANGES), 'allowed');
+});
+
+test('an address outside every published range is denied', () => {
+  assert.equal(paddleSourceVerdict('203.0.113.9', PADDLE_RANGES), 'denied');
+  assert.equal(paddleSourceVerdict('34.237.21.7', PADDLE_RANGES), 'denied');
+});
+
+test('an IPv4-mapped address is matched as IPv4', () => {
+  // Node reports a proxied connection as ::ffff:a.b.c.d; treating that as IPv6 would skip the
+  // check entirely and turn the gate into a no-op behind a proxy.
+  assert.equal(paddleSourceVerdict('::ffff:34.237.20.7', PADDLE_RANGES), 'allowed');
+  assert.equal(paddleSourceVerdict('::ffff:203.0.113.9', PADDLE_RANGES), 'denied');
+});
+
+test('an empty or unavailable range list never denies', () => {
+  // This is the outage case: Paddle's IP endpoint is unreachable. Letting the request continue to
+  // the signature check is correct; rejecting it would drop a paying customer's activation.
+  assert.equal(paddleSourceVerdict('203.0.113.9', []), 'unknown');
+  assert.equal(paddleSourceVerdict('203.0.113.9', null as any), 'unknown');
+  assert.equal(paddleSourceVerdict(null, PADDLE_RANGES), 'unknown');
+  assert.equal(paddleSourceVerdict('', PADDLE_RANGES), 'unknown');
+});
+
+test('an unparsed IPv6 address is left to the signature check', () => {
+  assert.equal(paddleSourceVerdict('2001:db8::1', PADDLE_RANGES), 'unknown');
+  assert.equal(paddleSourceVerdict('2600:1f18::', PADDLE_RANGES), 'allowed');
+});
+
+test('a /0 range matches everything and a /32 matches exactly one address', () => {
+  assert.equal(paddleSourceVerdict('8.8.8.8', ['0.0.0.0/0']), 'allowed');
+  assert.equal(paddleSourceVerdict('34.237.20.7', ['34.237.20.7/32']), 'allowed');
+  assert.equal(paddleSourceVerdict('34.237.20.8', ['34.237.20.7/32']), 'denied');
+});
+
+test('malformed input is not treated as a mismatch', () => {
+  for (const ip of ['not-an-ip', '999.1.1.1', '1.2.3']) {
+    const verdict = paddleSourceVerdict(ip, PADDLE_RANGES);
+    assert.equal(verdict, 'unknown', ip);
   }
 });

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { LogoLockup } from '@/components/Logo';
+import { LEGAL_ENTITY, legalEntityConfigured } from '@/lib/legal';
 
 /**
  * Shared footer for every public page, so the blog, pricing and legal pages cannot drift away
@@ -49,9 +50,24 @@ export default function MarketingFooter() {
           </ul>
         </div>
       </div>
-      <div className="mx-auto mt-10 flex max-w-[1140px] flex-col gap-2 border-t border-line pt-5 text-[12.5px] text-subtle sm:flex-row sm:items-center sm:justify-between">
-        <span>© {new Date().getFullYear()} ShadowSurface</span>
-        <span>Only domains you can verify are scanned.</span>
+      <div className="mx-auto mt-10 max-w-[1140px] border-t border-line pt-5 text-[12.5px] text-subtle">
+        {/* A paid product sold into the EU has to name the business behind it, with an address
+            someone could actually write to. Rendered only once the details exist: an empty label
+            reads worse than no label, and "add later" labels do get left in production. */}
+        {legalEntityConfigured && (
+          <p className="mb-2 leading-relaxed">
+            {LEGAL_ENTITY.name}
+            {' · '}
+            {LEGAL_ENTITY.address}
+            {LEGAL_ENTITY.taxId ? ` · Tax no. ${LEGAL_ENTITY.taxId}` : ''}
+            {' · '}
+            {LEGAL_ENTITY.country}
+          </p>
+        )}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} ShadowSurface</span>
+          <span>Only domains you can verify are scanned.</span>
+        </div>
       </div>
     </footer>
   );

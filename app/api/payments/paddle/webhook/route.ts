@@ -11,6 +11,8 @@ import {
   planForPriceIds,
   verifyPaddleSignature,
 } from '@/lib/payments/paddle';
+import { paddleIpRanges, paddleSourceVerdict } from '@/lib/payments/paddleIps';
+import { clientIp } from '@/lib/middleware/ip';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,6 +38,15 @@ export async function POST(req: NextRequest) {
     console.error('[Paddle] webhook received while billing is not configured');
     // 503 keeps Paddle retrying once the secret is added, instead of dropping real payments.
     return NextResponse.json({ error: 'Paddle webhook is not configured' }, { status: 503 });
+  }
+
+  // Cheap gate first: a request from an address Paddle does not use costs one comparison instead
+  // of an HMAC over the body and a lookup against the payment API. Only a positive mismatch is
+  // rejected here; when the published list cannot be read, the signature below still decides.
+  const verdict = paddleSourceVerdict(clientIp(req.headers), await paddleIpRanges());
+  if (verdict === 'denied') {
+    console.error('[Paddle] notification rejected: source address is not in Paddle\'s published ranges');
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   // Raw body, not parsed JSON: the signature covers the exact bytes Paddle sent.
