@@ -12,7 +12,7 @@ import {
   verifyPaddleSignature,
 } from '@/lib/payments/paddle';
 import { paddleIpRanges, paddleSourceVerdict } from '@/lib/payments/paddleIps';
-import { clientIp } from '@/lib/middleware/ip';
+import { clientIp, isCloudflareIp } from '@/lib/middleware/ip';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -43,10 +43,21 @@ export async function POST(req: NextRequest) {
   // Cheap gate first: a request from an address Paddle does not use costs one comparison instead
   // of an HMAC over the body and a lookup against the payment API. Only a positive mismatch is
   // rejected here; when the published list cannot be read, the signature below still decides.
-  const verdict = paddleSourceVerdict(clientIp(req.headers), await paddleIpRanges());
+  const sourceIp = clientIp(req.headers);
+  const verdict = paddleSourceVerdict(sourceIp, await paddleIpRanges());
   if (verdict === 'denied') {
-    console.error('[Paddle] notification rejected: source address is not in Paddle\'s published ranges');
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    // A proxy edge in the deny path means the real client address could not be recovered, so the
+    // mismatch says nothing about Paddle. Denying here would reject every genuine notification —
+    // a silent stop on all card payments — so the gate steps aside and the signature decides.
+    if (isCloudflareIp(sourceIp)) {
+      console.warn('[Paddle] source address resolved to a proxy edge; skipping the address gate');
+    } else {
+      console.error(
+        '[Paddle] notification rejected: source address is not in Paddle\'s published ranges',
+        sourceIp.replace(/\d+$/, 'x')
+      );
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
   }
 
   // Raw body, not parsed JSON: the signature covers the exact bytes Paddle sent.
