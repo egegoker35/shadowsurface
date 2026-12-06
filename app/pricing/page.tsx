@@ -295,10 +295,25 @@ export default function PricingPage() {
     }
 
     const Paddle = (window as any).Paddle;
-    Paddle.Initialize({
-      token: paddle.clientToken,
-      ...(paddle.sandbox ? { environment: 'sandbox' } : {}),
-    });
+
+    // Sandbox is selected with Environment.set(), NOT with an option on Initialize — passing
+    // `environment` there throws "Unknown option parameter 'environment'". The throw matters more
+    // than it looks: Initialize never runs, the SDK keeps its production default, and the checkout
+    // then calls the live API with a test token and is rejected with a 403.
+    //
+    // The order is fixed: Environment.set() first, Initialize() second.
+    if (paddle.sandbox) {
+      Paddle.Environment?.set?.('sandbox');
+    }
+
+    // Initialize installs global handlers; calling it once per click stacks them up. A module-level
+    // flag keeps it to one call per page load without needing state that survives navigation.
+    const w = window as any;
+    if (!w.__paddleReady) {
+      Paddle.Initialize({ token: paddle.clientToken });
+      w.__paddleReady = true;
+    }
+
     Paddle.Checkout.open({
       items: [{ priceId: price.priceId, quantity: 1 }],
       ...(form.email ? { customer: { email: form.email } } : {}),
