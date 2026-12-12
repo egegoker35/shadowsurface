@@ -115,11 +115,21 @@ export async function POST(req: NextRequest) {
 
   const expectedCents = amountCents(plan);
   const chargedCents = Math.round(parsed.amount * 100);
-  if (expectedCents === null || chargedCents + 1 < expectedCents) {
+  if (expectedCents === null || (chargedCents > 0 && chargedCents + 1 < expectedCents)) {
     console.error(
       `[Creem] amount mismatch on ${parsed.checkoutId}: charged ${chargedCents}, expected ${expectedCents}`
     );
     return NextResponse.json({ received: true, ignored: 'amount mismatch' });
+  }
+  if (chargedCents === 0) {
+    // The product id is chosen in the dashboard and cannot be influenced by the buyer, so it is
+    // still an authoritative statement of what was bought; refusing here would take the money and
+    // grant nothing. Logged so a payload shape change is visible instead of silent.
+    console.warn(
+      '[Creem] event',
+      parsed.checkoutId,
+      'carried no amount — activating on the product id alone'
+    );
   }
 
   if (!parsed.email.includes('@')) {

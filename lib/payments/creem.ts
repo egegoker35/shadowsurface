@@ -95,8 +95,10 @@ export function creemSellablePlans(): Array<{
 export const creemCheckoutReady = creemConfigured && creemSellablePlans().length > 0;
 
 function creemApiBase(): string {
-  // Test keys talk to the same host; Creem separates test from live by the key, not the URL.
-  return 'https://api.creem.io';
+  // Creem runs two separate APIs: a key issued in test mode is only valid against test-api, and a
+  // live key only against api. The prefix is the only signal available here, and calling the wrong
+  // host fails the request outright rather than silently charging in the wrong mode.
+  return apiKey.startsWith('creem_test_') ? 'https://test-api.creem.io' : 'https://api.creem.io';
 }
 
 /**
