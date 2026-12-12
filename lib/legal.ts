@@ -8,10 +8,11 @@
  * Turkish distance-selling rules.
  *
  * They live here rather than inline in the pages because they appear in three places — the privacy
- * policy's controller section, the footer, and the contact page — and a half-updated copy of a tax
+ * policy's controller section, the about page, and the footer — and a half-updated copy of a tax
  * number is worse than none. The values come from the environment so the site can ship before the
  * registration details are finalised, and so a change does not require a code edit.
  */
+import { FOUNDER } from './founder';
 export const LEGAL_ENTITY = {
   /** Registered trade name, exactly as it appears on the tax certificate. */
   name: (process.env.LEGAL_ENTITY_NAME || '').trim(),
@@ -32,4 +33,22 @@ export const legalEntityConfigured = !!(LEGAL_ENTITY.name && LEGAL_ENTITY.addres
 /** The entity name, or the product name when the registration details are not configured yet. */
 export function operatorName(): string {
   return LEGAL_ENTITY.name || 'ShadowSurface';
+}
+
+/**
+ * One sentence answering "who am I paying?", for the page that asks for money.
+ *
+ * There are two states and the unconfigured one must not borrow the authority of the configured
+ * one. Before a tax registration exists the site may say who runs the service and where they are —
+ * both true — but it may not describe a legal form the business does not yet have. The previous
+ * fallback read "a sole proprietorship registered in Türkiye", and it rendered on every deployment
+ * so far because LEGAL_ENTITY_* has never been set: the site was asserting a registration that had
+ * not happened. A payment provider reads exactly this sentence, and so does a customer deciding
+ * whether to trust a stranger with a card.
+ */
+export function operatorDisclosure(): string {
+  if (legalEntityConfigured) {
+    return `ShadowSurface is operated by ${LEGAL_ENTITY.name}, ${LEGAL_ENTITY.address}. Every invoice is issued under that name and tax number.`;
+  }
+  return `ShadowSurface is run by ${FOUNDER.name}, an individual based in ${FOUNDER.location}. Every invoice carries the seller's full legal name and tax number, so the entity you paid is always on paper — if you need those details before you pay, ask billing@shadowsurface.app.`;
 }

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import MarketingFooter from '@/components/landing/MarketingFooter';
 import { LEGAL_ENTITY, legalEntityConfigured } from '@/lib/legal';
+import { FOUNDER } from '@/lib/founder';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | ShadowSurface',
@@ -44,14 +45,23 @@ export default function PrivacyPage() {
           <section>
             <h2 className="mb-3 text-xl font-semibold text-heading">1. Who is responsible</h2>
             <p>
-              The data controller is the operator of this service
+              The data controller is{' '}
+              {/* A privacy policy that names no controller is not a privacy policy: the whole point
+                  of the section is that a person can be identified and written to. When the trade
+                  registration is not configured yet, name the individual rather than saying
+                  "the operator of this service", which identifies nobody. */}
               {legalEntityConfigured ? (
                 <>
-                  : <strong className="text-heading">{LEGAL_ENTITY.name}</strong>, a business
-                  registered in {LEGAL_ENTITY.country}, at {LEGAL_ENTITY.address}
+                  <strong className="text-heading">{LEGAL_ENTITY.name}</strong>, a business registered
+                  in {LEGAL_ENTITY.country}, at {LEGAL_ENTITY.address}
                   {LEGAL_ENTITY.taxId ? <>, tax number {LEGAL_ENTITY.taxId}</> : null}
                 </>
-              ) : null}
+              ) : (
+                <>
+                  <strong className="text-heading">{FOUNDER.name}</strong>, an individual operating
+                  from {FOUNDER.location}
+                </>
+              )}
               . For anything on this page, or to exercise a right described in section 8, write to{' '}
               <span className="text-brandLight">privacy@shadowsurface.app</span>. We answer within 30
               days.

@@ -7,7 +7,7 @@ import Navbar from '@/components/Navbar';
 import MarketingFooter from '@/components/landing/MarketingFooter';
 import { FOUNDER, founderInitials } from '@/lib/founder';
 import { BOOKING_HREF, BOOKING_IS_EXTERNAL, BOOKING_LABEL } from '@/lib/booking';
-import { LEGAL_ENTITY, legalEntityConfigured } from '@/lib/legal';
+import { operatorDisclosure } from '@/lib/legal';
 
 // Per-request render so BOOKING_URL comes from the environment at runtime rather than being
 // inlined at build time. See lib/booking.ts for why this is not a NEXT_PUBLIC_ variable.
@@ -144,14 +144,11 @@ export default function AboutPage() {
           <h2 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-heading">
             Who you are paying
           </h2>
-          <p className="mt-3 text-[13px] leading-relaxed text-muted">
-            {legalEntityConfigured && LEGAL_ENTITY
-              ? `ShadowSurface is operated by ${LEGAL_ENTITY.name}. Invoices, the refund policy and the privacy policy all name the same entity.`
-              : 'ShadowSurface is operated as a sole proprietorship registered in Türkiye. Invoices come from the same entity named in the terms and privacy policy.'}
-          </p>
+          <p className="mt-3 text-[13px] leading-relaxed text-muted">{operatorDisclosure()}</p>
           <p className="mt-2 text-[13px] leading-relaxed text-muted">
             A card payment is processed by the payment provider, never by this site. Nothing about a
-            scan requires a card on file: a paid period is one charge, and the refund window is 14 days.
+            scan requires a card on file: a self-serve period is one charge, the managed retainer is
+            invoiced monthly, and the refund window is 14 days.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
