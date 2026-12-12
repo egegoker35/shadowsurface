@@ -12,6 +12,16 @@ export const metadata: Metadata = {
 
 const posts = [
   {
+    slug: 'forgotten-subdomains-agency-risk',
+    title: 'Forgotten Subdomains: How Agencies Inherit Risk',
+    date: '2026-12-12',
+    excerpt:
+      'When you take over a client site you also take over every DNS record in that zone — including the ones left behind by the previous developer.',
+    tag: 'Agencies',
+    dot: 'bg-brand',
+    label: 'text-brandLight',
+  },
+  {
     slug: 'what-is-attack-surface-management',
     title: 'What Is External Exposure Management?',
     date: '2025-04-28',

@@ -235,6 +235,12 @@ export default function LandingPage() {
               request and response that produced it, so nothing has to be taken on trust.
             </p>
 
+            {/* The line a buyer repeats to somebody else. It sits directly under the technical
+                paragraph because that is the point where a non-engineer stops reading. */}
+            <p className="mt-3 max-w-[520px] border-l-2 border-brand/50 pl-3 text-[14px] leading-[1.6] text-heading">
+              A report you can forward to your client, with the evidence behind every finding.
+            </p>
+
             <form
               className="mt-8 flex max-w-[500px] flex-col gap-2 sm:flex-row"
               onSubmit={(e) => {

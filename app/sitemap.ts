@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/about`, lastModified: new Date('2026-12-12'), changeFrequency: 'yearly', priority: 0.5 },
     { url: `${base}/security`, lastModified: new Date(CHANGED.security), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/blog`, lastModified: new Date(CHANGED.marketing), changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${base}/blog/forgotten-subdomains-agency-risk`, lastModified: new Date('2026-12-12'), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/blog/what-is-attack-surface-management`, lastModified: new Date('2026-11-29'), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/blog/top-cloud-misconfigurations-2025`, lastModified: new Date('2026-11-29'), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/blog/subdomain-takeover-guide`, lastModified: new Date('2026-11-29'), changeFrequency: 'monthly', priority: 0.7 },

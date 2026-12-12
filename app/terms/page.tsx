@@ -2,6 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import MarketingFooter from '@/components/landing/MarketingFooter';
+import { operatorDisclosure } from '@/lib/legal';
+
+// The operator line is read from the environment per request, so filling in the trade registration
+// changes the Terms on the next request instead of on the next deploy.
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Terms of Service | ShadowSurface',
@@ -56,7 +61,15 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-heading mb-2">7. Contact</h2>
+            <h2 className="text-xl font-semibold text-heading mb-2">7. Who you are contracting with</h2>
+            {/* Terms of Service that never name the counterparty are not enforceable in any useful
+                sense: the reader has no way to know who they agreed with. The sentence comes from the
+                same function the about page uses, so the two pages cannot drift apart. */}
+            <p>{operatorDisclosure()}</p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-heading mb-2">8. Contact</h2>
             <p>For legal inquiries, contact <span className="text-brand">legal@shadowsurface.app</span>. For billing, <span className="text-brand">billing@shadowsurface.app</span>.</p>
           </section>
         </div>
