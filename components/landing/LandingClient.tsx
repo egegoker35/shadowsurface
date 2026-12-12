@@ -317,7 +317,7 @@ export default function LandingPage() {
           {[
             'Protects customer data by showing what is reachable before someone else finds it',
             'Takes the quarterly “are we exposed?” scramble off your team',
-            'One known cost per period — no auto-renewal, no card stored',
+            'One known cost per period — no card stored, nothing charged without a new invoice',
           ].map((t) => (
             <li key={t} className="flex items-start gap-2">
               <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-brand" />
