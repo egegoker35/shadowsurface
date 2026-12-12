@@ -6,8 +6,12 @@ import path from 'node:path';
 import Navbar from '@/components/Navbar';
 import MarketingFooter from '@/components/landing/MarketingFooter';
 import { FOUNDER, founderInitials } from '@/lib/founder';
-import { BOOKING_HREF, BOOKING_IS_EXTERNAL } from '@/lib/booking';
+import { BOOKING_HREF, BOOKING_IS_EXTERNAL, BOOKING_LABEL } from '@/lib/booking';
 import { LEGAL_ENTITY, legalEntityConfigured } from '@/lib/legal';
+
+// Per-request render so BOOKING_URL comes from the environment at runtime rather than being
+// inlined at build time. See lib/booking.ts for why this is not a NEXT_PUBLIC_ variable.
+export const dynamic = 'force-dynamic';
 
 /**
  * The about page exists because a stranger is being asked to hand over a domain name. The most
@@ -182,7 +186,7 @@ export default function AboutPage() {
               {...(BOOKING_IS_EXTERNAL ? { target: '_blank', rel: 'noreferrer' } : {})}
               className="inline-flex h-10 items-center rounded-md bg-brand px-4 text-[13px] font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
             >
-              Book a call
+              {BOOKING_LABEL}
             </a>
             <Link
               href="/agencies"

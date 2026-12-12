@@ -107,6 +107,45 @@ const MANAGED_MAILTO = `mailto:destek@shadowsurface.app?subject=${encodeURICompo
   'Managed plan enquiry (30 days)'
 )}&body=${encodeURIComponent('Domains in scope:\n\nWhat we need to prove:\n\nWho reads the report:\n')}`;
 
+/**
+ * The retainer is the only recurring line on the site, and it exists because the managed work is
+ * naturally periodic: the reasons to scan again do not stop after thirty days. It is invoiced
+ * monthly rather than charged to a stored card, which keeps it out of the subscription machinery
+ * entirely — no processor renewal, no dunning, no card on file.
+ *
+ * Priced below the one-month price on purpose: a customer who commits to every month should pay
+ * less per month than one who buys thirty days at a time.
+ */
+const retainerPlan = {
+  name: 'Managed retainer',
+  price: '$1,499',
+  unit: 'USD / month',
+  note: 'Invoiced monthly · rolling',
+  description:
+    'The managed engagement above, repeated every month: re-scan, re-triage, and a written note on what changed since the last one.',
+  features: [
+    'Everything in the one-month engagement, every month',
+    'Automated re-scan on a schedule you choose, weekly by default',
+    'Change tracking between runs: new hosts, new open ports, changed versions',
+    'A confirmed critical finding is raised with you the same day, not at month end',
+    'One written update a month: what changed, what closed, what is still open',
+    'Unlimited re-scans after your fixes — verification is part of the retainer',
+    'Direct email line to the person who ran the scan',
+  ],
+  unavailable: [
+    'Exploitation or penetration testing',
+    'Fixes performed by us',
+    '24/7 monitoring or on-call',
+    'Internal networks and authenticated application logic',
+  ],
+};
+
+const RETAINER_MAILTO = `mailto:destek@shadowsurface.app?subject=${encodeURIComponent(
+  'Managed retainer enquiry (monthly)'
+)}&body=${encodeURIComponent(
+  'Domains in scope:\n\nHow often should we re-scan:\n\nWho reads the report:\n\nInvoicing details (company, tax number, address):\n'
+)}`;
+
 // One accent, not four. The previous scheme gave each tier its own button colour — green, blue,
 // grey, amber — which reads as four competing primary actions. Amber was worse than busy: it is the
 // warning colour, so the most expensive plan looked like a caution. Here green belongs to the plan
@@ -565,7 +604,7 @@ export default function PricingPage() {
               </p>
             </div>
 
-            <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+            <div className="mt-6 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
               <div className="relative flex flex-col overflow-hidden rounded-[3px] border border-lineStrong bg-panel p-6">
                 <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-heading/50" />
                 <div className="flex items-baseline justify-between gap-3">
@@ -617,9 +656,59 @@ export default function PricingPage() {
                 </div>
               </div>
 
+              <div className="relative flex flex-col overflow-hidden rounded-[3px] border border-brand/40 bg-panel p-6">
+                <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-brand" />
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-heading">
+                    {retainerPlan.name}
+                  </h3>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-brandLight">
+                    Recurring
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline gap-1.5">
+                  <span className="text-[2.1rem] font-semibold leading-none tracking-[-0.03em] text-heading">
+                    {retainerPlan.price}
+                  </span>
+                  <span className="text-[11px] text-subtle">{retainerPlan.unit}</span>
+                </div>
+                <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.12em] text-subtle">
+                  {retainerPlan.note}
+                </p>
+                <p className="mb-4 mt-3 text-[12.5px] leading-relaxed text-muted">{retainerPlan.description}</p>
+                <ul className="space-y-1.5 text-xs text-body">
+                  {retainerPlan.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <Tick className="text-brandLight" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex-1" />
+                <ul className="mt-4 space-y-1 border-t border-line pt-3 text-xs text-subtle">
+                  {retainerPlan.unavailable.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <Cross className="text-subtle/70" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="pt-4">
+                  <a
+                    href={RETAINER_MAILTO}
+                    className="block w-full rounded-[3px] bg-brand py-2 text-center text-sm font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
+                  >
+                    Start a monthly retainer
+                  </a>
+                  <p className="mt-2 text-center text-[10.5px] text-subtle">
+                    Invoiced monthly, no card stored. Cancel with 15 days&apos; notice.
+                  </p>
+                </div>
+              </div>
+
               <div className="rounded-[3px] border border-line bg-panel p-6">
                 <h3 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-heading">
-                  What the 30 days actually contain
+                  What one managed month actually contains
                 </h3>
                 <ol className="mt-4 space-y-4">
                   {[

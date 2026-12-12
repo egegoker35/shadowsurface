@@ -3,7 +3,12 @@ import Link from 'next/link';
 
 import Navbar from '@/components/Navbar';
 import MarketingFooter from '@/components/landing/MarketingFooter';
-import { BOOKING_HREF, BOOKING_IS_EXTERNAL } from '@/lib/booking';
+import { BOOKING_HREF, BOOKING_IS_EXTERNAL, BOOKING_LABEL, BOOKING_NOTE } from '@/lib/booking';
+
+// Rendered per request so BOOKING_URL is read from the environment at runtime. These pages are
+// static marketing copy and cost nothing to render; baking them at build time froze the booking
+// link until the next deploy, which is exactly how a pasted scheduler URL silently fails to show.
+export const dynamic = 'force-dynamic';
 
 /**
  * The agency page sells one specific thing: cover for domains the agency did not build.
@@ -78,7 +83,7 @@ export default function AgenciesPage() {
               {...(BOOKING_IS_EXTERNAL ? { target: '_blank', rel: 'noreferrer' } : {})}
               className="inline-flex h-11 items-center justify-center rounded-md bg-brand px-5 text-[13.5px] font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
             >
-              Book a 15-minute call
+              {BOOKING_LABEL}
             </a>
             <Link
               href="/sample-report"
@@ -88,7 +93,7 @@ export default function AgenciesPage() {
             </Link>
           </div>
           <p className="mt-3 text-[11.5px] text-subtle">
-            No card on the call. If the fit is wrong we say so in the first five minutes.
+            {BOOKING_NOTE} If the fit is wrong we say so in the first five minutes.
           </p>
         </div>
       </section>
@@ -175,6 +180,13 @@ export default function AgenciesPage() {
               </span>
               <p className="mt-2 text-[1.9rem] font-semibold leading-none tracking-[-0.03em] text-heading">$1,999</p>
               <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-subtle">USD · invoiced · 30 days</p>
+              <p className="mt-1 text-[11.5px] text-muted">
+                Or $1,499 a month on a rolling retainer — see{' '}
+                <Link href="/pricing" className="text-brandLight underline underline-offset-2">
+                  pricing
+                </Link>
+                .
+              </p>
               <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
                 Managed: up to 50 domains per scan, every finding triaged by a person, a written
                 report you can put your logo next to, and a re-scan after the client fixes it.
@@ -185,7 +197,7 @@ export default function AgenciesPage() {
                 {...(BOOKING_IS_EXTERNAL ? { target: '_blank', rel: 'noreferrer' } : {})}
                 className="mt-5 block rounded-[3px] bg-brand py-2 text-center text-[13px] font-semibold text-[#04140C] transition-colors hover:bg-[#3EE0A6]"
               >
-                Book a 15-minute call
+                {BOOKING_LABEL}
               </a>
             </div>
           </div>
