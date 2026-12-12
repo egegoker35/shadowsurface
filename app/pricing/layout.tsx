@@ -4,12 +4,12 @@ import type { ReactNode } from 'react';
 export const metadata: Metadata = {
   title: 'Pricing and plan limits | ShadowSurface',
   description:
-    'Free, Starter, Professional and Enterprise plans. Compare scan frequency, port coverage, seat count and API access before you start.',
+    'Two ways to buy: self-serve plans (Free, Starter, Professional) that start scanning immediately, and a Managed period with manual review, a written report and re-verification after the fix.',
   alternates: { canonical: 'https://shadowsurface.app/pricing' },
   openGraph: {
     title: 'Pricing and plan limits | ShadowSurface',
     description:
-      'Compare scan frequency, port coverage, seat count and API access across the four ShadowSurface plans.',
+      'Self-serve plans start scanning immediately; a Managed period adds manual review, a written report and re-verification after the fix.',
     url: 'https://shadowsurface.app/pricing',
   },
 };

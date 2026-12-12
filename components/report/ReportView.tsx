@@ -174,7 +174,7 @@ export function ReportView({ data }: { data: ReportData }) {
             ) : (
               <ol className="mt-3 space-y-2">
                 {findings.slice(0, 25).map((f, i) => (
-                  <li key={i} className="rounded-md border border-line bg-panel px-3 py-2.5">
+                  <li key={i} className="r-find rounded-md border border-line bg-panel px-3 py-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`r-chip ${SEV_CLASS[f.severity || 'info']}`}>{SEV_LABEL[f.severity || 'info']}</span>
                       {f.host && (

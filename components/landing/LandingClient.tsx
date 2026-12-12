@@ -24,7 +24,7 @@ const FAQS = [
   },
   {
     q: 'How do you avoid false CVE matches?',
-    a: 'A CVE is only reported when the version we actually detected falls inside the affected range for that record, and we hold 456 CVE records checked against MITRE. If a service exposes no version, no CVE is reported — a bare product name is not evidence of a vulnerable build.',
+    a: 'A CVE is only reported when the version we actually detected falls inside the affected range for that record, and the library holds 456 CVE records for selected common server software, each checked against MITRE. If a service exposes no version, no CVE is reported — a bare product name is not evidence of a vulnerable build.',
   },
   {
     q: 'What is different about the free demo?',
@@ -60,7 +60,7 @@ const TABS = [
     label: 'Vulnerability',
     blurb: 'Version-accurate mapping, with the affected range written into the record.',
     items: [
-      { name: 'CVE matching', how: '456 records checked against MITRE; version must fall in range' },
+      { name: 'CVE matching', how: '456 records for common server software; version must fall in range' },
       { name: 'No-version guard', how: 'a product name without a version produces no CVE' },
       { name: 'Context', how: 'CVSS, CWE and public exploit availability per record' },
       { name: 'Active probes', how: 'injection, traversal, redirect, CORS — baseline compared' },
@@ -307,6 +307,24 @@ export default function LandingPage() {
             </p>
           </div>
         </div>
+      </section>
+
+      {/* ─── WHY IT MATTERS ───────────────────────────────────────── */}
+      {/* The technical half of the pitch is above. This is the half a buyer repeats to their own
+          boss, and it is deliberately three short claims rather than a feature list. */}
+      <section className="border-b border-line px-6">
+        <ul className="mx-auto flex max-w-[1140px] flex-col gap-2.5 py-4 text-[12.5px] leading-snug text-muted sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+          {[
+            'Protects customer data by showing what is reachable before someone else finds it',
+            'Takes the quarterly “are we exposed?” scramble off your team',
+            'One known cost per period — no auto-renewal, no card stored',
+          ].map((t) => (
+            <li key={t} className="flex items-start gap-2">
+              <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-brand" />
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ─── SPECS ────────────────────────────────────────────────── */}

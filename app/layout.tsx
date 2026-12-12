@@ -70,7 +70,7 @@ const jsonLd = {
   offers: [
     { '@type': 'Offer', price: '99', priceCurrency: 'USD', priceValidUntil: '2026-12-31', name: 'Starter Plan' },
     { '@type': 'Offer', price: '499', priceCurrency: 'USD', priceValidUntil: '2026-12-31', name: 'Professional Plan' },
-    { '@type': 'Offer', price: '1999', priceCurrency: 'USD', priceValidUntil: '2026-12-31', name: 'Enterprise Plan' },
+    { '@type': 'Offer', price: '1999', priceCurrency: 'USD', priceValidUntil: '2026-12-31', name: 'Managed Plan' },
   ],
   description: 'External exposure visibility platform with automated subdomain discovery, service review, CVE mapping, and cloud misconfiguration detection. Read-only, ownership-verified.',
   url: 'https://shadowsurface.app',

@@ -61,7 +61,7 @@ const GROUPS: { title: string; note: string; rows: { check: string; how: string 
     rows: [
       {
         check: 'CVE matching',
-        how: '456 CVE records checked against MITRE. A record matches only when the detected version falls inside its affected range, and the finding names the component and version it was matched against.',
+        how: '456 CVE records for selected common server software, checked against MITRE. A record matches only when the detected version falls inside its affected range, and the finding names the component and version it was matched against.',
       },
       {
         check: 'No-version guard',
@@ -152,8 +152,9 @@ export default function FeaturesPage() {
           </h1>
           <p className="mt-5 text-base text-muted leading-relaxed max-w-2xl">
             Every row below describes a check the engine performs and the evidence required before
-            it becomes a finding. Numbers reflect the current build: 456 CVE records, a 2,292-entry
-            DNS dictionary and 407 TCP ports.
+            it becomes a finding. Numbers reflect the current build: 456 CVE records covering
+            selected common server software, a 2,292-entry DNS dictionary and 407 TCP ports. A wider
+            library is not the same as a better one — a match nobody can verify is noise.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <Link href="/register" className="text-brandLight hover:text-brandLight font-medium">

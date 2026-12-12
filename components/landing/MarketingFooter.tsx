@@ -24,6 +24,7 @@ export default function MarketingFooter() {
           <ul className="space-y-2 text-[13.5px]">
             <li><Link href="/features" className="text-muted transition-colors hover:text-heading">Features</Link></li>
             <li><Link href="/pricing" className="text-muted transition-colors hover:text-heading">Pricing</Link></li>
+            <li><Link href="/agencies" className="text-muted transition-colors hover:text-heading">For agencies</Link></li>
             <li><Link href="/register" className="text-muted transition-colors hover:text-heading">Get started</Link></li>
           </ul>
         </div>
@@ -32,6 +33,7 @@ export default function MarketingFooter() {
             Company
           </div>
           <ul className="space-y-2 text-[13.5px]">
+            <li><Link href="/about" className="text-muted transition-colors hover:text-heading">About</Link></li>
             <li><Link href="/blog" className="text-muted transition-colors hover:text-heading">Blog</Link></li>
             <li><Link href="/contact" className="text-muted transition-colors hover:text-heading">Contact</Link></li>
           </ul>

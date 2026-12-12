@@ -68,27 +68,44 @@ const plans = [
     ],
     unavailable: ['Bulk Scan (multi-domain)', 'API access'],
   },
-  {
-    name: 'Enterprise',
-    price: '$1,999',
-    unit: 'USD',
-    note: 'One-time · 30 days',
-    planId: 'enterprise',
-    description: 'For MSSPs and large orgs that need scale.',
-    features: [
-      'Unlimited users',
-      '100 scans/hour, unlimited/month',
-      'All scan types',
-      'Port Scan (top 100 ports)',
-      'Subdomain Only + CVE + Cloud + Full',
-      'Bulk Scan (up to 50 domains)',
-      'Full REST API access',
-      'Dedicated onboarding',
-      'Report export (print / PDF)',
-    ],
-    unavailable: [],
-  },
 ];
+
+/**
+ * Two product families, not four buttons on one row.
+ *
+ * Self-serve is a machine: pay, scan, read the report. Managed is the same machine with a person
+ * attached — somebody reads every finding, writes the report and re-scans after the fix. They used
+ * to sit in a single row as a "$1,999 Enterprise" card, which made the most expensive line read
+ * like nothing more than a bigger quota. Keeping the `enterprise` plan id means the entitlement
+ * (bulk domains, API, unlimited seats) and every existing activation still resolve unchanged.
+ */
+const managedPlan = {
+  name: 'Managed',
+  price: '$1,999',
+  unit: 'USD',
+  note: 'Invoiced · 30 days',
+  planId: 'enterprise',
+  description: 'A full scan, a written report a non-engineer can act on, and a re-scan that proves the fix.',
+  features: [
+    'Everything in Professional, for 1 to 50 domains per scan',
+    'Every finding triaged by a human before it reaches you',
+    'Plain-language written report, one page per finding',
+    'Priority order: what to fix first, and what can wait',
+    'Re-scan after your fix, each finding closed with fresh evidence',
+    'Unlimited users, top-100 ports, full REST API',
+    'Direct email line to the person who ran the scan',
+  ],
+  unavailable: [
+    'Exploitation or penetration testing',
+    'Fixes performed by us',
+    '24/7 monitoring or on-call',
+    'Internal networks and authenticated application logic',
+  ],
+};
+
+const MANAGED_MAILTO = `mailto:destek@shadowsurface.app?subject=${encodeURIComponent(
+  'Managed plan enquiry (30 days)'
+)}&body=${encodeURIComponent('Domains in scope:\n\nWhat we need to prove:\n\nWho reads the report:\n')}`;
 
 // One accent, not four. The previous scheme gave each tier its own button colour — green, blue,
 // grey, amber — which reads as four competing primary actions. Amber was worse than busy: it is the
@@ -457,8 +474,20 @@ export default function PricingPage() {
             <div className="mb-12" />
           )}
 
-          <h2 className="sr-only">Plans</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 max-w-7xl mx-auto">
+          {/* The two families are labelled before the cards start, so the reader knows what row one is
+              buying before comparing prices inside it. */}
+          <div className="mx-auto max-w-7xl">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
+              <h2 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-heading">
+                Self-serve — buy online, scan starts immediately
+              </h2>
+              <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-subtle">
+                Automatic scan · automatic report · no human in the loop
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 max-w-7xl mx-auto">
             {plans.map((plan) => {
               const acc = PLAN_ACCENT[plan.planId];
               return (
@@ -524,6 +553,107 @@ export default function PricingPage() {
             </Link>
             .
           </p>
+
+          {/* ─── MANAGED ─────────────────────────────────────────────────────────────── */}
+          <div className="mx-auto mt-14 max-w-7xl">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
+              <h2 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-heading">
+                Managed — a person reads every finding
+              </h2>
+              <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-subtle">
+                Invoiced · onboarding before the first scan
+              </p>
+            </div>
+
+            <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+              <div className="relative flex flex-col overflow-hidden rounded-[3px] border border-lineStrong bg-panel p-6">
+                <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-heading/50" />
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-heading">
+                    {managedPlan.name}
+                  </h3>
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-subtle">
+                    30 days
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline gap-1.5">
+                  <span className="text-[2.1rem] font-semibold leading-none tracking-[-0.03em] text-heading">
+                    {managedPlan.price}
+                  </span>
+                  <span className="text-[11px] text-subtle">{managedPlan.unit}</span>
+                </div>
+                <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.12em] text-subtle">
+                  {managedPlan.note}
+                </p>
+                <p className="mb-4 mt-3 text-[12.5px] leading-relaxed text-muted">{managedPlan.description}</p>
+                <ul className="space-y-1.5 text-xs text-body">
+                  {managedPlan.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <Tick className="text-brandLight" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex-1" />
+                <ul className="mt-4 space-y-1 border-t border-line pt-3 text-xs text-subtle">
+                  {managedPlan.unavailable.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <Cross className="text-subtle/70" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="pt-4">
+                  <a
+                    href={MANAGED_MAILTO}
+                    className="block w-full rounded-[3px] border border-lineStrong py-2 text-center text-sm font-semibold text-heading transition-colors hover:border-brand/50 hover:text-brandLight"
+                  >
+                    Request a managed period
+                  </a>
+                  <p className="mt-2 text-center text-[10.5px] text-subtle">
+                    Invoiced, no card. We take the call before invoicing — if the scope does not fit,
+                    we say so.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-[3px] border border-line bg-panel p-6">
+                <h3 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-heading">
+                  What the 30 days actually contain
+                </h3>
+                <ol className="mt-4 space-y-4">
+                  {[
+                    {
+                      t: 'Day 0 — kickoff call',
+                      d: 'Thirty minutes. You list the domains, we confirm ownership of each one with a DNS TXT record before anything is sent at it.',
+                    },
+                    {
+                      t: 'Day 1 — baseline scan and triage',
+                      d: 'A full scan on every domain in scope. Each finding is read by hand: duplicates merged, false positives removed, severity re-checked against the response.',
+                    },
+                    {
+                      t: 'Day 2 to 3 — written report',
+                      d: 'A one-page summary for whoever signs the invoice, then one page per finding: what it is, the request and response behind it, and the fix in plain language.',
+                    },
+                    {
+                      t: 'After you fix — re-verification',
+                      d: 'We re-scan the same assets and mark each finding closed with fresh evidence, or tell you it is still there. That second pass is included, not an extra.',
+                    },
+                  ].map((s) => (
+                    <li key={s.t} className="border-l border-line pl-4">
+                      <p className="text-[12.5px] font-semibold text-heading">{s.t}</p>
+                      <p className="mt-1 text-[12px] leading-relaxed text-muted">{s.d}</p>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-5 border-t border-line pt-4 text-[12px] leading-relaxed text-muted">
+                  This is not a penetration test. Nothing is exploited, no credentials are tested and
+                  no customer data is accessed — the same read-only rule as every other plan, enforced
+                  in the engine rather than promised in a contract.
+                </p>
+              </div>
+            </div>
+          </div>
 
           <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-subtle text-xs font-mono uppercase tracking-wider">
             <span>

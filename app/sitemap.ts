@@ -18,6 +18,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/`, lastModified: new Date(CHANGED.marketing), changeFrequency: 'weekly', priority: 1.0 },
     { url: `${base}/pricing`, lastModified: new Date(CHANGED.marketing), changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/features`, lastModified: new Date(CHANGED.marketing), changeFrequency: 'monthly', priority: 0.9 },
+    // Sales surfaces: the sample report is the single most-linked asset in outreach, and the
+    // agency page is the only entry point aimed at a buyer who manages other people's domains.
+    { url: `${base}/sample-report`, lastModified: new Date('2026-12-12'), changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}/agencies`, lastModified: new Date('2026-12-12'), changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}/about`, lastModified: new Date('2026-12-12'), changeFrequency: 'yearly', priority: 0.5 },
     { url: `${base}/security`, lastModified: new Date(CHANGED.security), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/blog`, lastModified: new Date(CHANGED.marketing), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${base}/blog/what-is-attack-surface-management`, lastModified: new Date('2026-11-29'), changeFrequency: 'monthly', priority: 0.7 },

@@ -302,6 +302,13 @@ p {
     display: block !important;
   }
 
+  /* A finding card sliced in half by a page break reads as a corrupted report, and the second half
+     arrives with no severity label attached. Keep each card on one sheet. */
+  .r-find {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   /* `color-scheme: dark` makes Chromium paint its #121212 dark canvas into the page margins,
      which framed the printed report in black. Printing is always light. */
   :root {

@@ -89,15 +89,33 @@ const SERVICES: ReportService[] = [
 
 export default function SampleReport() {
   return (
-    <ReportView
-      data={{
-        sample: true,
-        target: 'northwind.example',
-        scannedAt: SCANNED_AT,
-        riskText: deriveRisk(FINDINGS),
-        findings: FINDINGS,
-        services: SERVICES,
-      }}
-    />
+    <>
+      {/* Print-hidden: the PDF is generated from this very page, so the download strip must not
+          appear inside the file it links to. */}
+      <div className="no-print border-b border-line bg-panel/40">
+        <div className="mx-auto flex max-w-[880px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+          <p className="text-[11.5px] text-muted">
+            Same report as a file you can forward — two A4 pages, evidence included.
+          </p>
+          <a
+            href="/sample-report.pdf"
+            download
+            className="rounded-[3px] border border-lineStrong px-2.5 py-1 text-[11.5px] font-semibold text-heading transition-colors hover:border-brand/50 hover:text-brandLight"
+          >
+            Download PDF
+          </a>
+        </div>
+      </div>
+      <ReportView
+        data={{
+          sample: true,
+          target: 'northwind.example',
+          scannedAt: SCANNED_AT,
+          riskText: deriveRisk(FINDINGS),
+          findings: FINDINGS,
+          services: SERVICES,
+        }}
+      />
+    </>
   );
 }
