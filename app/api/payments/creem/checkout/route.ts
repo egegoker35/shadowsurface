@@ -22,9 +22,12 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: NextRequest) {
   if (!creemCheckoutReady) {
+    // 409, not 503: App Platform swaps any 5xx from the app for its own error page, so a 503 here
+    // would reach the buyer as "Well, This is unexpected" instead of this sentence. 409 is the
+    // status the Stripe branch already uses for "this plan cannot be bought by card yet".
     return NextResponse.json(
       { error: 'Card checkout is not available right now.' },
-      { status: 503 }
+      { status: 409 }
     );
   }
 
