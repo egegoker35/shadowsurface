@@ -23,7 +23,9 @@ export const metadata: Metadata = {
  * services the deployment talks to. Where a value is a commitment rather than an observation (the
  * retention numbers), it is a commitment the operator is expected to keep.
  */
-const LAST_UPDATED = '6 December 2026';
+// Bumped when the card processor changed: a policy that names a different processor than the one
+// a customer sees at checkout is worse than one that names none at all.
+const LAST_UPDATED = '12 December 2026';
 
 export default function PrivacyPage() {
   return (
@@ -224,9 +226,9 @@ export default function PrivacyPage() {
                     <td className="px-4 py-2.5 text-muted">United States</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5">Paddle</td>
+                    <td className="px-4 py-2.5">Creem</td>
                     <td className="px-4 py-2.5 text-muted">Card payments as merchant of record, tax calculation</td>
-                    <td className="px-4 py-2.5 text-muted">United Kingdom</td>
+                    <td className="px-4 py-2.5 text-muted">Estonia</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-2.5">Resend</td>
@@ -237,7 +239,7 @@ export default function PrivacyPage() {
               </table>
             </div>
             <p className="mt-3 text-[13.5px]">
-              Paddle is the seller of record for card payments: it appears on your statement, issues
+              Creem is the seller of record for card payments: it appears on your statement, issues
               the invoice, and handles card data and the related fraud checks under its own privacy
               policy. We receive the transaction reference, amount and the email you gave it — never
               your card number.
@@ -313,9 +315,9 @@ export default function PrivacyPage() {
               admin console. Clearing site data signs you out; nothing else is affected.
             </p>
             <p className="mt-2">
-              The payment checkout is embedded from Paddle and runs on its own domain. It sets the
-              cookies it needs to process a payment and prevent fraud, under its own cookie policy.
-              Those cookies exist only while you are paying.
+              The card checkout is hosted by Creem on its own domain, and the browser leaves this
+              site to complete it. It sets the cookies it needs to process a payment and prevent
+              fraud, under its own cookie policy. Those cookies exist only while you are paying.
             </p>
           </section>
 

@@ -24,7 +24,7 @@ export default function TermsPage() {
           {/* A fixed date, not `new Date()`: the previous line re-dated the document on every
               request, so the Terms claimed to have been revised daily and a reader had no way to
               know which version they had agreed to. */}
-          <p>Last updated: 6 December 2026</p>
+          <p>Last updated: 12 December 2026</p>
 
           <section>
             <h2 className="text-xl font-semibold text-heading mb-2">1. Acceptance of Terms</h2>

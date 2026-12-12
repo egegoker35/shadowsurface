@@ -245,6 +245,9 @@ export default function PricingPage() {
     sandbox: boolean;
     prices: Array<{ plan: string; priceId: string | null; amount: number; name: string }>;
   } | null>(null);
+  // Creem is the card provider that is actually approved. Unlike Paddle's overlay it hands back a
+  // hosted URL and the browser navigates away, so no client SDK and no public token are needed.
+  const [creem, setCreem] = useState<{ enabled: boolean } | null>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [notice, setNotice] = useState<{ kind: 'paid' | 'canceled'; text: string } | null>(null);
 
@@ -277,6 +280,10 @@ export default function PricingPage() {
       .catch(
         () => alive && setPaddle({ enabled: false, clientToken: '', sandbox: false, prices: [] })
       );
+    fetch('/api/payments/creem/config')
+      .then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((d) => alive && setCreem({ enabled: !!d.enabled }))
+      .catch(() => alive && setCreem({ enabled: false }));
     return () => {
       alive = false;
     };
@@ -407,6 +414,25 @@ export default function PricingPage() {
     setCheckoutLoading(true);
     setVerifyError('');
     try {
+      // Creem first: it is the provider whose account is approved, so its URL is the one that will
+      // actually open. The other branches stay as fallbacks for a second provider going live.
+      if (creem?.enabled) {
+        const res = await fetch('/api/payments/creem/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan: selectedPlan.planId, email: form.email }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.url) {
+          // Hosted checkout: the card form is served by the provider, never by this app.
+          window.location.href = data.url;
+          return;
+        }
+        setVerifyError(data.error || 'Card checkout is unavailable right now.');
+        setCheckoutLoading(false);
+        return;
+      }
+
       if (paddle?.enabled) {
         try {
           const handled = await openPaddleCheckout(selectedPlan.planId);
@@ -449,10 +475,10 @@ export default function PricingPage() {
   };
 
   // Null while the config request is in flight, so nothing claims checkout is closed before we know.
-  const cardReady = paddle?.enabled === true || stripe?.enabled === true;
-  // Whose checkout the button opens — the copy names the provider, and Paddle and Stripe are not
+  const cardReady = creem?.enabled === true || paddle?.enabled === true || stripe?.enabled === true;
+  // Whose checkout the button opens — the copy names the provider, and these are not
   // interchangeable to a buyer reading their statement.
-  const cardProvider = paddle?.enabled ? 'Paddle' : 'Stripe';
+  const cardProvider = creem?.enabled ? 'Creem' : paddle?.enabled ? 'Paddle' : 'Stripe';
   const checkoutClosed = stripe !== null && !cardReady && !USDT_ADDRESS_FORMAT_OK;
 
   return (

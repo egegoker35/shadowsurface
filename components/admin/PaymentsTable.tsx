@@ -34,7 +34,7 @@ export default function PaymentsTable({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
         <div>
           <h3 className="text-sm font-semibold text-heading">Payments</h3>
-          <p className="mt-0.5 text-xs text-muted">Card (Paddle) and verified USDT (TRC20) payments</p>
+          <p className="mt-0.5 text-xs text-muted">Card and verified USDT (TRC20) payments</p>
         </div>
         <span className="rounded-md border border-brand/35 bg-brand/10 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-brand">
           {total} total

@@ -31,7 +31,7 @@ export default function RefundPage() {
         <h1 className="mb-3 text-[2.1rem] font-semibold leading-[1.12] tracking-[-0.03em]">
           Refund &amp; Cancellation Policy
         </h1>
-        <p className="mb-8 text-sm text-muted">Last updated: 6 December 2026</p>
+        <p className="mb-8 text-sm text-muted">Last updated: 12 December 2026</p>
 
         <div className="space-y-7 leading-relaxed">
           <section className="rounded-lg border border-line bg-panel px-5 py-4">
