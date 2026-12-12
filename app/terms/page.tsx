@@ -46,7 +46,11 @@ export default function TermsPage() {
             <h2 className="text-xl font-semibold text-heading mb-2">4. Plans, Payment and Refunds</h2>
             <p>A self-serve plan is a single 30-day period, charged once. It does not renew automatically, no card is stored for future charges, and the account returns to the Free plan when the period ends unless another period is purchased.</p>
             <p className="mt-2">The Managed retainer is the one recurring option. It is invoiced monthly and continues month to month until either party gives 15 days&apos; written notice. Because it is invoiced rather than charged to a stored card, stopping it only requires telling us — nothing is taken automatically.</p>
-            <p className="mt-2">Card payments are processed by Paddle, which acts as the merchant of record: it appears on your statement, calculates and remits any sales tax or VAT due, and issues the invoice. Crypto payments are accepted in USDT (TRC20) and are settled on-chain.</p>
+            {/* The processor is described, not named. Naming one here is a promise the business cannot
+                keep while its card account is still being approved, and a legal page that promises a
+                processor the customer will not see at checkout is a false statement. The provider is
+                named at checkout and on the invoice, which is where the customer actually reads it. */}
+            <p className="mt-2">Card payments are processed by a third-party payment provider acting as merchant of record: it is named at checkout and on your invoice, appears on your statement, calculates and remits any sales tax or VAT due, and issues the invoice. Crypto payments are accepted in USDT (TRC20) and are settled on-chain.</p>
             <p className="mt-2">A plan is activated only after the payment is confirmed — by the payment provider for card payments, or after on-chain verification for crypto. Refunds are governed by the <Link href="/refund" className="text-brandLight underline underline-offset-2">Refund &amp; Cancellation Policy</Link>, which includes a 14-day money-back guarantee on a first purchase and the statutory withdrawal right for consumers in the EU, EEA and UK.</p>
           </section>
 

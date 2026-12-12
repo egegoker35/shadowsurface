@@ -87,7 +87,7 @@ export default function RefundPage() {
             <p>
               Email <span className="text-brandLight">billing@shadowsurface.app</span> from the
               address on the account, with the plan name and the payment date. If you paid by card,
-              the payment receipt from Paddle contains a transaction id that speeds this up.
+              the receipt from the payment provider contains a transaction id that speeds this up.
             </p>
             <p className="mt-2">
               We reply within two business days. Approved refunds are sent back to the original
@@ -99,10 +99,10 @@ export default function RefundPage() {
           <section>
             <h2 className="mb-2 text-xl font-semibold text-heading">5. Who processes the payment</h2>
             <p>
-              Card payments are handled by <strong>Paddle</strong>, which acts as the merchant of
-              record. Paddle appears on your statement, calculates and remits any sales tax or VAT
-              due, and issues the invoice. A refund is issued through Paddle, back to the same
-              payment method.
+              Card payments are handled by a third-party payment provider acting as merchant of
+              record. The provider is named at checkout and on the invoice: it appears on your
+              statement, calculates and remits any sales tax or VAT due, and issues the invoice. A
+              refund is issued through that provider, back to the same payment method.
             </p>
             <p className="mt-2">
               Crypto payments (USDT) are settled on-chain and cannot be reversed by us once
