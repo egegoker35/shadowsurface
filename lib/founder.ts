@@ -11,7 +11,7 @@
  *              an about page costs more trust than the missing section earns.
  */
 export const FOUNDER = {
-  name: 'Ege Gökçer',
+  name: 'Ege Göker',
   role: 'Founder · security engineer',
   location: 'İzmir, Türkiye',
   photo: '',

@@ -14,8 +14,10 @@ model Organization {
   plan               String   @default("free")
   planStartedAt      DateTime?
   planExpiresAt      DateTime?
+  // Holds the card processor's customer id — currently Paddle's, despite the name. Kept because
+  // Paddle's webhook writes it; renaming the column needs a migration and buys nothing.
+  // `stripeSubscriptionId` sat next to it unused: no plan is a subscription, so it was removed.
   stripeCustomerId   String?
-  stripeSubscriptionId String?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   users              User[]

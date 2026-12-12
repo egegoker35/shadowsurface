@@ -6,7 +6,7 @@ import MarketingFooter from '@/components/landing/MarketingFooter';
 export const metadata: Metadata = {
   title: 'Refund & Cancellation Policy | ShadowSurface',
   description:
-    'How refunds, cancellations and the EU/UK 14-day withdrawal right work for ShadowSurface subscriptions, and how to request one.',
+    'How refunds and the EU/UK 14-day withdrawal right work for a ShadowSurface 30-day plan, and how to request one.',
   alternates: { canonical: '/refund' },
 };
 
@@ -18,6 +18,10 @@ export const metadata: Metadata = {
  * the EU and UK, who have a 14-day right of withdrawal for digital services. Writing the policy
  * to match what is actually offered, rather than the most defensive wording available, is also
  * what keeps a chargeback from turning into a dispute.
+ *
+ * The page body has always said "It is not a subscription". The meta description said
+ * "subscriptions", so the search result contradicted the page it linked to; it now says what
+ * the body says.
  */
 export default function RefundPage() {
   return (
