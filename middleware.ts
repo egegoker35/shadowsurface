@@ -54,6 +54,18 @@ function harden(response: NextResponse): NextResponse {
 }
 
 export function middleware(req: NextRequest) {
+  // One hostname for the product. Both www and the apex answered 200 with a canonical tag
+  // pointing at the apex, which tells search engines the right URL but leaves two live origins
+  // for anything keyed on host. A permanent redirect makes the canonical tag true rather than
+  // advisory, and keeps cookies and analytics from splitting across two hosts.
+  const host = (req.headers.get('host') || '').toLowerCase();
+  if (host.startsWith('www.')) {
+    const url = req.nextUrl.clone();
+    url.protocol = 'https:';
+    url.host = host.slice(4);
+    return harden(NextResponse.redirect(url, 308));
+  }
+
   if (req.nextUrl.pathname.startsWith('/api/') && ['POST', 'PUT', 'PATCH'].includes(req.method)) {
     const declared = Number(req.headers.get('content-length') || 0);
     if (Number.isFinite(declared) && declared > MAX_API_BODY_BYTES) {
