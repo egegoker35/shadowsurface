@@ -9,6 +9,7 @@ import {
   creemWebhookConfigured,
   planForProductId,
   readCheckoutEvent,
+  verifyCreemAmount,
   verifyCreemSignature,
 } from '@/lib/payments/creem';
 
@@ -102,24 +103,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true, ignored: 'unknown product' });
   }
 
-  if (parsed.currency !== 'USD') {
-    // Products are priced in USD; a different currency means a product was created against the
-    // wrong price, and comparing it to the catalog would be comparing unlike numbers.
-    console.error(
-      '[Creem] unexpected currency on',
-      parsed.checkoutId,
-      parsed.currency
-    );
-    return NextResponse.json({ received: true, ignored: 'unexpected currency' });
-  }
-
+  // Creem charges the buyer in their own currency, so the order total is often EUR/TRY rather
+  // than USD. verifyCreemAmount compares the product's own (USD) price in that case, which is the
+  // number a dashboard price edit changes, instead of comparing unlike currencies.
   const expectedCents = amountCents(plan);
   const chargedCents = Math.round(parsed.amount * 100);
-  if (expectedCents === null || (chargedCents > 0 && chargedCents + 1 < expectedCents)) {
+  const productPriceCents =
+    parsed.productPrice === null ? null : Math.round(parsed.productPrice * 100);
+  const verdict = verifyCreemAmount({
+    plan,
+    chargedCents,
+    currency: parsed.currency,
+    productPriceCents,
+    productCurrency: parsed.productCurrency,
+  });
+  if (!verdict.ok) {
     console.error(
-      `[Creem] amount mismatch on ${parsed.checkoutId}: charged ${chargedCents}, expected ${expectedCents}`
+      `[Creem] ${verdict.reason} on ${parsed.checkoutId}: charged ${chargedCents} ${parsed.currency}, product price ${productPriceCents ?? 'unknown'} ${parsed.productCurrency ?? 'unknown'}, expected ${expectedCents} USD`
     );
-    return NextResponse.json({ received: true, ignored: 'amount mismatch' });
+    return NextResponse.json({ received: true, ignored: verdict.reason });
   }
   if (chargedCents === 0) {
     // The product id is chosen in the dashboard and cannot be influenced by the buyer, so it is
@@ -132,6 +134,19 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Payment rows and the admin views are denominated in USD, so when the buyer was charged in
+  // another currency the catalog price is what gets recorded, not the converted total.
+  const settledAmount = parsed.currency === 'USD' ? parsed.amount : PLAN_PRICES[plan].amount;
+  if (parsed.currency !== 'USD') {
+    console.info(
+      '[Creem] order',
+      parsed.checkoutId,
+      `was charged ${chargedCents} ${parsed.currency}; recording the catalog price`,
+      settledAmount,
+      'USD'
+    );
+  }
+
   if (!parsed.email.includes('@')) {
     console.error('[Creem] checkout', parsed.checkoutId, 'has no usable email');
     return NextResponse.json({ received: true, ignored: 'missing email' });
@@ -141,7 +156,7 @@ export async function POST(req: NextRequest) {
     const result = await activatePaidPlan({
       email: parsed.email,
       plan,
-      amount: parsed.amount,
+      amount: settledAmount,
       // Checkout id as the idempotency key: Creem may deliver the same event more than once, and
       // a redelivery must not grant a second period.
       reference: `creem:${parsed.checkoutId}`,
@@ -157,7 +172,9 @@ export async function POST(req: NextRequest) {
         reference: `creem:${parsed.checkoutId}`,
         email: parsed.email,
         plan,
-        amount: parsed.amount,
+        amount: settledAmount,
+        chargedAmount: parsed.amount,
+        chargedCurrency: parsed.currency,
         created: result.created,
         expiresAt: result.expiresAt,
       })

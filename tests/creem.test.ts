@@ -7,6 +7,7 @@ import {
   planForProductId,
   productIdForPlan,
   readCheckoutEvent,
+  verifyCreemAmount,
   verifyCreemSignature,
 } from '../lib/payments/creem';
 import { PLAN_PRICES, amountCents, isPaidPlan } from '../lib/payments/catalog';
@@ -227,4 +228,75 @@ test('a paid plan activated from a checkout uses the checkout id as its idempote
   const parsed = readCheckoutEvent(completedEvent({ checkoutId: 'ch_abc123' }));
   assert.ok(parsed);
   assert.equal(`creem:${parsed.checkoutId}`, 'creem:ch_abc123');
+});
+
+// ── Local-currency orders ─────────────────────────────────────────────────────────────────
+// Creem charges the buyer in their own currency, so the order total for a buyer outside the USD
+// zone arrives in EUR/TRY. The check has to use the product's USD price instead.
+
+test('reads the expanded product price and currency when the event carries them', () => {
+  const event = completedEvent({ amount: 9650, currency: 'EUR' });
+  event.object.product = { id: 'prod_starter123', price: 9900, currency: 'USD' } as any;
+  const parsed = readCheckoutEvent(event);
+  assert.ok(parsed);
+  assert.equal(parsed.productPrice, 99);
+  assert.equal(parsed.productCurrency, 'USD');
+  assert.equal(parsed.currency, 'EUR');
+});
+
+test('a plain USD order at the catalog price is accepted', () => {
+  const v = verifyCreemAmount({
+    plan: 'starter',
+    chargedCents: 9900,
+    currency: 'USD',
+    productPriceCents: 9900,
+    productCurrency: 'USD',
+  });
+  assert.equal(v.ok, true);
+});
+
+test('an underpaid USD order is refused', () => {
+  const v = verifyCreemAmount({
+    plan: 'starter',
+    chargedCents: 100,
+    currency: 'USD',
+    productPriceCents: null,
+    productCurrency: null,
+  });
+  assert.equal(v.ok, false);
+});
+
+test('a local-currency order is accepted when the product price still matches', () => {
+  const v = verifyCreemAmount({
+    plan: 'starter',
+    chargedCents: 9650,
+    currency: 'EUR',
+    productPriceCents: 9900,
+    productCurrency: 'USD',
+  });
+  assert.equal(v.ok, true);
+});
+
+test('a local-currency order is refused when the product price was edited down', () => {
+  const v = verifyCreemAmount({
+    plan: 'starter',
+    chargedCents: 2900,
+    currency: 'EUR',
+    productPriceCents: 2900,
+    productCurrency: 'USD',
+  });
+  assert.equal(v.ok, false);
+  if (!v.ok) assert.equal(v.reason, 'price mismatch');
+});
+
+test('a product priced in another currency is refused', () => {
+  const v = verifyCreemAmount({
+    plan: 'starter',
+    chargedCents: 9900,
+    currency: 'EUR',
+    productPriceCents: 9900,
+    productCurrency: 'EUR',
+  });
+  assert.equal(v.ok, false);
+  if (!v.ok) assert.equal(v.reason, 'currency mismatch');
 });

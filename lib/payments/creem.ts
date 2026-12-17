@@ -17,7 +17,7 @@
  * This file must never be imported from a client component — it reads a secret API key.
  */
 import crypto from 'crypto';
-import { PLAN_PRICES, isPaidPlan } from './catalog';
+import { PLAN_PRICES, amountCents, isPaidPlan } from './catalog';
 
 const apiKey = (process.env.CREEM_API_KEY || '').trim();
 const webhookSecret = (process.env.CREEM_WEBHOOK_SECRET || '').trim();
@@ -189,9 +189,13 @@ export function verifyCreemSignature(opts: {
 export type CreemCheckoutSummary = {
   checkoutId: string;
   productId: string;
-  /** Amount actually charged, in whole currency units. */
+  /** Order amount in whole units of `currency` — the currency the buyer was charged in. */
   amount: number;
   currency: string;
+  /** The product's own price in whole units, when the event carries the expanded product. */
+  productPrice: number | null;
+  /** The currency the product is priced in (the dashboard currency), when present. */
+  productCurrency: string | null;
   email: string;
   planFromMetadata: string | null;
 };
@@ -215,6 +219,16 @@ export function readCheckoutEvent(event: any): CreemCheckoutSummary | null {
       ? productField
       : String(productField?.id || '').trim();
 
+  // checkout.completed carries the product expanded. Its price is the number the dashboard shows,
+  // in the product's own currency — the field a price edit would change, and the one that stays
+  // comparable with the USD catalog when the buyer was charged in their local currency.
+  const productIsObject = !!productField && typeof productField === 'object';
+  const productPriceRaw = productIsObject ? Number(productField.price) : NaN;
+  const productPrice =
+    Number.isFinite(productPriceRaw) && productPriceRaw > 0 ? productPriceRaw / 100 : null;
+  const productCurrency =
+    productIsObject && productField.currency ? String(productField.currency).toUpperCase() : null;
+
   const order = checkout.order || {};
   const amountMinor = Number(order.amount ?? order.amount_paid ?? order.amount_due ?? 0);
 
@@ -229,7 +243,56 @@ export function readCheckoutEvent(event: any): CreemCheckoutSummary | null {
     productId,
     amount: Number.isFinite(amountMinor) ? amountMinor / 100 : 0,
     currency: String(order.currency || 'USD').toUpperCase(),
+    productPrice,
+    productCurrency,
     email,
     planFromMetadata,
   };
+}
+
+export type CreemAmountVerdict =
+  | { ok: true }
+  | { ok: false; reason: 'amount mismatch' | 'currency mismatch' | 'price mismatch' };
+
+/**
+ * Decides whether the money that moved matches the plan about to be granted.
+ *
+ * Creem charges the buyer in their own currency — it holds an FX quote per checkout — so for a
+ * buyer outside the USD zone the order total arrives in EUR, TRY or similar. Comparing that with
+ * the USD catalog price would be comparing unlike numbers and would reject every genuine payment.
+ *
+ * What stays comparable is the product's own price, which Creem includes as an expanded object on
+ * checkout.completed: a price edited in the dashboard by mistake changes that field and is still
+ * caught. When the order is in USD the order total is checked as before.
+ */
+export function verifyCreemAmount(opts: {
+  plan: string;
+  chargedCents: number;
+  currency: string;
+  productPriceCents: number | null;
+  productCurrency: string | null;
+}): CreemAmountVerdict {
+  const expected = amountCents(opts.plan);
+  if (expected === null) return { ok: false, reason: 'amount mismatch' };
+
+  // A product priced in another currency cannot be compared with the USD catalog at all.
+  if (opts.productCurrency && opts.productCurrency !== 'USD') {
+    return { ok: false, reason: 'currency mismatch' };
+  }
+
+  const productPriceOk =
+    opts.productPriceCents === null || opts.productPriceCents + 1 >= expected;
+
+  if (opts.currency === 'USD') {
+    const orderOk = !(opts.chargedCents > 0 && opts.chargedCents + 1 < expected);
+    if (!orderOk || !productPriceOk) return { ok: false, reason: 'amount mismatch' };
+    return { ok: true };
+  }
+
+  // Local-currency order: the total is in the buyer's currency, so the expanded product price is
+  // the USD comparison that still holds. Without it, the product id remains the authority.
+  if (opts.productPriceCents !== null && !productPriceOk) {
+    return { ok: false, reason: 'price mismatch' };
+  }
+  return { ok: true };
 }
