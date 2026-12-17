@@ -89,10 +89,16 @@ export function creemSellablePlans(): Array<{
 }
 
 /**
- * Card checkout is available only when a key is present AND at least one plan has a product id.
- * A key without products renders a button that cannot open anything, so both are required.
+ * Card checkout opens only when the whole loop can work: a key to create the session, at least
+ * one plan mapped to a product id, and the webhook secret that turns a paid checkout into a plan.
+ *
+ * Without the secret the button would take real money and the webhook would answer 503, so the
+ * buyer would wait on a retry queue for a plan nobody granted. Prices and product ids are wired
+ * first in a normal setup; requiring all three means the button never appears before the
+ * activation path behind it is live.
  */
-export const creemCheckoutReady = creemConfigured && creemSellablePlans().length > 0;
+export const creemCheckoutReady =
+  creemConfigured && creemWebhookConfigured && creemSellablePlans().length > 0;
 
 function creemApiBase(): string {
   // Creem runs two separate APIs: a key issued in test mode is only valid against test-api, and a
