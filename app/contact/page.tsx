@@ -6,7 +6,7 @@ import MarketingFooter from '@/components/landing/MarketingFooter';
 export const metadata: Metadata = {
   title: 'Contact | ShadowSurface',
   description:
-    'Talk to the operator behind ShadowSurface about a scan, a retainer or an enterprise deployment.',
+    'Talk to the operator behind ShadowSurface about a scan, a managed period or an enterprise deployment.',
   alternates: { canonical: '/contact' },
 };
 
@@ -18,8 +18,8 @@ const TOPICS = [
     body: 'Send the domain and the finding ID from the report. If a result looks wrong, the response that produced it is stored with the scan, so it can be checked rather than argued about.',
   },
   {
-    label: 'A retainer',
-    body: 'Monthly external surface coverage: scheduled scans, a written report per cycle, and a call to walk through what changed. Scope is agreed in writing before the first scan runs.',
+    label: 'A managed period',
+    body: 'A 30-day engagement: a full scan, every finding read by hand, a written report, and a re-scan after the fix. Scope is agreed in writing before the first scan runs.',
   },
   {
     label: 'Security or abuse',

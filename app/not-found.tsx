@@ -11,7 +11,7 @@ const LINKS = [
   { href: '/', label: 'Home', body: 'What the scanner does and how a scan runs.' },
   { href: '/features', label: 'Features', body: 'Every check the engine performs, and its limits.' },
   { href: '/pricing', label: 'Pricing', body: 'Plan limits for ports, scans and seats.' },
-  { href: '/contact', label: 'Contact', body: 'Report a wrong finding or ask about a retainer.' },
+  { href: '/contact', label: 'Contact', body: 'Report a wrong finding or ask about a managed period.' },
 ];
 
 export default function NotFound() {

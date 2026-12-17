@@ -24,7 +24,7 @@ export default function TermsPage() {
           {/* A fixed date, not `new Date()`: the previous line re-dated the document on every
               request, so the Terms claimed to have been revised daily and a reader had no way to
               know which version they had agreed to. */}
-          <p>Last updated: 12 December 2026</p>
+          <p>Last updated: 17 December 2026</p>
 
           <section>
             <h2 className="text-xl font-semibold text-heading mb-2">1. Acceptance of Terms</h2>
@@ -45,7 +45,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-heading mb-2">4. Plans, Payment and Refunds</h2>
             <p>A self-serve plan is a single 30-day period, charged once. It does not renew automatically, no card is stored for future charges, and the account returns to the Free plan when the period ends unless another period is purchased.</p>
-            <p className="mt-2">The Managed retainer is the one recurring option. It is invoiced monthly and continues month to month until either party gives 15 days&apos; written notice. Because it is invoiced rather than charged to a stored card, stopping it only requires telling us — nothing is taken automatically.</p>
+            <p className="mt-2">A Managed period is a single 30-day engagement of the same length. It is invoiced once, before the work starts, rather than charged to a stored card; it does not renew and nothing is taken automatically.</p>
             {/* The processor is described, not named. Naming one here is a promise the business cannot
                 keep while its card account is still being approved, and a legal page that promises a
                 processor the customer will not see at checkout is a false statement. The provider is

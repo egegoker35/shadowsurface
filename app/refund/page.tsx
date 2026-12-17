@@ -31,7 +31,7 @@ export default function RefundPage() {
         <h1 className="mb-3 text-[2.1rem] font-semibold leading-[1.12] tracking-[-0.03em]">
           Refund &amp; Cancellation Policy
         </h1>
-        <p className="mb-8 text-sm text-muted">Last updated: 12 December 2026</p>
+        <p className="mb-8 text-sm text-muted">Last updated: 17 December 2026</p>
 
         <div className="space-y-7 leading-relaxed">
           <section className="rounded-lg border border-line bg-panel px-5 py-4">
@@ -51,10 +51,10 @@ export default function RefundPage() {
               to the Free plan unless you buy another period.
             </p>
             <p className="mt-2">
-              The <strong>Managed retainer</strong> is the one recurring product: invoiced monthly,
-              continuing month to month until either side gives 15 days&apos; notice. It is billed by
-              invoice rather than charged to a stored card, so no payment is taken without a new
-              invoice being issued first.
+              A <strong>Managed</strong> period is a single 30-day engagement of the same shape,
+              invoiced once before the work starts rather than charged to a stored card. It does not
+              renew and nothing is taken automatically; another period only begins if a new invoice
+              is agreed and paid.
             </p>
           </section>
 
@@ -118,10 +118,8 @@ export default function RefundPage() {
               returns to Free on its own when the 30 days end.
             </p>
             <p className="mt-2">
-              For a Managed retainer, email billing@shadowsurface.app and the retainer stops at the
-              end of the 15-day notice period. The month already invoiced is not refunded pro rata
-              because that month&apos;s work has already been scheduled, and nothing further is
-              invoiced after it.
+              A Managed period is invoiced once for 30 days and ends on its own, so there is nothing
+              to cancel. To stop before the period ends, email billing@shadowsurface.app.
             </p>
             <p className="mt-2">
               If you want the account deleted before the period ends, ask and it is done — deleting

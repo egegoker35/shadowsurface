@@ -15,8 +15,8 @@ export const dynamic = 'force-dynamic';
  *
  * An agency is a better buyer than a single company because one signature covers dozens of
  * domains, and because the person signing already has the client relationship — they do not need
- * to be convinced that exposure matters, only that checking it is cheap enough to fold into a
- * retainer. So the page leads with the conversation they are already having, not with the scanner.
+ * to be convinced that exposure matters, only that checking it is cheap enough to fold into the
+ * work they already bill for. So the page leads with the conversation they are having, not the scanner.
  */
 export const metadata: Metadata = {
   title: 'Exposure scanning for agencies · ShadowSurface',
@@ -180,13 +180,6 @@ export default function AgenciesPage() {
               </span>
               <p className="mt-2 text-[1.9rem] font-semibold leading-none tracking-[-0.03em] text-heading">$1,999</p>
               <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-subtle">USD · invoiced · 30 days</p>
-              <p className="mt-1 text-[11.5px] text-muted">
-                Or $1,499 a month on a rolling retainer — see{' '}
-                <Link href="/pricing" className="text-brandLight underline underline-offset-2">
-                  pricing
-                </Link>
-                .
-              </p>
               <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
                 Managed: up to 50 domains per scan, every finding triaged by a person, a written
                 report you can put your logo next to, and a re-scan after the client fixes it.
@@ -213,7 +206,7 @@ export default function AgenciesPage() {
           </h2>
           <ol className="mt-4 grid gap-4 sm:grid-cols-3">
             {[
-              ['1. Baseline', 'Scan every domain in the retainer once. Keep the report as the “before” picture.'],
+              ['1. Baseline', 'Scan every domain in scope once. Keep the report as the “before” picture.'],
               ['2. Hand over', 'Send the shareable link. The client sees findings and evidence, not an account.'],
               ['3. Re-check', 'Scan again after the fix and diff the two runs: what closed, what is new.'],
             ].map(([t, d]) => (

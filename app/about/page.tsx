@@ -147,8 +147,8 @@ export default function AboutPage() {
           <p className="mt-3 text-[13px] leading-relaxed text-muted">{operatorDisclosure()}</p>
           <p className="mt-2 text-[13px] leading-relaxed text-muted">
             A card payment is processed by the payment provider, never by this site. Nothing about a
-            scan requires a card on file: a self-serve period is one charge, the managed retainer is
-            invoiced monthly, and the refund window is 14 days.
+            scan requires a card on file: a self-serve period is one charge, a managed period is
+            invoiced once for 30 days, and the refund window is 14 days.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
