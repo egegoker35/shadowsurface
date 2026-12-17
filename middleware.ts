@@ -63,6 +63,9 @@ export function middleware(req: NextRequest) {
     const url = req.nextUrl.clone();
     url.protocol = 'https:';
     url.host = host.slice(4);
+    // nextUrl carries the container's listening port (3000) behind the proxy; without clearing
+    // it the redirect would send visitors to shadowsurface.app:3000, which does not exist.
+    url.port = '';
     return harden(NextResponse.redirect(url, 308));
   }
 
