@@ -23,10 +23,14 @@ const trace = (...args: any[]) => {
 };
 
 // Wall-clock budgets. The outer runner fails a scan after 30 minutes and stores nothing,
-// so the engine stops starting new work at 24 minutes and returns what it has with a note.
-const SCAN_BUDGET_MS = 24 * 60 * 1000;
+// so the engine stops starting new work at 20 minutes and returns what it has with a note.
+// The last chunk is raced against that deadline, so no single stalled host can push the scan
+// past it.
+const SCAN_BUDGET_MS = 20 * 60 * 1000;
 // Active checks (path fuzzing, injection probes, CMS probes) on one host:port share this window.
 const WEB_ACTIVE_BUDGET_MS = 90 * 1000;
+// One hostname (all its IPs/ports) may not hold the scan longer than this.
+const SUBDOMAIN_BUDGET_MS = 5 * 60 * 1000;
 
 // ─── Top TCP Ports (1000+) ────────────────────────────────────────────────
 const TOP_PORTS: number[] = [
@@ -3098,16 +3102,21 @@ async function scanPortsOnAssets(subdomains: Record<string, string[]>, ports: nu
   for (let i=0; i<entries.length; i+=chunkSize) {
     if (Date.now() > deadlineAt) { trace('budget:stop', 'portscan', i, entries.length); break; }
     const chunk = entries.slice(i, i+chunkSize);
-    await Promise.all(chunk.map(async ([sub, ips]) => {
+    const chunkWork = Promise.all(chunk.map(async ([sub, ips]) => {
       if (Date.now() > deadlineAt) return;
       const tSub = Date.now();
+      // Per-subdomain cap: checked in every loop below, so even a host that answers slowly
+      // (or not at all) cannot keep this chunk alive past the budget.
+      const subDeadline = Math.min(deadlineAt, tSub + SUBDOMAIN_BUDGET_MS);
       trace('sub:begin', sub, ips.join(','));
       // A hostname can resolve to a private address (internal DNS, attacker-controlled
       // zone). Probing it would turn the scanner into an internal-network scanner, so
       // private, loopback and link-local answers are dropped before any connection.
       for (const ip of ips.filter((candidate) => !isPrivateIp(candidate))) {
+        if (Date.now() > subDeadline) { trace('budget:stop', 'sub', sub, 'ip', ip); break; }
         const pList = ports.slice(0,100);
         for (let p=0; p<pList.length; p+=portBatch) {
+          if (Date.now() > subDeadline) { trace('budget:stop', 'sub', sub, 'batch', p); break; }
           const tBatch = Date.now();
           await Promise.all(pList.slice(p, p+portBatch).map(async (port) => {
             try {
@@ -3136,12 +3145,12 @@ async function scanPortsOnAssets(subdomains: Record<string, string[]>, ports: nu
                 let waf: string | null = null;
                 let web: any = null;
                 let techsWeb: Array<{ name: string; category: string; version?: string }> = [];
-                if (port===80 || port===443 || port===8080 || port===8443 || /HTTP|Web|Proxy/i.test(svc)) {
+                if ((Date.now() <= subDeadline) && (port===80 || port===443 || port===8080 || port===8443 || /HTTP|Web|Proxy/i.test(svc))) {
                   try {
                     const proto = port===443||port===8443 ? 'https' : 'http';
                     // Active checks on this host:port share a wall-clock window (and never outlive
                     // the scan budget), so one slow or rate-limiting host cannot stall the scan.
-                    const webDeadline = Math.min(deadlineAt, Date.now() + WEB_ACTIVE_BUDGET_MS);
+                    const webDeadline = Math.min(subDeadline, Date.now() + WEB_ACTIVE_BUDGET_MS);
                     let tWeb = Date.now();
                     web = await fetchURL(`${proto}://${sub}:${port}`, 'GET', undefined, undefined, timeout);
                     trace('web:fetch', sub, port, Date.now()-tWeb, 'status', web.status, 'redirects', web.redirectUrls.length);
@@ -3295,6 +3304,16 @@ async function scanPortsOnAssets(subdomains: Record<string, string[]>, ports: nu
       }
       trace('sub:end', sub, Date.now()-tSub);
     }));
+    // Hard stop for the chunk: if the deadline passes while a worker is still awaiting a
+    // socket, hand back the assets collected so far instead of waiting for it. Workers check
+    // subDeadline at every loop, so they exit on their own shortly after.
+    const remaining = Math.max(1, deadlineAt - Date.now());
+    let stopTimer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      chunkWork,
+      new Promise<void>((resolve) => { stopTimer = setTimeout(resolve, remaining); }),
+    ]);
+    if (stopTimer) clearTimeout(stopTimer);
   }
   // Dedupe assets by subdomain+port (same subdomain via multiple IPs creates duplicates)
   const assetMap = new Map<string, DiscoveredAsset>();
@@ -3672,6 +3691,7 @@ export class ScannerEngine {
   }
 
   async runScan(type: string = 'full', portLimit = 100, cveLimit: 'lite'|'full'='full'): Promise<ScanResult> {
+    this.scanDeadline = Date.now() + SCAN_BUDGET_MS;
     switch (type) {
       case 'subdomain': return this.runSubdomainOnly();
       case 'port': return this.runPortOnly(portLimit);
@@ -3718,7 +3738,7 @@ export class ScannerEngine {
   async runPortOnly(portLimit=50): Promise<ScanResult> {
     const start = Date.now();
     const subdomains = await this.enumerateSubdomains();
-    const assets = await scanPortsOnAssets(subdomains, TOP_PORTS.slice(0, portLimit));
+    const assets = await scanPortsOnAssets(subdomains, TOP_PORTS.slice(0, portLimit), 5000, this.scanDeadline);
     dedupeFindings(assets);
     consolidateFindings(assets);
     calculateRiskScores(assets, []);
@@ -3735,7 +3755,7 @@ export class ScannerEngine {
     const start = Date.now();
     const [subdomains, dnsInfo] = await Promise.all([this.enumerateSubdomains(), analyzeDNS(this.target)]);
     console.info(`[scan] ${this.target} discovery: ${Object.keys(subdomains).length} subdomain(s) in ${Date.now()-start}ms`);
-    const assets = await scanPortsOnAssets(subdomains, TOP_PORTS.slice(0, portLimit));
+    const assets = await scanPortsOnAssets(subdomains, TOP_PORTS.slice(0, portLimit), 5000, this.scanDeadline);
     console.info(`[scan] ${this.target} portscan: ${assets.length} asset(s), ${Date.now()-start}ms elapsed`);
     for (const asset of assets) {
       const cves = mapCVEs([{name: asset.technology || '', version: asset.version || ''}]).filter(c=>!asset.cves.includes(c.id));
