@@ -55,6 +55,8 @@ export type ReportData = {
   expiresAt?: Date | string | null;
   /** Shown as a banner. A sample must say so on the page itself, not just in the caption. */
   sample?: boolean;
+  /** Engine scope notes (time budget reached, hosts skipped); a partial scan must say so. */
+  limitations?: string[];
 };
 
 function fmt(value: Date | string) {
@@ -80,7 +82,7 @@ export function deriveRisk(findings: ReportFinding[], stored?: string | null): s
 }
 
 export function ReportView({ data }: { data: ReportData }) {
-  const { target, findings, services, sample, expiresAt } = data;
+  const { target, findings, services, sample, expiresAt, limitations } = data;
   const scannedAt = fmt(data.scannedAt);
 
   const counts = SEV_ORDER.map((s) => ({ s, n: findings.filter((f) => f.severity === s).length })).filter((x) => x.n > 0);
@@ -245,6 +247,13 @@ export function ReportView({ data }: { data: ReportData }) {
               HTTP response headers, listening services and known-version matches. It is not a penetration test —
               no exploit was attempted, and no authenticated area was accessed.
             </p>
+            {limitations && limitations.length > 0 && (
+              <ul className="mt-3 space-y-1 text-[12px] text-severityText">
+                {limitations.map((note, i) => (
+                  <li key={i}>• {note}</li>
+                ))}
+              </ul>
+            )}
             <p className="mt-3 text-[12.5px] text-muted">
               Want the full report, or a scan of the domains this one did not cover?{' '}
               <Link href="/contact" className="text-brandLight underline underline-offset-2">

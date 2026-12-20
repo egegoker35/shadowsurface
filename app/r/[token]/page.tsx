@@ -152,6 +152,9 @@ export default async function SharedReport({ params }: { params: Promise<{ token
         findings,
         services,
         expiresAt: link.expiresAt,
+        limitations: Array.isArray(result?.executiveSummary?.scanLimitations)
+          ? (result.executiveSummary.scanLimitations as string[]).slice(0, 4)
+          : undefined,
       }}
     />
   );
