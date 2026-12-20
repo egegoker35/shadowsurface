@@ -48,8 +48,15 @@ function collectFindings(result: any, assets: any[]): ReportFinding[] {
     let evidence = f.evidence ? String(f.evidence) : undefined;
 
     if (isCookie) {
+      // Keep the engine's distinction: the HttpOnly finding is medium, the SameSite one is low.
+      // Rewriting every cookie finding as "without the HttpOnly flag" listed the SameSite issue
+      // twice under that wording.
       const cookieName = String(f.evidence || '').split('=')[0].trim().slice(0, 60);
-      description = `Session cookie${cookieName ? ` (${cookieName})` : ''} set without the HttpOnly flag`;
+      const raw = String(f.description || f.title || '');
+      const missing = /samesite/i.test(raw) ? 'SameSite attribute' : /httponly/i.test(raw) ? 'HttpOnly flag' : null;
+      description = missing
+        ? `Session cookie${cookieName ? ` (${cookieName})` : ''} set without the ${missing}`
+        : raw || `Session cookie${cookieName ? ` (${cookieName})` : ''} misconfigured`;
       evidence = cookieName ? `${cookieName}=<redacted>` : undefined;
     }
 
