@@ -10,6 +10,7 @@ import type { DiscoveredAsset, CloudAsset, ScanResult, Finding, WebVuln, WebVuln
 import { scanAgentSurface } from './agentSurface';
 import { isHostWithinDomain } from './hostnames';
 import { isPrivateIp } from '@/lib/middleware/security';
+import { bodyPatternMatches, structuralMarkup } from './techMarkup';
 
 const genId = () => Math.random().toString(36).substring(2, 14);
 
@@ -1812,6 +1813,9 @@ function cleanVersion(v?: string): string | undefined {
 function detectTechnologies(headers: Record<string, string>, body: string): Array<{ name: string; category: string; version?: string }> {
   const found: Array<{ name: string; category: string; version?: string }> = [];
   const seen = new Set<string>();
+  // Weak (single-word) body signatures are matched against the tag/title markup only, so a page
+  // that mentions a product is not mistaken for running it — see lib/scanner/techMarkup.ts.
+  const markup = structuralMarkup(body);
   for (const tech of TECH_PATTERNS) {
     let matched = false;
     let version: string | undefined;
@@ -1820,7 +1824,7 @@ function detectTechnologies(headers: Record<string, string>, body: string): Arra
         const headerValue = headers[pat.key.toLowerCase()];
         if (headerValue !== undefined && pat.value.test(headerValue)) { matched = true; if (pat.versionRegex) { const m = headerValue.match(pat.versionRegex); if (m) version = m[1]; }}
       } else if (pat.type === 'body') {
-        if (pat.value.test(body)) { matched = true; if (pat.versionRegex) { const m = body.match(pat.versionRegex); if (m) version = m[1]; }}
+        if (bodyPatternMatches(pat.value, body, markup)) { matched = true; if (pat.versionRegex) { const m = body.match(pat.versionRegex); if (m) version = m[1]; }}
       } else if (pat.type === 'meta') {
         const meta = /<meta[^>]*name=["']?generator["']?[^>]*content=["']?([^"']+)["']?/i.exec(body);
         if (meta && pat.value.test(meta[1])) { matched = true; if (pat.versionRegex) { const m = meta[1].match(pat.versionRegex); if (m) version = m[1]; }}
