@@ -80,6 +80,10 @@ export default function ScanDetailPage() {
   const highFindings = allFindings.filter((f: any) => f.severity === 'high');
   const mediumFindings = allFindings.filter((f: any) => f.severity === 'medium');
   const lowFindings = allFindings.filter((f: any) => f.severity === 'low');
+  // The card is labelled Critical/High, so it counts critical and high findings. It used to read
+  // stats.highRiskCount, which counts assets scoring 70-85 — a scan with six high findings and
+  // no asset above 70 showed "Critical/High 0" next to a chart listing High (6).
+  const criticalHighCount = criticalFindings.length + highFindings.length;
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -126,7 +130,7 @@ export default function ScanDetailPage() {
         </div>
         <div className="bg-sev-critical/20 border border-sev-critical/35 rounded-xl p-5">
           <div className="text-sev-critical text-xs uppercase tracking-wider mb-1">Critical/High</div>
-          <div className="text-2xl font-bold text-sev-critical">{stats.highRiskCount || 0}</div>
+          <div className="text-2xl font-bold text-sev-critical">{criticalHighCount}</div>
         </div>
         <div className="bg-panel border border-line rounded-xl p-5">
           <div className="text-subtle text-xs uppercase tracking-wider mb-1">Duration</div>
