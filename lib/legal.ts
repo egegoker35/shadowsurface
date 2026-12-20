@@ -20,6 +20,8 @@ export const LEGAL_ENTITY = {
   address: (process.env.LEGAL_ENTITY_ADDRESS || '').trim(),
   /** Turkish tax number (VKN) or the equivalent registration number. */
   taxId: (process.env.LEGAL_ENTITY_TAX_ID || '').trim(),
+  /** Reachable phone number for the seller, shown once the business has one. */
+  phone: (process.env.LEGAL_ENTITY_PHONE || '').trim(),
   country: (process.env.LEGAL_ENTITY_COUNTRY || 'Türkiye').trim(),
 };
 
@@ -48,7 +50,8 @@ export function operatorName(): string {
  */
 export function operatorDisclosure(): string {
   if (legalEntityConfigured) {
-    return `ShadowSurface is operated by ${LEGAL_ENTITY.name}, ${LEGAL_ENTITY.address}. Every invoice is issued under that name and tax number.`;
+    const phone = LEGAL_ENTITY.phone ? ` Phone: ${LEGAL_ENTITY.phone}.` : '';
+    return `ShadowSurface is operated by ${LEGAL_ENTITY.name}, ${LEGAL_ENTITY.address}.${phone} Every invoice is issued under that name and tax number.`;
   }
   return `ShadowSurface is run by ${FOUNDER.name}, an individual based in ${FOUNDER.location}. Every invoice carries the seller's full legal name and tax number, so the entity you paid is always on paper — if you need those details before you pay, ask billing@shadowsurface.app.`;
 }

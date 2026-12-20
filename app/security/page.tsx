@@ -55,7 +55,7 @@ const DATA: Array<[string, string]> = [
   ['Who can see scan data', 'Members of your organization, and platform operators for support and abuse handling. We do not sell or share it.'],
   ['Retention', 'Scan results stay until you delete them or close the workspace. Deleting a workspace removes its scans, domains, keys and webhooks.'],
   ['Backups', 'The managed database keeps automated daily backups with a short retention window.'],
-  ['Subprocessors', 'DigitalOcean (application hosting and managed PostgreSQL/Redis) and Resend (transactional email). Both process data on our instructions.'],
+  ['Subprocessors', 'DigitalOcean (hosting, managed PostgreSQL/Redis), Cloudflare (DNS, CDN, DDoS protection), Creem (card payments) and Resend (transactional email). Each processes data on our instructions under a data processing agreement; the privacy policy lists them with their location.'],
 ];
 
 export default function SecurityPage() {
@@ -123,7 +123,7 @@ export default function SecurityPage() {
           <p className="text-[14px] leading-relaxed text-muted">
             For a security questionnaire, data processing agreement, or architecture questions before a
             purchase, write to <span className="font-medium text-heading">{SECURITY_EMAIL}</span>{' '}
-            or use the <Link href="/contact" className="text-brand underline decoration-brand/40 underline-offset-2">contact form</Link>.
+            or use the <Link href="/contact" className="text-brand underline decoration-brand/40 underline-offset-2">contact page</Link>.
           </p>
         </section>
       </div>

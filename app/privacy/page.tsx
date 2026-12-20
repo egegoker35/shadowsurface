@@ -25,7 +25,7 @@ export const metadata: Metadata = {
  */
 // Bumped when the card processor changed: a policy that names a different processor than the one
 // a customer sees at checkout is worse than one that names none at all.
-const LAST_UPDATED = '12 December 2026';
+const LAST_UPDATED = '20 December 2026';
 
 export default function PrivacyPage() {
   return (
@@ -249,6 +249,11 @@ export default function PrivacyPage() {
               establish or defend a legal claim. We will tell you about such a request unless we are
               legally barred from doing so.
             </p>
+            <p className="mt-2 text-[13.5px]">
+              Business customers can ask for a data processing agreement (DPA) covering these
+              providers and the safeguards below, at{' '}
+              <span className="text-brandLight">privacy@shadowsurface.app</span>.
+            </p>
           </section>
 
           <section>
@@ -258,6 +263,11 @@ export default function PrivacyPage() {
               European Commission&apos;s Standard Contractual Clauses, or on the provider&apos;s
               certification under the EU–US Data Privacy Framework where it applies. Where a transfer
               is not covered, we do not make it.
+            </p>
+            <p className="mt-2">
+              For transfers subject to the Turkish Personal Data Protection Law (KVKK), we rely on the
+              mechanisms provided for in KVKK Article 9 — a standard contractual clause, or explicit
+              consent where the law requires it.
             </p>
           </section>
 
@@ -308,9 +318,13 @@ export default function PrivacyPage() {
             <h2 className="mb-3 text-xl font-semibold text-heading">10. Cookies and local storage</h2>
             <p>
               This site sets no advertising or tracking cookies, which is why there is no cookie
-              banner to dismiss. What it does store is an authentication token in your browser&apos;s
-              local storage — <code className="font-mono text-[12.5px] text-brandLight">ss_token</code>{' '}
-              for the dashboard and{' '}
+              banner to dismiss. What is stored without asking is limited to what the service needs
+              to work: our CDN provider Cloudflare sets one strictly-necessary security cookie,{' '}
+              <code className="font-mono text-[12.5px] text-brandLight">__cf_bm</code> (about 30
+              minutes), to tell human visitors from automated traffic, and an authentication token
+              lives in your browser&apos;s local storage —{' '}
+              <code className="font-mono text-[12.5px] text-brandLight">ss_token</code> for the
+              dashboard and{' '}
               <code className="font-mono text-[12.5px] text-brandLight">ss_admin_token</code> for the
               admin console. Clearing site data signs you out; nothing else is affected.
             </p>
