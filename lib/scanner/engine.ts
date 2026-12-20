@@ -11,8 +11,22 @@ import { scanAgentSurface } from './agentSurface';
 import { isHostWithinDomain } from './hostnames';
 import { isPrivateIp } from '@/lib/middleware/security';
 import { bodyPatternMatches, structuralMarkup } from './techMarkup';
+import { applyLegacyTls, probeLegacyTls } from './tlsProbe';
+import { isAdminerLogin, isPhpMyAdminLogin } from './adminPanels';
 
 const genId = () => Math.random().toString(36).substring(2, 14);
+
+// SCAN_TRACE=1 prints per-phase timings, for diagnosing slow scans in development.
+const SCAN_TRACE = process.env.SCAN_TRACE === '1';
+const trace = (...args: any[]) => {
+  if (SCAN_TRACE) console.info('[trace]', ...args);
+};
+
+// Wall-clock budgets. The outer runner fails a scan after 30 minutes and stores nothing,
+// so the engine stops starting new work at 24 minutes and returns what it has with a note.
+const SCAN_BUDGET_MS = 24 * 60 * 1000;
+// Active checks (path fuzzing, injection probes, CMS probes) on one host:port share this window.
+const WEB_ACTIVE_BUDGET_MS = 90 * 1000;
 
 // ─── Top TCP Ports (1000+) ────────────────────────────────────────────────
 const TOP_PORTS: number[] = [
@@ -1766,6 +1780,14 @@ interface TlsObservation {
 interface ProbeResult { status: number; body: string; headers: Record<string,string>; tls?: TlsObservation }
 function bannerGrab(host: string, port: number, timeout = 10000, payload?: string, hostHeader?: string): Promise<ProbeResult> {
   return new Promise((resolve) => {
+    let settled = false;
+    let hardTimer: ReturnType<typeof setTimeout> | undefined;
+    const finish = (r: ProbeResult) => {
+      if (settled) return;
+      settled = true;
+      if (hardTimer) clearTimeout(hardTimer);
+      resolve(r);
+    };
     const isHttps = port === 443 || port === 8443;
     const client = isHttps ? httpsRequest : httpRequest;
     const h = hostHeader || host;
@@ -1794,11 +1816,14 @@ function bannerGrab(host: string, port: number, timeout = 10000, payload?: strin
         } catch {}
       }
       res.on('data',c=>data+=c); 
-      res.on('end',()=>resolve({status: res.statusCode || 200, body: data.slice(0,1024), headers: hdrs, tls})); 
-      res.on('error',()=>resolve({status: 0, body:'', headers: hdrs, tls})); 
+      res.on('end',()=>finish({status: res.statusCode || 200, body: data.slice(0,1024), headers: hdrs, tls})); 
+      res.on('error',()=>finish({status: 0, body:'', headers: hdrs, tls})); 
     });
-    req.setTimeout(timeout, () => { req.destroy(); resolve({status: 0, body:'', headers: hdrs}); });
-    req.on('error', () => resolve({status: 0, body:'', headers: hdrs}));
+    req.setTimeout(timeout, () => { if (settled) return; req.destroy(); finish({status: 0, body:'', headers: hdrs}); });
+    req.on('error', () => finish({status: 0, body:'', headers: hdrs}));
+    // Hard ceiling: request.setTimeout only arms inactivity on the socket and has been
+    // observed firing late under connect stalls. A stalled probe must never outlive its batch.
+    hardTimer = setTimeout(() => { if (settled) return; try { req.destroy(); } catch {} finish({status: 0, body: '', headers: hdrs}); }, timeout + 1000);
     req.end();
   });
 }
@@ -2126,9 +2151,10 @@ const COMMON_PATHS: string[] = [
   '/api/healthz','/api/readyz','/api/livez','/healthz','/readyz','/livez',
 ];
 
-async function probePaths(baseUrl: string, timeout=8000): Promise<WebVuln[]> {
+async function probePaths(baseUrl: string, timeout=8000, deadlineAt = Number.POSITIVE_INFINITY): Promise<WebVuln[]> {
   const vulns: WebVuln[] = [];
   const foundPaths: string[] = [];
+  if (Date.now() > deadlineAt) return vulns;
   const u = new URL(baseUrl);
   const proto = u.protocol;
   const tests = COMMON_PATHS.slice(0,40); // limit for serverless performance
@@ -2162,8 +2188,11 @@ async function probePaths(baseUrl: string, timeout=8000): Promise<WebVuln[]> {
           }
         }
         if (p === '/phpmyadmin' || p === '/myadmin' || p === '/pma' || p === '/adminer.php') {
-          if (res.body.includes('phpMyAdmin') || res.body.includes('Adminer') || res.body.includes('pma_username')) {
-            vulns.push({ type: 'exposed_admin', severity: 'high', url: testUrl, description: `Database admin panel exposed: ${p}`, evidence: `Status ${res.status}`, confidence: 'confirmed' });
+          // Require the panel's own login form. A redirect to a control-panel login (Plesk) that
+          // merely mentions "phpMyAdmin" in its HTML is not an exposed phpMyAdmin.
+          const panel = p === '/adminer.php' ? isAdminerLogin(res.body) : isPhpMyAdminLogin(res.body);
+          if (panel) {
+            vulns.push({ type: 'exposed_admin', severity: 'high', url: testUrl, description: `Database admin panel exposed: ${p}`, evidence: `Login form served with HTTP ${res.status}`, confidence: 'confirmed' });
           }
         }
         if (p === '/wp-admin' && res.status !== 404 && (res.body.includes('wp-login') || res.body.includes('wordpress'))) {
@@ -2250,12 +2279,16 @@ async function crawlEndpoints(baseUrl: string, html: string): Promise<string[]> 
   return Array.from(found).slice(0, 60);
 }
 
-async function testParameterInjection(baseUrl: string, headers: Record<string, string>, body: string, status: number, timeout=8000): Promise<WebVuln[]> {
+async function testParameterInjection(baseUrl: string, headers: Record<string, string>, body: string, status: number, timeout=8000, deadlineAt = Number.POSITIVE_INFINITY): Promise<WebVuln[]> {
   const vulns: WebVuln[] = [];
   const u = new URL(baseUrl);
   const base = `${u.protocol}//${u.host}${u.pathname}`;
   if (status >= 400 && status !== 404) return vulns; // skip error pages
+  // Every probe phase checks this wall-clock deadline so a slow or rate-limiting host cannot
+  // stretch one asset's active checks without bound. Skipped phases simply contribute no finding.
+  const overBudget = () => Date.now() > deadlineAt;
 
+  if (overBudget()) return vulns;
   // Active SQLi probe: send quote and apostrophe to common param names
   const sqlPayloads = ["'", "\"", "'--", "';", "\"\"", "' OR '1'='1", "1' AND 1=1--", "1' AND 1=2--"];
   const commonParams = ['id','page','user','search','q','query','s','cat','category','product','item','news','article','post','type','filter','sort','order','limit','offset','ref','token','key','code','name','email','username','password','file','path','url','redirect','return','callback','action','do','cmd','exec','run','view','preview','format','output','lang','locale','currency','amount','price','quantity','sku','ean','upc','isbn','issn','doi','ref_id','referrer','source','medium','campaign','term','content','gclid','fbclid','utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
@@ -2264,6 +2297,7 @@ async function testParameterInjection(baseUrl: string, headers: Record<string, s
   const baselineText = body || '';
   const paramBatch = commonParams.slice(0, 18);
   await Promise.all(paramBatch.map(async (param) => {
+    if (overBudget()) return;
     for (const payload of sqlPayloads.slice(0, 2)) { // limit for performance
       try {
         const testUrl = `${base}?${param}=${encodeURIComponent(payload)}`;
@@ -2284,10 +2318,12 @@ async function testParameterInjection(baseUrl: string, headers: Record<string, s
     }
   }));
 
+  if (overBudget()) return vulns;
   // Reflected XSS. Only a VERBATIM reflection counts, and only in an HTML response.
   const xssPayloads = ['"><ssx9z>', '<svg/onload=ssx9z(1)>'];
   const xssParams = ['q','search','query','s','term','name','message','comment','subject','body','content','text','title','desc','description','label','tag','keyword','redirect','return','url','link','href','src','path','file','callback'];
   await Promise.all(xssParams.slice(0, 12).map(async (param) => {
+    if (overBudget()) return;
     for (const payload of xssPayloads) {
       try {
         const testUrl = `${base}?${param}=${encodeURIComponent(payload)}`;
@@ -2314,12 +2350,14 @@ async function testParameterInjection(baseUrl: string, headers: Record<string, s
     }
   }));
 
+  if (overBudget()) return vulns;
   // Command injection. The marker must be absent from the page without the payload; the old
   // pattern also matched the bare words "root", "daemon" and "usr/bin", which appear on
   // countless ordinary pages.
   const cmdPayloads = [';id', '|id', ';whoami', '|whoami'];
   const cmdParams = ['host','ip','cmd','exec','command','run','ping','target','url','path','file','domain','address','name','input'];
   await Promise.all(cmdParams.slice(0, 8).map(async (param) => {
+    if (overBudget()) return;
     for (const payload of cmdPayloads.slice(0, 2)) {
       try {
         const testUrl = `${base}?${param}=${encodeURIComponent(payload)}`;
@@ -2339,6 +2377,7 @@ async function testParameterInjection(baseUrl: string, headers: Record<string, s
     }
   }));
 
+  if (overBudget()) return vulns;
   // Active SSRF probe — only definitive internal-content markers + control comparison (no bare localhost/127.0.0.1 body matches)
   const ssrfPayloads = ['http://169.254.169.254/latest/meta-data/', 'http://169.254.169.254/latest/meta-data/iam/security-credentials/', 'file:///etc/passwd'];
   const ssrfParams = ['url','path','file','image','avatar','logo','photo','doc','download','redirect','return','callback','next','target','link','href','src','uri','host','domain','site','page','web','api','endpoint','service','proxy','fetch','load','import','include','require','source','origin','referer','request'];
@@ -2347,6 +2386,7 @@ async function testParameterInjection(baseUrl: string, headers: Record<string, s
   // The same signature in the control page means the content is the site's own, not fetched by us.
   const INTERNAL_CONTENT_RX = /ami-id|instance-id|local-ipv4|iam\/security-credentials|root:x:0:0|daemon:x:|bin:x:|sys:x:/i;
   await Promise.all(ssrfParams.slice(0,10).map(async (param) => {
+    if (overBudget()) return;
     for (const payload of ssrfPayloads) {
       try {
         const testUrl = `${base}?${param}=${encodeURIComponent(payload)}`;
@@ -2361,12 +2401,14 @@ async function testParameterInjection(baseUrl: string, headers: Record<string, s
     }
   }));
 
+  if (overBudget()) return vulns;
   // Open Redirect probe — baseline Location comparison + external-host check
   const redirectPayloads = ['https://evil.com', '//evil.com', '/\\evil.com', 'http://evil.com', 'https://www.google.com'];
   const redirectParams = ['redirect','return','next','url','link','target','goto','return_url','callback','continue','forward','dest','destination','redir','uri','path','to','from','source','ref','referrer'];
   let baselineLoc = '';
   try { const baseRes = await fetchURL(base, 'GET', { 'Connection': 'close' }, undefined, timeout); baselineLoc = baseRes.headers['location'] || ''; } catch {}
   await Promise.all(redirectParams.slice(0,10).map(async (param) => {
+    if (overBudget()) return;
     for (const payload of redirectPayloads) {
       try {
         const testUrl = `${base}?${param}=${encodeURIComponent(payload)}`;
@@ -2385,6 +2427,7 @@ async function testParameterInjection(baseUrl: string, headers: Record<string, s
     }
   }));
 
+  if (overBudget()) return vulns;
   // LFI / Path Traversal probe
   const lfiPayloads = ['../../../etc/passwd', '..\\..\\..\\windows\\win.ini', '....//....//....//etc/passwd', '%252e%252e%252fetc%252fpasswd', '/etc/passwd%00', '..%2f..%2f..%2fetc%2fpasswd'];
   const lfiParams = ['file','path','page','template','view','document','folder','directory','include','require','load','read','open','dir','filename','filepath','log','config','data'];
@@ -2394,6 +2437,7 @@ async function testParameterInjection(baseUrl: string, headers: Record<string, s
   let lfiControl = baselineText;
   try { const c = await fetchURL(`${base}?${lfiParams[0]}=index`, 'GET', { 'Connection': 'close' }, undefined, timeout); lfiControl += '\n' + c.body; } catch {}
   await Promise.all(lfiParams.slice(0,8).map(async (param) => {
+    if (overBudget()) return;
     for (const payload of lfiPayloads.slice(0,3)) {
       try {
         const testUrl = `${base}?${param}=${encodeURIComponent(payload)}`;
@@ -2406,6 +2450,7 @@ async function testParameterInjection(baseUrl: string, headers: Record<string, s
     }
   }));
 
+  if (overBudget()) return vulns;
   // CORS misconfiguration probe
   try {
     const res = await fetchURL(base, 'GET', { 'Origin': 'https://evil.com', 'Connection': 'close' }, undefined, timeout);
@@ -2443,9 +2488,10 @@ async function testParameterInjection(baseUrl: string, headers: Record<string, s
 }
 
 // ─── CMS / Framework Prober ─────────────────────────────────────────────────
-async function probeCMS(url: string, body: string, headers: Record<string, string>, timeout=8000): Promise<{ techs: {name:string,version?:string}[]; vulns: WebVuln[] }> {
+async function probeCMS(url: string, body: string, headers: Record<string, string>, timeout=8000, deadlineAt = Number.POSITIVE_INFINITY): Promise<{ techs: {name:string,version?:string}[]; vulns: WebVuln[] }> {
   const techs: {name:string,version?:string}[] = [];
   const vulns: WebVuln[] = [];
+  if (Date.now() > deadlineAt) return { techs, vulns };
   const u = new URL(url);
   const proto = `${u.protocol}//${u.host}`;
 
@@ -2731,6 +2777,16 @@ export async function analyzeSSLInfo(headers: Record<string, string>, url: strin
           info.weakCipher = /RC4|DES|3DES|MD5|NULL|EXPORT|anon/i.test(cert.cipher);
         }
       }
+      // A default handshake always negotiates the newest protocol the server offers, so TLS 1.3
+      // hides a server that also accepts TLS 1.0 or 1.1. Ask for those versions explicitly:
+      // a completed handshake is proof of acceptance, an alert or timeout is not. Only an
+      // endpoint that answered TLS at all is probed, so a dead host never produces a finding.
+      if (info.certPresent) {
+        try {
+          const legacy = await probeLegacyTls(host, port, Math.min(timeoutMs, 4000));
+          applyLegacyTls(info, legacy);
+        } catch {}
+      }
     } catch {}
   }
 
@@ -2760,14 +2816,15 @@ export function gradeSSL(info: SSLInfo): DiscoveredAsset['sslGrade'] {
  *   undefined -> the lookup itself failed; no conclusion may be drawn from it
  */
 async function dohQuery(name: string, type: string, timeoutMs = 6000): Promise<Array<{ data: string }> | undefined> {
+  // The abort timer must stay armed until the body has been read: clearing it right after
+  // the headers arrive let a slow or stalled response body block the scan indefinitely.
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`, {
       headers: { accept: 'application/dns-json' },
       signal: ctrl.signal,
     });
-    clearTimeout(timer);
     if (!res.ok) return undefined;
     const json: any = await res.json();
     if (json?.Status === 3) return [];                                    // NXDOMAIN: definitively absent
@@ -2775,6 +2832,8 @@ async function dohQuery(name: string, type: string, timeoutMs = 6000): Promise<A
     return Array.isArray(json?.Answer) ? json.Answer.map((a: any) => ({ data: String(a?.data ?? '') })) : [];
   } catch {
     return undefined;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -3031,20 +3090,25 @@ async function scanCloud(domain: string): Promise<CloudAsset[]> {
 }
 
 // ─── Port Scanner ─────────────────────────────────────────────────────────
-async function scanPortsOnAssets(subdomains: Record<string, string[]>, ports: number[], timeout=5000): Promise<DiscoveredAsset[]> {
+async function scanPortsOnAssets(subdomains: Record<string, string[]>, ports: number[], timeout=5000, deadlineAt = Number.POSITIVE_INFINITY): Promise<DiscoveredAsset[]> {
   const assets: DiscoveredAsset[] = [];
   const entries = Object.entries(subdomains);
   const chunkSize = 8;
   const portBatch = 32;
   for (let i=0; i<entries.length; i+=chunkSize) {
+    if (Date.now() > deadlineAt) { trace('budget:stop', 'portscan', i, entries.length); break; }
     const chunk = entries.slice(i, i+chunkSize);
     await Promise.all(chunk.map(async ([sub, ips]) => {
+      if (Date.now() > deadlineAt) return;
+      const tSub = Date.now();
+      trace('sub:begin', sub, ips.join(','));
       // A hostname can resolve to a private address (internal DNS, attacker-controlled
       // zone). Probing it would turn the scanner into an internal-network scanner, so
       // private, loopback and link-local answers are dropped before any connection.
       for (const ip of ips.filter((candidate) => !isPrivateIp(candidate))) {
         const pList = ports.slice(0,100);
         for (let p=0; p<pList.length; p+=portBatch) {
+          const tBatch = Date.now();
           await Promise.all(pList.slice(p, p+portBatch).map(async (port) => {
             try {
               const probe = await bannerGrab(ip, port, 5000, undefined, sub);
@@ -3075,17 +3139,30 @@ async function scanPortsOnAssets(subdomains: Record<string, string[]>, ports: nu
                 if (port===80 || port===443 || port===8080 || port===8443 || /HTTP|Web|Proxy/i.test(svc)) {
                   try {
                     const proto = port===443||port===8443 ? 'https' : 'http';
+                    // Active checks on this host:port share a wall-clock window (and never outlive
+                    // the scan budget), so one slow or rate-limiting host cannot stall the scan.
+                    const webDeadline = Math.min(deadlineAt, Date.now() + WEB_ACTIVE_BUDGET_MS);
+                    let tWeb = Date.now();
                     web = await fetchURL(`${proto}://${sub}:${port}`, 'GET', undefined, undefined, timeout);
+                    trace('web:fetch', sub, port, Date.now()-tWeb, 'status', web.status, 'redirects', web.redirectUrls.length);
                     const finalUrl = web.redirectUrls[web.redirectUrls.length-1] || `${proto}://${sub}:${port}`;
+                    tWeb = Date.now();
                     webVulns = await detectWebVulnsAdvanced(finalUrl, web.headers, web.body, web.status);
+                    trace('web:passive', sub, port, Date.now()-tWeb);
                     // Active path fuzzing
-                    try { const pathVulns = await probePaths(finalUrl, timeout); webVulns.push(...pathVulns); } catch {}
+                    tWeb = Date.now();
+                    try { const pathVulns = await probePaths(finalUrl, timeout, webDeadline); webVulns.push(...pathVulns); } catch {}
+                    trace('web:paths', sub, port, Date.now()-tWeb);
                     // Active parameter injection testing
-                    try { const injectVulns = await testParameterInjection(finalUrl, web.headers, web.body, web.status, timeout); webVulns.push(...injectVulns); } catch {}
+                    tWeb = Date.now();
+                    try { const injectVulns = await testParameterInjection(finalUrl, web.headers, web.body, web.status, timeout, webDeadline); webVulns.push(...injectVulns); } catch {}
+                    trace('web:injection', sub, port, Date.now()-tWeb);
                     // Lightweight same-origin endpoint discovery (links, forms, inline API paths)
                     try { discoveredEndpoints = await crawlEndpoints(finalUrl, web.body); } catch {}
                     // CMS / framework deep probe
-                    try { const cmsRes = await probeCMS(finalUrl, web.body, web.headers, timeout); if (cmsRes.techs.length) { techs.push(...cmsRes.techs.map(t => ({...t, category: 'CMS'}))); cves.push(...mapCVEs(cmsRes.techs.map(t => ({...t, category: 'CMS'}))).filter(c=>!cves.some(ex=>ex.id===c.id))); } webVulns.push(...cmsRes.vulns); } catch {}
+                    tWeb = Date.now();
+                    try { const cmsRes = await probeCMS(finalUrl, web.body, web.headers, timeout, webDeadline); if (cmsRes.techs.length) { techs.push(...cmsRes.techs.map(t => ({...t, category: 'CMS'}))); cves.push(...mapCVEs(cmsRes.techs.map(t => ({...t, category: 'CMS'}))).filter(c=>!cves.some(ex=>ex.id===c.id))); } webVulns.push(...cmsRes.vulns); } catch {}
+                    trace('web:cms', sub, port, Date.now()-tWeb);
                     techsWeb = detectTechnologies(web.headers, web.body);
                     cves.push(...mapCVEs(techsWeb).filter(c=>!cves.some(ex=>ex.id===c.id)));
                     waf = detectWAF(web.headers);
@@ -3135,7 +3212,14 @@ async function scanPortsOnAssets(subdomains: Record<string, string[]>, ports: nu
                     if (serverHdrWeb && /\d/.test(serverHdrWeb)) findings.push({ type:'info_disclosure', severity:'low', port, service:svc, description:'Server header exposes version information', evidence: serverHdrWeb.slice(0,60) });
                     // SSL findings from analyzeSSLInfo (HSTS covered by the missing_header loop above)
                     if (sslInfo) {
-                      if (sslInfo.tls10 || sslInfo.tls11 || sslInfo.weakCipher || sslInfo.beastPoodle) findings.push({ type:'ssl_weakness', severity:'high', port, service:svc, description:'Weak TLS protocol or cipher suite detected', evidence: `TLS=${sslInfo.tlsVersion}, weakCipher=${sslInfo.weakCipher}` });
+                      if (sslInfo.tls10 || sslInfo.tls11 || sslInfo.weakCipher || sslInfo.beastPoodle) {
+                        const weakProtocols = (sslInfo.weakProtocols || []).join(', ');
+                        findings.push({
+                          type:'ssl_weakness', severity:'high', port, service:svc,
+                          description: weakProtocols ? `Weak TLS protocol accepted (${weakProtocols})` : 'Weak TLS cipher suite detected',
+                          evidence: `offered=${sslInfo.tlsVersion ?? 'unknown'}${weakProtocols ? `, accepted=${weakProtocols}` : ''}, weakCipher=${sslInfo.weakCipher}`,
+                        });
+                      }
                       if (sslInfo.certExpired || sslInfo.selfSigned) findings.push({ type:'ssl_weakness', severity:'high', port, service:svc, description:'Certificate expired or self-signed', evidence: `expired=${sslInfo.certExpired}, selfSigned=${sslInfo.selfSigned}` });
                     }
                   } catch {}
@@ -3194,17 +3278,22 @@ async function scanPortsOnAssets(subdomains: Record<string, string[]>, ports: nu
                   cves: cves.map(c=>c.id),
                   technologies: allTechs,
                   cveDetails: cves.map(c=>({ id: c.id, component: c.component, version: c.version || null, cvss: c.cvss, exploitAvailable: c.exploitAvailable })),
-                  cveConfidence: cves.length>0 ? 'high' : 'low',
+                  // Version-banner mapping only: it cannot tell whether the host is patched, so it
+                  // is a lead to verify rather than a confirmed vulnerability.
+                  cveConfidence: cves.length>0 ? 'medium' : 'low',
                   cloudProvider: null, riskScore: 0, findings, headers: (web && web.headers) ? web.headers : { server: (probe.headers['server'] || probe.body.slice(0,80)) }, sslInfo, sslGrade, waf,
                   webVulns, discoveredEndpoints, firstSeen: new Date().toISOString(),
                   cvssMax: cves.length ? Math.max(...cves.map(c=>c.cvss)) : 0,
                   exploitAvailable: cves.some(c=>c.exploitAvailable),
                 };
                 assets.push(asset);
+                trace('asset:done', sub, port, 'batch', Date.now()-tBatch);
             } catch {}
           }));
+          trace('batch:done', sub, 'since', Date.now()-tBatch);
         }
       }
+      trace('sub:end', sub, Date.now()-tSub);
     }));
   }
   // Dedupe assets by subdomain+port (same subdomain via multiple IPs creates duplicates)
@@ -3424,10 +3513,12 @@ export function consolidateFindings(assets: DiscoveredAsset[]) {
     }
     // Consolidate ssl_weakness similarly
     const sslIssues = new Set<string>();
+    const sslEvidence = new Set<string>();
     for (const a of list) {
       for (const f of a.findings) {
         if (f.type === 'ssl_weakness' && f.description) {
           sslIssues.add(f.description);
+          if (f.evidence) sslEvidence.add(`${f.description}: ${f.evidence}`);
         }
       }
     }
@@ -3438,7 +3529,7 @@ export function consolidateFindings(assets: DiscoveredAsset[]) {
         type: 'ssl_weakness',
         severity: Array.from(sslIssues).some((d: string) => d.includes('expired') || d.includes('self-signed') || d.includes('Weak TLS')) ? 'high' : 'medium',
         description: `SSL/TLS issues detected: ${Array.from(sslIssues).slice(0,3).join('; ')}${sslIssues.size > 3 ? '...' : ''}`,
-        evidence: `${sslIssues.size} SSL/TLS weakness types`,
+        evidence: sslEvidence.size ? Array.from(sslEvidence).join(' | ').slice(0, 400) : `${sslIssues.size} SSL/TLS weakness types`,
       });
     }
     // Merge info_disclosure of same type
@@ -3505,6 +3596,8 @@ function generateThreatActors(assets: DiscoveredAsset[]): { actors: string[]; mi
 export class ScannerEngine {
   private scanResult: ScanResult;
   private target: string;
+  // Epoch ms after which no new scan phase is started (see SCAN_BUDGET_MS).
+  private scanDeadline = Number.POSITIVE_INFINITY;
 
   constructor(target: string) {
     this.target = target;
@@ -3536,25 +3629,30 @@ export class ScannerEngine {
     try {
       const ctrl = new AbortController();
       const ctTimer = setTimeout(() => ctrl.abort(), 6000);
-      const res = await fetch(`https://crt.sh/?q=%25.${encodeURIComponent(base)}&output=json`, { signal: ctrl.signal });
-      clearTimeout(ctTimer);
-      if (res.ok) {
-        const rows = (await res.json()) as Array<{ name_value?: string }>;
-        const names = new Set<string>();
-        for (const row of Array.isArray(rows) ? rows : []) {
-          for (const entry of String(row?.name_value || '').split('\n')) {
-            const host = isHostWithinDomain(entry, base);
-            if (host && host !== base) names.add(host);
+      try {
+        const res = await fetch(`https://crt.sh/?q=%25.${encodeURIComponent(base)}&output=json`, { signal: ctrl.signal });
+        if (res.ok) {
+          // The abort signal stays attached while res.json() reads the body. Clearing the timer
+          // right after the response headers let a stalled crt.sh body hang the whole scan.
+          const rows = (await res.json()) as Array<{ name_value?: string }>;
+          const names = new Set<string>();
+          for (const row of Array.isArray(rows) ? rows : []) {
+            for (const entry of String(row?.name_value || '').split('\n')) {
+              const host = isHostWithinDomain(entry, base);
+              if (host && host !== base) names.add(host);
+              if (names.size >= 60) break;
+            }
             if (names.size >= 60) break;
           }
-          if (names.size >= 60) break;
+          const ctList = Array.from(names);
+          for (let i = 0; i < ctList.length; i += 10) {
+            const slice = ctList.slice(i, i + 10);
+            const resolved = await Promise.all(slice.map(async (host) => [host, await lookup(host)] as const));
+            for (const [host, ips] of resolved) if (ips.length) result[host] = ips;
+          }
         }
-        const ctList = Array.from(names);
-        for (let i = 0; i < ctList.length; i += 10) {
-          const slice = ctList.slice(i, i + 10);
-          const resolved = await Promise.all(slice.map(async (host) => [host, await lookup(host)] as const));
-          for (const [host, ips] of resolved) if (ips.length) result[host] = ips;
-        }
+      } finally {
+        clearTimeout(ctTimer);
       }
     } catch { /* CT is best-effort; the dictionary result stands */ }
 
@@ -3800,10 +3898,12 @@ export class ScannerEngine {
 
   async _runFullScanInternal(portLimit=50, cveLimit:'lite'|'full'='full'): Promise<ScanResult> {
     const start = Date.now();
+    this.scanDeadline = start + SCAN_BUDGET_MS;
     const [subdomains, dnsInfo] = await Promise.all([this.enumerateSubdomains(), analyzeDNS(this.target)]);
     console.info(`[scan] ${this.target} discovery: ${Object.keys(subdomains).length} subdomain(s) in ${Date.now()-start}ms`);
-    const assets = await scanPortsOnAssets(subdomains, TOP_PORTS.slice(0, portLimit));
-    console.info(`[scan] ${this.target} portscan: ${assets.length} asset(s), ${Date.now()-start}ms elapsed`);
+    const assets = await scanPortsOnAssets(subdomains, TOP_PORTS.slice(0, portLimit), 5000, this.scanDeadline);
+    const budgetHit = Date.now() > this.scanDeadline;
+    console.info(`[scan] ${this.target} portscan: ${assets.length} asset(s), ${Date.now()-start}ms elapsed${budgetHit ? ' (time budget reached)' : ''}`);
     // Inject DNS weakness findings into the first asset (or create a primary domain asset)
     if (assets.length > 0 && dnsInfo) {
       // Domain-level findings belong on the apex asset, not on whichever subdomain sorted first.
@@ -3819,10 +3919,17 @@ export class ScannerEngine {
         }
       }
     }
-    const [cloudAssets, agentSurface] = await Promise.all([
-      scanCloud(this.target),
-      scanAgentSurface(this.target, Object.keys(subdomains)).catch(() => ({ findings: [], exposedMcpServers: [], leakedSecrets: [], agentEndpoints: [], summary: { totalFindings: 0, exposedMcpCount: 0, leakedSecretCount: 0, agentEndpointCount: 0, scannedHosts: 0 } })),
-    ]);
+    // Cloud and agent-surface checks are skipped once the budget is gone: reporting partial
+    // results with an explicit note beats the outer 30-minute timeout storing nothing at all.
+    const tCloud = Date.now();
+    trace('cloud:start');
+    const [cloudAssets, agentSurface] = budgetHit
+      ? [[], { findings: [], exposedMcpServers: [], leakedSecrets: [], agentEndpoints: [], summary: { totalFindings: 0, exposedMcpCount: 0, leakedSecretCount: 0, agentEndpointCount: 0, scannedHosts: 0 } }]
+      : await Promise.all([
+          scanCloud(this.target),
+          scanAgentSurface(this.target, Object.keys(subdomains)).catch(() => ({ findings: [], exposedMcpServers: [], leakedSecrets: [], agentEndpoints: [], summary: { totalFindings: 0, exposedMcpCount: 0, leakedSecretCount: 0, agentEndpointCount: 0, scannedHosts: 0 } })),
+        ]);
+    trace('cloud:done', Date.now() - tCloud, 'ms', 'cloud', cloudAssets.length, 'agent', agentSurface.summary?.totalFindings ?? 0);
     // Inject Agent Attack Surface lite findings into the primary asset (AI-agent MCP exposure, leaked tokens, LLM endpoints)
     if (agentSurface.findings.length > 0) {
       this.scanResult.agentSurface = agentSurface;
@@ -3843,9 +3950,11 @@ export class ScannerEngine {
       asset.cvssMax = Math.max(asset.cvssMax||0, ...cves.map(c=>c.cvss));
       asset.exploitAvailable = asset.exploitAvailable || cves.some(c=>c.exploitAvailable);
     }
+    trace('post:start', assets.length, 'assets');
     dedupeFindings(assets);
     consolidateFindings(assets);
     calculateRiskScores(assets, cloudAssets);
+    trace('post:done');
     const duration = (Date.now()-start)/1000;
     const crit = countCriticalFindings(assets, cloudAssets);
     const totalCves = new Set(assets.flatMap(a=>a.cves)).size; // unique CVEs, not http/https double-count
@@ -3861,7 +3970,10 @@ export class ScannerEngine {
     this.scanResult.completedAt=new Date().toISOString();
     this.scanResult.statistics={ totalSubdomains:Object.keys(subdomains).length, totalAssets:assets.length, totalCloudAssets:cloudAssets.length, criticalFindings:crit, highRiskCount:assets.filter(a=>a.riskScore>=70&&a.riskScore<85).length, mediumRiskCount:assets.filter(a=>a.riskScore>=40&&a.riskScore<70).length, lowRiskCount:assets.filter(a=>a.riskScore<40).length, infoCount:countInfoFindings(assets), totalCVEs:totalCves, totalWebVulns, sslIssues, totalExploits, weakSSLCount, missingHeaderCount, exposedDBCount, exposedAdminCount: countExposedAdmin(assets) };
     const {actors, mitreTactics} = generateThreatActors(assets);
-    this.scanResult.executiveSummary={ scanLimitations:['Black-box, unauthenticated testing only — authenticated areas, business logic and social engineering were not assessed.','Findings cover only the checks that ran; a missing finding is not proof that a weakness does not exist.'], overallRisk:riskLabel(peekRiskScore(assets, cloudAssets)), riskScore:peekRiskScore(assets, cloudAssets), criticalFindings:crit, attackSurfaceSize:assets.length+cloudAssets.length, recommendations: generateRecommendations(assets,cloudAssets,dnsInfo), threatActors:actors, mitreTactics };
+    const budgetNote = budgetHit
+      ? `The ${Math.round(SCAN_BUDGET_MS / 60000)}-minute scan budget was reached after ${Math.round(duration)}s, so the remaining hosts or active checks were skipped. Results cover only what completed — re-run the scan to cover the rest.`
+      : null;
+    this.scanResult.executiveSummary={ scanLimitations:['Black-box, unauthenticated testing only — authenticated areas, business logic and social engineering were not assessed.','Findings cover only the checks that ran; a missing finding is not proof that a weakness does not exist.', ...(budgetNote ? [budgetNote] : [])], overallRisk:riskLabel(peekRiskScore(assets, cloudAssets)), riskScore:peekRiskScore(assets, cloudAssets), criticalFindings:crit, attackSurfaceSize:assets.length+cloudAssets.length, recommendations: generateRecommendations(assets,cloudAssets,dnsInfo), threatActors:actors, mitreTactics };
     this.scanResult.dnsAnalysis = dnsInfo;
     this.applyCoverage(this.scanResult.statistics?.totalSubdomains || 0);
     return this.scanResult;
